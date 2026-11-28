@@ -1,19 +1,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { RequirePermissions } from './app/guards/RequirePermissions';
+import type { SesionOtorgada } from './features/auth/auth.types';
 import { AuthContext } from './features/auth/context/AuthContext';
 import { AuthProvider } from './features/auth/context/AuthProvider';
 import { api } from './lib/api';
 import { ApiError } from './lib/apiError';
 
-const user = {
+const user: SesionOtorgada = {
   id: 1,
   email: 'alumno@example.test',
-  rol: 'alumno',
+  rol: 'Alumno',
   permisos: [],
 };
 
@@ -84,13 +84,14 @@ describe('application navigation', () => {
     ).toBeNull();
   });
 
-  it('shows Inicio as the current link and leaves pending destinations unavailable', () => {
-    renderApp('/');
+  it('keeps Inicio and Mi cuenta available for a role without a configured menu', () => {
+    renderApp('/', { user: { ...user, rol: 'Colaborador' } });
     expect(screen.getByRole('heading', { name: 'Inicio' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute(
       'aria-current',
       'page',
     );
+    expect(screen.getByRole('link', { name: 'Mi cuenta' })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Entrenar' })).toBeNull();
     expect(screen.getByText('No hay secciones disponibles.')).toBeVisible();
   });
@@ -113,49 +114,26 @@ describe('application navigation', () => {
     );
   });
 
-  it('returns to Inicio when a private destination is pending its access contract', async () => {
+  it('opens a pending destination for the matching role', async () => {
     renderApp('/entrenar');
     expect(
-      await screen.findByRole('heading', { name: 'Inicio' }),
+      await screen.findByRole('heading', { name: 'Entrenar' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText('Esta sección estará disponible próximamente.'),
     ).toBeVisible();
   });
 
-  it.each([
-    [undefined, [], 'Destino'],
-    [[], [], 'Destino'],
-    [['test:one', 'test:two'], ['test:one', 'test:two'], 'Destino'],
-    [['test:one', 'test:two'], ['test:one'], 'Inicio'],
-  ])(
-    'checks declared permissions %j against %j',
-    async (requiredPermissions, permisos, expected) => {
-      render(
-        <AuthContext
-          value={{
-            user: { ...user, permisos },
-            isLoading: false,
-            error: null,
-            updateSession: vi.fn<() => void>(),
-          }}
-        >
-          <MemoryRouter initialEntries={['/destino']}>
-            <Routes>
-              <Route path="/" element={<h1>Inicio</h1>} />
-              <Route
-                element={
-                  <RequirePermissions
-                    requiredPermissions={requiredPermissions}
-                  />
-                }
-              >
-                <Route path="/destino" element={<h1>Destino</h1>} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
-        </AuthContext>,
-      );
-      expect(
-        await screen.findByRole('heading', { name: expected }),
-      ).toBeVisible();
-    },
-  );
+  it('does not grant Profesor access to the Catálogo route', async () => {
+    renderApp('/catalogo', { user: { ...user, rol: 'Profesor' } });
+    expect(
+      await screen.findByRole('heading', { name: 'Inicio' }),
+    ).toBeVisible();
+    const navigation = within(screen.getByRole('navigation'));
+    expect(navigation.getByRole('link', { name: 'Mis alumnos' })).toBeVisible();
+    expect(
+      navigation.getByRole('link', { name: 'Alumnos sin plan o por vencer' }),
+    ).toBeVisible();
+    expect(navigation.queryByRole('link', { name: 'Catálogo' })).toBeNull();
+  });
 });

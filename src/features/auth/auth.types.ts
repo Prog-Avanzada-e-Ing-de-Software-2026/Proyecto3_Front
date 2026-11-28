@@ -1,3 +1,5 @@
+export type NombreRol = 'Alumno' | 'Profesor' | 'Administrador';
+
 export interface SesionOtorgada {
   id: number;
   email: string;

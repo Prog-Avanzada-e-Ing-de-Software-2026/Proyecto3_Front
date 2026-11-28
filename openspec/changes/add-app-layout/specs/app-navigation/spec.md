@@ -18,6 +18,12 @@ La aplicación SHALL presentar los destinos habilitados del perfil y señalar el
 - **WHEN** la persona abre la aplicación en móvil
 - **THEN** encuentra los destinos en una barra inferior tanto si es alumno como si es profesor o administrador
 
+#### Scenario: Menú provisional del Profesor
+
+- **GIVEN** una sesión de Profesor y las decisiones de navegación y de catálogo pendientes (`DW-03`, `D-01a`)
+- **WHEN** el Profesor consulta la navegación
+- **THEN** encuentra Inicio, Mis alumnos (HU 22) y Alumnos sin plan o por vencer (HU 5), y el acceso al Catálogo queda reservado al Administrador
+
 ### Requirement: Acceso coherente a los destinos
 
 La aplicación SHALL usar el rol de la sesión para mostrar los destinos exclusivos en la navegación y controlar su acceso directo. Trazabilidad: HU 14.

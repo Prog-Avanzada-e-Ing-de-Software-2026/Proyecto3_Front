@@ -2,7 +2,7 @@
 
 ## 1. Composición y acceso
 
-- [x] 1.1 Confirmar las condiciones disponibles en el contrato y componer los dos guards, la ruta pública `/login` y el panel privado `/`. Probar primero carga, error, redirecciones, acceso con todos los permisos e ingreso al panel sin permisos adicionales. Requisito «Acceso coherente a los destinos».
+- [x] 1.1 Confirmar las condiciones disponibles en el contrato y componer los dos guards, la ruta pública `/login` y el panel privado `/`. Probar primero carga, error, redirecciones, acceso con el rol correspondiente e ingreso al panel sin permisos adicionales. Requisito «Acceso coherente a los destinos».
 - [ ] 1.2 Montar el layout compartido y el outlet, con destinos informativos. Probar primero que al seguir un enlace aparezcan el título y el aviso de la sección y se conserve la navegación. Requisito «Destinos preparados para sus pantallas».
 
 ## 2. Navegación y documentación

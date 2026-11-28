@@ -9,6 +9,7 @@ HercFit necesita una navegación inicial que refleje las tareas de alumno, profe
 - Agregar una barra lateral en escritorio y una barra inferior en móvil para alumno, profesor y administrador.
 - Mostrar un menú por rol. Redirigir a `/login` si falta autenticación y al panel principal (`/`) si el rol no corresponde a la ruta solicitada.
 - Presentar vistas informativas de los destinos pendientes y documentar el contenido previsto de cada uno.
+- Registrar el menú provisional del Profesor y la incorporación de Catálogo para ese rol como decisión pendiente de dominio (`DW-03`, `D-01a`).
 - Agregar Mi cuenta como pantalla privada de solo lectura con el correo y el rol de la sesión.
 
 ## Capabilities

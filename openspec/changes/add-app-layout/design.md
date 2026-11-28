@@ -17,6 +17,12 @@ La rama parte de `feature/estructura_base`, que incluye `AppProviders` y `useAut
 4. Usar enlaces semánticos con estado de página actual y foco visible. En móvil, reservar espacio para la barra inferior de modo que el contenido y los controles sigan siendo accesibles.
 5. Aplicar desde la primera entrega el tema oscuro de OpenPencil a `AuthLayout` y a la navbar, tanto lateral como inferior. Compartir tokens de Tailwind para el fondo `#121214`, la superficie `#1E1F23`, el texto `#F4F1EC` y el acento lima `#C8F25C`. El acceso usa el panel redondeado de los wireframes. La navbar usa el lima para destacar el destino activo, con texto oscuro si se presenta sobre un fondo lima. Verificar el contraste del texto secundario y el foco visible.
 
+### Navegación del Profesor
+
+[`DW-03` en el backend](https://github.com/Prog-Avanzada-e-Ing-de-Software-2026/Proyecto3_Back/blob/develop/docs/dominio/Decisiones%20abiertas.md#dw-03--navegación-por-rol-profesor-vs-administrador) recomienda Panel y Alumnos. En este layout el panel se llama Inicio y el listado de alumnos asignados se llama Mis alumnos (HU 22). Alumnos sin plan o por vencer (HU 5) figura temporalmente como destino informativo propio. Queda pendiente en `DW-03` si esa consulta tendrá un enlace propio o se ubicará dentro de Mis alumnos. El acceso del Profesor a Catálogo queda pendiente de `D-01a` (`DW-13`). El Administrador conserva Inicio, Alumnos, Profesores y Catálogo de acuerdo con las HU 2 y 25–29.
+
+El catálogo de navegación usa los nombres oficiales del backend, `Alumno`, `Profesor` y `Administrador`. El contrato HTTP de sesión admite nombres de roles adicionales y Mi cuenta muestra el nombre recibido. Una sesión con un rol sin menú configurado puede abrir Inicio y Mi cuenta. `RequireAuth` y `RequireRole` cubren las rutas de este cambio. Las acciones que requieran permisos específicos pueden consultar `useCan`.
+
 ## Risks / Trade-offs
 
 Mi cuenta se abre desde el encabezado y usa la ruta privada `/mi-cuenta`. La página lee `email` y `rol` mediante `useAuth()`. El correo identifica al usuario en el contrato vigente. La sesión activa es la única condición de acceso y los datos se leen del proveedor existente.
