@@ -34,6 +34,8 @@ Las HU corresponden al documento de Historias de Usuario del 14/11. Los detalles
 | Mis alumnos                   | Búsqueda y selección de alumnos asignados (HU 22). En el detalle se consulta el plan vigente (HU 3) y su historial (HU 4), se registra, modifica o elimina un plan según corresponda (HU 1, 6 y 7), y se consultan entrenamientos, asistencias, récords y evolución (HU 9, 11, 12 y 13). |
 | Alumnos sin plan o por vencer | Alumnos asignados sin plan vigente o cuyo plan se acerca al vencimiento (HU 5), con acceso al detalle del alumno.                                                                                                                                                                        |
 
+La ubicación de Alumnos sin plan o por vencer (HU 5) en el menú es provisional hasta resolver `DW-03`. El acceso del Profesor a Catálogo queda pendiente de `D-01a` (`DW-13`).
+
 ### Administrador
 
 | Destino    | Contenido previsto                                                                                                                    |

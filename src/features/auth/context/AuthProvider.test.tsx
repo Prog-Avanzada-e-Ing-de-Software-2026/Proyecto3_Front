@@ -20,7 +20,7 @@ describe('AuthProvider', () => {
     const session = {
       id: 1,
       email: credentials.email,
-      rol: 'alumno',
+      rol: 'Alumno',
       permisos: [],
     };
     const get = vi.spyOn(api, 'get').mockResolvedValue(null);

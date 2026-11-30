@@ -1,3 +1,5 @@
+import type { NombreRol, SesionOtorgada } from '../../features/auth/auth.types';
+
 interface Destination {
   path: string;
   label: string;
@@ -33,13 +35,13 @@ export const navigationByRole = [
       { path: '/catalogo', label: 'Catálogo' },
     ],
   },
-] as const;
-
-// [number] toma cualquier entrada de la lista y ['role'] extrae su rol.
-export type NavigationRole = (typeof navigationByRole)[number]['role'];
+] satisfies readonly {
+  role: NombreRol;
+  destinations: readonly Destination[];
+}[];
 
 export function getVisibleDestinations(
-  user: { rol: string } | null,
+  user: SesionOtorgada | null,
 ): Destination[] {
   if (!user) return [];
 
