@@ -22,9 +22,20 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
+  VariantProps<typeof buttonVariants> &
+  (
+    | { asChild?: false; disabled?: boolean }
+    | { asChild?: boolean; disabled?: never }
+  );
+
 /**
  * Botón de acción con los estilos de HercFit. Usa `type="button"` por defecto.
  * Elegí `outline` para acciones secundarias y `ghost` para acciones discretas.
+ *
+ * Usá `disabled` en el botón nativo. Con `asChild`, el hijo recibe los estilos
+ * y define su comportamiento. Un `Link` conserva la navegación, mientras que
+ * un hijo que renderiza un botón puede recibir su propio `disabled`.
  *
  * @example <Button type="submit" disabled={isSaving}>Guardar</Button>
  * @example <Button variant="outline" onClick={onCancel}>Cancelar</Button>
@@ -37,8 +48,7 @@ export function Button({
   asChild = false,
   type,
   ...props
-}: ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+}: ButtonProps) {
   const Component = asChild ? Slot : 'button';
 
   return (
