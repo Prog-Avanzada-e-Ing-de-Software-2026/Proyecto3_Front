@@ -19,5 +19,6 @@
 ## Risks / Trade-offs
 
 - **Host de las cookies:** el cierre desde el navegador requiere que la interfaz pueda expirar las cookies del host que las emitió. La verificación local usa el proxy `/api` de Vite; esto no acredita un despliegue con API en otro host.
-- **Alcance del cierre:** borrar las cookies termina la sesión en el navegador actual; no revoca tokens en el servidor.
+- **Alcance del cierre:** el cierre local se limita al navegador actual y no revoca tokens en el servidor.
+- **Renovación en otra pestaña:** la cancelación solo cubre la pestaña que inicia el cierre. Una respuesta pendiente de otra pestaña puede volver a escribir la cookie de acceso compartida; el hallazgo se mantiene como deuda técnica (tarea 2.1).
 - **Verificación sin incorporar archivos de test:** ejecutar las pruebas existentes y usar comprobaciones temporales descartables para los escenarios nuevos. Probar en navegador la navegación y el cierre, incluida la recarga y la expiración de ambas cookies. Usar datos de prueba autorizados para los casos que requieran una cuenta.

@@ -11,6 +11,7 @@ import type {
 // devolviera 401 se pediría otro refresh y otro reintento, en bucle infinito.
 type RetriableConfig = InternalAxiosRequestConfig & {
   sessionRetryAttempted?: boolean;
+  sessionGeneration?: number;
 };
 
 interface RefreshOptions {
@@ -22,28 +23,48 @@ interface RefreshOptions {
 export function setupRefreshInterceptor(
   instance: AxiosInstance,
   { refreshUrl, skipUrls, onRefreshFailed }: RefreshOptions,
-): void {
+) {
   // Guarda el refresh que está "en vuelo". Es null cuando no hay ninguno en curso.
-  let refreshing: Promise<void> | null = null;
+  let refreshing: {
+    controller: AbortController;
+    promise: Promise<void>;
+  } | null = null;
+  let sessionGeneration = 0;
+  let isClosingSession = false;
+
+  instance.interceptors.request.use(
+    (config: RetriableConfig) => {
+      config.sessionGeneration = isClosingSession
+        ? undefined
+        : sessionGeneration;
+      return config;
+    },
+    undefined,
+    { synchronous: true },
+  );
 
   // Por qué se comparte: si el token vence y la pantalla dispara 3 requests a la vez, los 3
   // reciben 401. Sin esto se harían 3 refresh en paralelo; y si el back rota los refresh
   // tokens (cada uno sirve una sola vez), el 2do y el 3ro fallarían y echarían al usuario.
-  const refresh = (): Promise<void> => {
+  const refresh = (generation: number): Promise<void> => {
     // El primer 401 crea la promesa; los demás encuentran que ya existe y esperan a la misma.
-    refreshing ??= instance
-      .post(refreshUrl)
+    if (refreshing) return refreshing.promise;
+
+    const controller = new AbortController();
+    const promise = instance
+      .post(refreshUrl, undefined, { signal: controller.signal })
       .then(
         () => undefined, // refresh OK: no hace falta devolver nada, la cookie ya quedó guardada
         (error: unknown) => {
-          onRefreshFailed(); // se avisa acá, así ocurre una sola vez y no por cada request
+          if (generation === sessionGeneration) onRefreshFailed();
           throw error; // y se relanza para que los que esperan sepan que falló
         },
       )
       .finally(() => {
         refreshing = null; // libera el "candado": el próximo vencimiento hará un refresh nuevo
       });
-    return refreshing; // Devuelve la promesa para que quien llamó pueda esperarla con `await refresh()`.
+    refreshing = { controller, promise };
+    return promise;
   };
 
   // `use(undefined, fn)`: no tocamos las respuestas exitosas; `fn` se ejecuta sólo con errores.
@@ -57,6 +78,8 @@ export function setupRefreshInterceptor(
 
     // No se refresca si ya se reintentó este request o si es una URL excluida.
     if (
+      original.sessionGeneration !== sessionGeneration ||
+      isClosingSession ||
       original.sessionRetryAttempted ||
       skipUrls.includes(original.url ?? '')
     ) {
@@ -66,11 +89,27 @@ export function setupRefreshInterceptor(
     original.sessionRetryAttempted = true;
 
     try {
-      await refresh(); // espera a que la sesión se renueve (o se una al refresh en curso)
+      await refresh(sessionGeneration);
     } catch {
       return Promise.reject(error); // no se pudo renovar: se devuelve el 401 original
     }
 
+    if (original.sessionGeneration !== sessionGeneration) throw error;
     return instance(original); // repite el request original con la sesión renovada
   });
+
+  return async function clearSessionAfterRefresh(expireCookies: () => void) {
+    isClosingSession = true;
+    sessionGeneration += 1;
+    try {
+      expireCookies();
+      // Settle local cancellation before clearing any cookie already accepted by the browser.
+      const pending = refreshing;
+      pending?.controller.abort();
+      await pending?.promise.catch(() => undefined);
+      expireCookies();
+    } finally {
+      isClosingSession = false;
+    }
+  };
 }
