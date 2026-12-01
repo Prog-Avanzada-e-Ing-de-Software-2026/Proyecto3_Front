@@ -1,10 +1,105 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { Navigate } from 'react-router';
+import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from '../../../components/ui/forms/Field';
+import { ApiError } from '../../../lib/apiError';
+import type { LoginCredentials } from '../auth.types';
+import { useAuth } from '../hooks/useAuth';
+import { useLogin } from '../hooks/useLogin';
+import { loginSchema } from '../schemas/login.schema';
+
 export function LoginPage() {
+  const { user, isLoading } = useAuth();
+  const login = useLogin();
+  const submitting = useRef(false);
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginCredentials>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  async function submit(credentials: LoginCredentials) {
+    if (submitting.current || isLoading) return;
+    submitting.current = true;
+    try {
+      await login.mutateAsync(credentials);
+    } catch (error) {
+      setError('root', {
+        message:
+          error instanceof ApiError && error.status === 401
+            ? 'El correo electrónico o la contraseña no son válidos.'
+            : 'No se pudo iniciar sesión. Intentá nuevamente.',
+      });
+    } finally {
+      login.reset();
+      submitting.current = false;
+    }
+  }
+
+  if (user) return <Navigate to="/" replace />;
+
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Iniciar sesión</h1>
-      <p className="text-muted">
-        El formulario de acceso estará disponible próximamente.
-      </p>
+      <h1 className="mb-6 text-2xl font-bold">Iniciar sesión</h1>
+      <form
+        className="space-y-4"
+        noValidate
+        onSubmit={(event) => void handleSubmit(submit)(event)}
+      >
+        <Field data-invalid={Boolean(errors.email)}>
+          <FieldLabel htmlFor="login-email">Correo electrónico</FieldLabel>
+          <Input
+            id="login-email"
+            type="email"
+            autoComplete="username"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'login-email-error' : undefined}
+            {...register('email')}
+          />
+          <FieldError id="login-email-error">
+            {errors.email?.message}
+          </FieldError>
+        </Field>
+        <Field data-invalid={Boolean(errors.password)}>
+          <FieldLabel htmlFor="login-password">Contraseña</FieldLabel>
+          <Input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={
+              errors.password ? 'login-password-error' : undefined
+            }
+            {...register('password')}
+          />
+          <FieldError id="login-password-error">
+            {errors.password?.message}
+          </FieldError>
+        </Field>
+        <FieldError>{errors.root?.message}</FieldError>
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={isLoading || login.isPending}
+        >
+          {login.isPending ? 'Ingresando…' : 'Ingresar'}
+        </Button>
+        <output className="sr-only">
+          {isLoading && 'Comprobando sesión…'}
+          {login.isPending && 'Ingresando…'}
+        </output>
+      </form>
     </>
   );
 }
