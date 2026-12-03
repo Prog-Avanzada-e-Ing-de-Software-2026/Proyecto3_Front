@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate } from 'react-router';
+import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import {
@@ -17,7 +18,7 @@ import { requestRestauracionPath } from '../restauracion.routes';
 import { loginSchema } from '../schemas/login.schema';
 
 export function LoginPage() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, error: sessionError } = useAuth();
   const login = useLogin();
   const submitting = useRef(false);
   const {
@@ -53,6 +54,12 @@ export function LoginPage() {
   return (
     <>
       <h1 className="mb-6 text-2xl font-bold">Iniciar sesión</h1>
+      {sessionError && (
+        <Alert className="mb-4">
+          No pudimos comprobar tu sesión. Si el problema persiste, intentá más
+          tarde.
+        </Alert>
+      )}
       <form
         className="space-y-4"
         noValidate
