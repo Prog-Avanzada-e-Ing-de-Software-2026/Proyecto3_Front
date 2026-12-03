@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRef } from 'react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -9,6 +10,7 @@ import {
   FieldError,
   FieldLabel,
 } from '../../../components/ui/forms/Field';
+import { cn } from '../../../lib/cn';
 import { ApiError } from '../../../lib/apiError';
 import { useConfirmRestauracion } from '../hooks/useRestauracion';
 import { confirmRestauracionSchema } from '../schemas/restauracion.schema';
@@ -18,9 +20,53 @@ interface Props {
   onFinish: (result: 'success' | 'invalid') => void;
 }
 
+interface PasswordInputProps extends Omit<ComponentProps<'input'>, 'type'> {
+  visible: boolean;
+  onToggleVisibility: () => void;
+  fieldName: string;
+}
+
+/**
+ * Campo de contraseña con un control que alterna su visibilidad.
+ * El control ocupa toda la altura del campo, así que no pinta fondo propio:
+ * un fondo superpuesto cubriría el borde del input.
+ */
+function PasswordInput({
+  visible,
+  onToggleVisibility,
+  fieldName,
+  className,
+  ...props
+}: PasswordInputProps) {
+  const VisibilityIcon = visible ? EyeOffIcon : EyeIcon;
+
+  return (
+    <div className="relative">
+      <Input
+        type={visible ? 'text' : 'password'}
+        className={cn('pr-12', className)}
+        {...props}
+      />
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="absolute inset-y-0 right-0 hover:bg-transparent"
+        aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${fieldName}`}
+        aria-controls={props.id}
+        onClick={onToggleVisibility}
+      >
+        <VisibilityIcon aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
 export function ConfirmRestauracionForm({ token, onFinish }: Props) {
   const confirm = useConfirmRestauracion();
   const submitting = useRef(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const {
     register,
     handleSubmit,
@@ -84,10 +130,15 @@ export function ConfirmRestauracionForm({ token, onFinish }: Props) {
         <FieldLabel htmlFor="restauracion-password">
           Nueva contraseña
         </FieldLabel>
-        <Input
+        <PasswordInput
           id="restauracion-password"
-          type="password"
+          visible={showNewPassword}
+          onToggleVisibility={() => setShowNewPassword((visible) => !visible)}
+          fieldName="contraseña nueva"
           autoComplete="new-password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           aria-invalid={Boolean(errors.newPassword)}
           aria-describedby={
             errors.newPassword
@@ -107,10 +158,15 @@ export function ConfirmRestauracionForm({ token, onFinish }: Props) {
         <FieldLabel htmlFor="restauracion-confirmation">
           Confirmar contraseña
         </FieldLabel>
-        <Input
+        <PasswordInput
           id="restauracion-confirmation"
-          type="password"
+          visible={showConfirmation}
+          onToggleVisibility={() => setShowConfirmation((visible) => !visible)}
+          fieldName="confirmación de contraseña"
           autoComplete="new-password"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           enterKeyHint="done"
           aria-invalid={Boolean(errors.confirmation)}
           aria-describedby={

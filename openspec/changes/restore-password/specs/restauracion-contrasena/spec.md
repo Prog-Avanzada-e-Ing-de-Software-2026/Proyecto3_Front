@@ -58,6 +58,14 @@ El formulario SHALL exigir una contraseña de al menos ocho caracteres y una con
 - **WHEN** se intenta confirmar
 - **THEN** se muestra el error junto al campo y no se envía la petición
 
+#### Scenario: Mostrar u ocultar cada contraseña
+
+- **GIVEN** el formulario con la contraseña nueva y su confirmación
+- **WHEN** se activa el control de visibilidad de uno de los dos campos
+- **THEN** solo ese campo muestra el texto escrito y el control anuncia la acción inversa
+- **AND** el valor se conserva, el foco permanece en el control y no se envía el formulario
+- **AND** cada control está asociado a su campo y es operable con teclado y lector de pantalla
+
 #### Scenario: Confirmación exitosa
 
 - **GIVEN** un enlace utilizable y una contraseña válida confirmada
