@@ -76,11 +76,11 @@ describe('BloqueEjercicios', () => {
       setData: (clave: string, valor: string) => datos.set(clave, valor),
       getData: (clave: string) => datos.get(clave) ?? '',
     };
-    const asas = screen.getAllByRole('button', { name: /^Acciones de / });
+    const filas = screen.getAllByRole('listitem');
 
-    fireEvent.dragStart(asas[0], { dataTransfer });
-    fireEvent.dragOver(asas[1], { dataTransfer });
-    fireEvent.drop(asas[1], { dataTransfer });
+    fireEvent.dragStart(filas[0], { dataTransfer });
+    fireEvent.dragOver(filas[1], { dataTransfer });
+    fireEvent.drop(filas[1], { dataTransfer });
 
     expect(onMover).toHaveBeenCalledWith(0, 1);
   });

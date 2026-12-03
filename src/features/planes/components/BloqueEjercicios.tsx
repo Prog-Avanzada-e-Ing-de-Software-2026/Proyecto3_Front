@@ -1,4 +1,4 @@
-import { GripVertical } from 'lucide-react';
+import { GripVertical, MoreVertical } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -65,9 +65,23 @@ export function BloqueEjercicios({
       ) : (
         <ol className="grid gap-2">
           {ejercicios.map((ejercicio, indice) => (
+            /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions -- el arrastre es una mejora de puntero; el menú ofrece mover arriba/abajo como alternativa accesible. */
             <li
               key={ejercicio.id}
-              className="flex items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2"
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', String(indice));
+              }}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                const desde = Number(event.dataTransfer.getData('text/plain'));
+                if (Number.isInteger(desde) && desde !== indice) {
+                  onMover(desde, indice);
+                }
+              }}
+              className="flex cursor-grab items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2"
             >
               <span className="flex min-w-0 items-center gap-3">
                 <span className="w-4 text-sm text-muted">{indice + 1}</span>
@@ -82,56 +96,47 @@ export function BloqueEjercicios({
                   {ejercicio.nombre}
                 </span>
               </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    draggable
-                    className="cursor-grab"
-                    aria-label={`Acciones de ${ejercicio.nombre}`}
-                    onDragStart={(event) => {
-                      event.dataTransfer.effectAllowed = 'move';
-                      event.dataTransfer.setData('text/plain', String(indice));
-                    }}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const desde = Number(
-                        event.dataTransfer.getData('text/plain'),
-                      );
-                      if (Number.isInteger(desde) && desde !== indice) {
-                        onMover(desde, indice);
-                      }
-                    }}
-                  >
-                    <GripVertical aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    disabled={indice === 0}
-                    onSelect={() => onMover(indice, indice - 1)}
-                  >
-                    Mover arriba
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={indice === ejercicios.length - 1}
-                    onSelect={() => onMover(indice, indice + 1)}
-                  >
-                    Mover abajo
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onSelect={() => onQuitar(indice)}
-                  >
-                    Quitar
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex items-center gap-1">
+                <GripVertical
+                  aria-hidden="true"
+                  className="size-4 text-muted"
+                />
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Acciones de ${ejercicio.nombre}`}
+                    >
+                      <MoreVertical aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      disabled={indice === 0}
+                      onSelect={() => onMover(indice, indice - 1)}
+                    >
+                      Mover arriba
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={indice === ejercicios.length - 1}
+                      onSelect={() => onMover(indice, indice + 1)}
+                    >
+                      Mover abajo
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() => onQuitar(indice)}
+                    >
+                      Quitar
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </li>
+            /* oxlint-enable jsx-a11y/no-noninteractive-element-interactions */
           ))}
         </ol>
       )}
