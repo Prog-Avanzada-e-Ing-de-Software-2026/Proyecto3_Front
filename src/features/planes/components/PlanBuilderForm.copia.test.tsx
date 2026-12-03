@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -148,10 +148,17 @@ describe('PlanBuilderForm con copia', () => {
     renderizar(9);
 
     expect(await screen.findByText('Press de banca')).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: 'Acciones de Press de banca' }),
-    );
-    await user.click(screen.getByRole('menuitem', { name: 'Mover abajo' }));
+    const dia = screen.getByRole('group', { name: /Fuerza · Día 1/ });
+    const filas = within(dia).getAllByRole('listitem');
+    const datos = new Map<string, string>();
+    const dataTransfer = {
+      effectAllowed: '',
+      setData: (clave: string, valor: string) => datos.set(clave, valor),
+      getData: (clave: string) => datos.get(clave) ?? '',
+    };
+    fireEvent.dragStart(filas[0], { dataTransfer });
+    fireEvent.dragOver(filas[1], { dataTransfer });
+    fireEvent.drop(filas[1], { dataTransfer });
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
       target: { value: '2027-01-01' },
     });

@@ -97,9 +97,11 @@ El constructor recibe el alumno inicial de la ruta o del listado y la lista de a
 
 Alternativa descartada: navegar a otra URL con el nuevo `alumnoId`. Recargaría el constructor y perdería los datos cargados.
 
-### D11. Reordenar ejercicios
+### D11. Reordenar y quitar ejercicios
 
-Cada fila de un bloque es arrastrable con HTML5 drag and drop y el menú del grip ofrece «Mover arriba»/«Mover abajo» para teclado y tacto. En movilidad y core se usa `useFieldArray.move`; en la fuerza del día se reordena el arreglo con `setValue`. El `orden` que se envía es la posición del arreglo, no un campo editable. Las acciones de los extremos se deshabilitan.
+Cada fila de un bloque es arrastrable con HTML5 drag and drop; el grip es el indicador visual y la fila completa es la zona de arrastre. En movilidad y core se usa `useFieldArray.move`; en la fuerza del día se reordena el arreglo con `setValue`. El `orden` que se envía es la posición del arreglo, no un campo editable.
+
+El único control de la fila es un botón de papelera rojo con nombre accesible que quita el ejercicio. No hay menú de acciones: el reordenamiento es por arrastre y la eliminación por el botón.
 
 ### D9. Alineación con los wireframes
 

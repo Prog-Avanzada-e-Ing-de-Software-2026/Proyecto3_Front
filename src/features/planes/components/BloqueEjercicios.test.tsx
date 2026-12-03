@@ -34,37 +34,27 @@ function renderizar(
 }
 
 describe('BloqueEjercicios', () => {
-  it('mueve un ejercicio hacia abajo desde el menú del grip', async () => {
-    const onMover = vi.fn<(desde: number, hasta: number) => void>();
+  it('quita un ejercicio desde el botón de papelera', async () => {
+    const onQuitar = vi.fn<(indice: number) => void>();
     const user = userEvent.setup();
-    renderizar({ onMover });
+    renderizar({ onQuitar });
 
     await user.click(
-      screen.getByRole('button', { name: 'Acciones de Ejercicio 1' }),
+      screen.getByRole('button', { name: 'Quitar Ejercicio 1' }),
     );
-    await user.click(screen.getByRole('menuitem', { name: 'Mover abajo' }));
 
-    expect(onMover).toHaveBeenCalledWith(0, 1);
+    expect(onQuitar).toHaveBeenCalledWith(0);
   });
 
-  it('deshabilita los extremos del bloque', async () => {
-    const user = userEvent.setup();
+  it('no muestra un menú de acciones', () => {
     renderizar();
 
-    await user.click(
-      screen.getByRole('button', { name: 'Acciones de Ejercicio 1' }),
-    );
     expect(
-      screen.getByRole('menuitem', { name: 'Mover arriba' }),
-    ).toHaveAttribute('aria-disabled', 'true');
-    await user.keyboard('{Escape}');
-
-    await user.click(
-      screen.getByRole('button', { name: 'Acciones de Ejercicio 3' }),
-    );
+      screen.queryByRole('button', { name: /^Acciones de / }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('menuitem', { name: 'Mover abajo' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+      screen.queryByRole('menuitem', { name: 'Mover arriba' }),
+    ).not.toBeInTheDocument();
   });
 
   it('permite reordenar arrastrando una fila', () => {

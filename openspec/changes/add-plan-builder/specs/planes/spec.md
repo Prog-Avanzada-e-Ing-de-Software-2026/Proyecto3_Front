@@ -109,20 +109,23 @@ El sistema SHALL permitir buscar ejercicios del catálogo y agregarlos a movilid
 
 ### Requirement: Reordenar los ejercicios de un bloque
 
-El sistema SHALL permitir mover un ejercicio hacia arriba o hacia abajo dentro de su bloque para elegir el orden que se enviará en el alta. MUST ofrecer una acción accesible por teclado además del arrastre. Trazabilidad: HU 1 y RN-02.
+El sistema SHALL permitir mover un ejercicio dentro de su bloque arrastrando su fila para elegir el orden que se enviará en el alta. Trazabilidad: HU 1 y RN-02.
 
 #### Scenario: Mover un ejercicio hacia abajo
 
 - **GIVEN** un bloque con tres ejercicios
-- **WHEN** se mueve el primero hacia abajo
+- **WHEN** se arrastra el primero y se suelta sobre el segundo
 - **THEN** el orden del bloque cambia y el alta envía ese nuevo orden
 
-#### Scenario: Extremos del bloque
+### Requirement: Quitar un ejercicio de un bloque
 
-- **GIVEN** el primer ejercicio de un bloque
-- **WHEN** se abre su menú de acciones
-- **THEN** «Mover arriba» no está disponible
-- **AND** «Mover abajo» sí lo está cuando hay otro ejercicio debajo
+Cada fila de un bloque SHALL ofrecer un botón de papelera rojo que quita el ejercicio del bloque. Trazabilidad: HU 1.
+
+#### Scenario: Quitar un ejercicio
+
+- **GIVEN** un bloque con un ejercicio
+- **WHEN** se pulsa su botón de papelera
+- **THEN** el ejercicio desaparece del bloque
 
 ### Requirement: Enviar el plan y comunicar el resultado
 

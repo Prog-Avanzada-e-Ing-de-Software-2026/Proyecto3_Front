@@ -1,14 +1,7 @@
-import { GripVertical, MoreVertical } from 'lucide-react';
+import { GripVertical, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../../../components/ui/DropdownMenu';
 import type { Ejercicio } from '../types';
 import { EjercicioPicker } from './EjercicioPicker';
 
@@ -101,39 +94,16 @@ export function BloqueEjercicios({
                   aria-hidden="true"
                   className="size-4 text-muted"
                 />
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Acciones de ${ejercicio.nombre}`}
-                    >
-                      <MoreVertical aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      disabled={indice === 0}
-                      onSelect={() => onMover(indice, indice - 1)}
-                    >
-                      Mover arriba
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={indice === ejercicios.length - 1}
-                      onSelect={() => onMover(indice, indice + 1)}
-                    >
-                      Mover abajo
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant="destructive"
-                      onSelect={() => onQuitar(indice)}
-                    >
-                      Quitar
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Quitar ${ejercicio.nombre}`}
+                  className="text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                  onClick={() => onQuitar(indice)}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
               </div>
             </li>
             /* oxlint-enable jsx-a11y/no-noninteractive-element-interactions */

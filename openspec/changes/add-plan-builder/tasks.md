@@ -27,7 +27,7 @@
 - [x] 4.6 Implementar `PrescripcionesEditor` como tabla Sem/Series/Cant./RIR, con una fila por semana que se ajusta al cambiar la duración y conserva las filas existentes; el descanso se envía con el valor por defecto. Probar el ajuste y la validación. Trazabilidad: requisito de estructura y RN-07.
 - [x] 4.7 Integrar el envío con «Guardar»/«Cancelar» del encabezado, estado pendiente sin doble envío, confirmación con número de plan, mapeo de `errores` por campo y mensajes distintos para `403`, `409` y fallo de conexión; probar cada respuesta. Trazabilidad: requisito «Enviar el plan y comunicar el resultado».
 - [x] 4.8 Permitir cambiar el alumno en el constructor entre los asignados, con el de la ruta preseleccionado; usar el `alumnoId` del formulario en el alta y el nombre elegido en la confirmación; probar el cambio sin perder la estructura. Trazabilidad: requisito «Cambiar el alumno destinatario» y RN-10.
-- [x] 4.9 Permitir reordenar los ejercicios de un bloque con arrastre y con «Mover arriba»/«Mover abajo» en el menú del grip, para movilidad, core y la fuerza del día; probar el orden enviado y los extremos. Trazabilidad: requisito «Reordenar los ejercicios de un bloque» y RN-02.
+- [x] 4.9 Permitir reordenar los ejercicios de un bloque arrastrando la fila y quitar cada uno con un botón de papelera rojo, para movilidad, core y la fuerza del día; probar el orden enviado y la eliminación. Trazabilidad: requisitos «Reordenar los ejercicios de un bloque» y «Quitar un ejercicio de un bloque», y RN-02.
 
 ## 5. Accesibilidad, responsive y cierre
 
@@ -53,4 +53,4 @@
 
 - 4.8: `PlanBuilderForm.test.tsx` cambia el alumno y el alta usa el nuevo `alumnoId`; `PlanBaseFields` muestra los asignados y el inicial.
 
-- 4.9: `BloqueEjercicios.test.tsx` cubre mover arriba/abajo, extremos y arrastre; `PlanBuilderForm.copia.test.tsx` verifica que el alta envía el orden reordenado del día.
+- 4.9: `BloqueEjercicios.test.tsx` cubre el botón de papelera y el arrastre de filas; `PlanBuilderForm.copia.test.tsx` verifica que el alta envía el orden reordenado del día.
