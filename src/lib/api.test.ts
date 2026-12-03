@@ -75,3 +75,55 @@ describe('api', () => {
     });
   });
 });
+
+describe('public restoration endpoints', () => {
+  it.each(['/auth/password-reset/request', '/auth/password-reset/confirm'])(
+    'does not renew a session or log a failed restoration request to %s',
+    async (url) => {
+      vi.stubEnv('DEV', true);
+      const log = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      const { api } = await import('./api');
+      const adapter = vi.fn<AxiosAdapter>(async (config) => {
+        throw new AxiosError(
+          'Unauthorized',
+          'ERR_BAD_REQUEST',
+          config,
+          undefined,
+          {
+            data: { message: 'Sensitive response' },
+            status: 401,
+            statusText: 'Unauthorized',
+            headers: {},
+            config,
+          },
+        );
+      });
+      await expect(api.post(url, {}, { adapter })).rejects.toMatchObject({
+        status: 401,
+      });
+      expect(adapter).toHaveBeenCalledTimes(1);
+      expect(log).not.toHaveBeenCalled();
+    },
+  );
+
+  it('continues to log ordinary API errors in development', async () => {
+    vi.stubEnv('DEV', true);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { api } = await import('./api');
+    const adapter: AxiosAdapter = async (config) => {
+      throw new AxiosError('Invalid', 'ERR_BAD_REQUEST', config, undefined, {
+        data: { message: 'Invalid' },
+        status: 400,
+        statusText: 'Bad Request',
+        headers: {},
+        config,
+      });
+    };
+    await expect(
+      api.post('/auth/login', {}, { adapter }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+});

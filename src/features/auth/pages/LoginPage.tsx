@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import {
@@ -13,6 +13,7 @@ import { ApiError } from '../../../lib/apiError';
 import type { LoginCredentials } from '../auth.types';
 import { useAuth } from '../hooks/useAuth';
 import { useLogin } from '../hooks/useLogin';
+import { requestRestauracionPath } from '../restauracion.routes';
 import { loginSchema } from '../schemas/login.schema';
 
 export function LoginPage() {
@@ -100,6 +101,9 @@ export function LoginPage() {
           {login.isPending && 'Ingresando…'}
         </output>
       </form>
+      <Button asChild variant="ghost" className="mt-2 w-full">
+        <Link to={requestRestauracionPath}>Olvidé mi contraseña</Link>
+      </Button>
     </>
   );
 }
