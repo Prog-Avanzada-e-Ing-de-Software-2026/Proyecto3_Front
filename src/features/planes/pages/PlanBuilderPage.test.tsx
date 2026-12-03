@@ -11,6 +11,7 @@ vi.mock('../components/PlanBuilderForm', () => ({
     copiaPlanId,
   }: {
     alumno: { nombre: string };
+    alumnos?: readonly { id: number; nombre: string }[];
     copiaPlanId?: number;
   }) => (
     <>

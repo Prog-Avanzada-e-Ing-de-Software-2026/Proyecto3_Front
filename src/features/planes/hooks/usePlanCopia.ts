@@ -40,7 +40,7 @@ export function usePlanCopia({
 
   function empezarDesdeCero() {
     setDescartada(true);
-    form.reset(valoresIniciales());
+    form.reset(valoresIniciales(form.getValues('alumnoId')));
     setDiaActivo(0);
   }
 

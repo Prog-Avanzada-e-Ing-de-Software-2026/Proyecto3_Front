@@ -4,10 +4,11 @@ import {
 } from './schemas/plan.schema';
 import type { Ejercicio, EjercicioDelPlanDetalle, PlanDetalle } from './types';
 
-export function valoresIniciales(): PlanFormValues {
+export function valoresIniciales(alumnoId: number): PlanFormValues {
   return {
     fechaDesde: '',
     cantidadSemanas: 4,
+    alumnoId,
     objetivoId: 0,
     comentario: '',
     movilidad: [],
@@ -42,6 +43,7 @@ export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
   return {
     fechaDesde: '',
     cantidadSemanas: prescripciones.length || 4,
+    alumnoId: plan.alumno.id,
     objetivoId: plan.objetivo.id,
     comentario: plan.comentario ?? '',
     movilidad: plan.movilidad.map(aEjercicio),

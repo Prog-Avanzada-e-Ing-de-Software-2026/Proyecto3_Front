@@ -91,6 +91,12 @@ La interfaz impide repetir un ejercicio en el mismo día (movilidad + core + fue
 
 Todos los campos llevan `label` asociado y los errores `aria-describedby` + `aria-invalid`. Los bloques dinámicos usan `button` nativos, foco visible y mensajes anunciados. El listado y el constructor se prueban en móvil y escritorio; el profesor prioriza escritorio, sin perder usabilidad móvil. Se reutilizan `Input`, `Button`, `Card`, `Alert`, `EmptyState` y `Pagination`.
 
+### D10. Alumno seleccionable en el constructor
+
+El constructor recibe el alumno inicial de la ruta o del listado y la lista de alumnos asignados. El campo «Alumno» es un `Select` habilitado sobre el `alumnoId` del formulario; el valor inicial es el alumno de la ruta y las opciones son los asignados. Al cambiarlo, el alta usa el nuevo `alumnoId`, el nombre del mensaje de éxito se resuelve contra la opción elegida y la estructura ya cargada se conserva. El alumno inicial se agrega a las opciones si no está en la página de asignados.
+
+Alternativa descartada: navegar a otra URL con el nuevo `alumnoId`. Recargaría el constructor y perdería los datos cargados.
+
 ### D9. Alineación con los wireframes
 
 La pantalla del constructor sigue el wireframe P-05: encabezado con volver, «Nuevo plan», «Guardar» y «Cancelar»; tarjeta de configuración con alumno, objetivo, fecha desde, duración, días y «Copiar de»; columna central con pestañas de día, movilidad y core compartidos y la fuerza del día activo; y tarjeta de prescripción semanal en tabla.

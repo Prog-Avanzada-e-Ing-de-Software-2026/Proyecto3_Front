@@ -27,13 +27,18 @@ import { PrescripcionesEditor } from './PrescripcionesEditor';
 
 interface PlanBuilderFormProps {
   alumno: AlumnoAsignado;
+  alumnos?: readonly AlumnoAsignado[];
   copiaPlanId?: number;
 }
 
-export function PlanBuilderForm({ alumno, copiaPlanId }: PlanBuilderFormProps) {
+export function PlanBuilderForm({
+  alumno,
+  alumnos = [],
+  copiaPlanId,
+}: PlanBuilderFormProps) {
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: valoresIniciales(),
+    defaultValues: valoresIniciales(alumno.id),
   });
   const {
     control,
@@ -58,6 +63,7 @@ export function PlanBuilderForm({ alumno, copiaPlanId }: PlanBuilderFormProps) {
   });
 
   const semanas = useWatch({ control, name: 'cantidadSemanas' });
+  const alumnoIdSeleccionado = useWatch({ control, name: 'alumnoId' });
   const movilidadActual = useWatch({ control, name: 'movilidad' }) ?? [];
   const coreActual = useWatch({ control, name: 'core' }) ?? [];
   const diasActual = useWatch({ control, name: 'dias' }) ?? [];
@@ -107,7 +113,9 @@ export function PlanBuilderForm({ alumno, copiaPlanId }: PlanBuilderFormProps) {
     core,
     setValue,
   });
-  const { submit, isPending, registrado } = usePlanSubmit(alumno, setError);
+  const { submit, isPending, registrado } = usePlanSubmit(setError);
+  const alumnoSeleccionado =
+    alumnos.find((item) => item.id === alumnoIdSeleccionado) ?? alumno;
 
   return (
     <FormProvider {...form}>
@@ -141,12 +149,13 @@ export function PlanBuilderForm({ alumno, copiaPlanId }: PlanBuilderFormProps) {
           onEmpezarDesdeCero={empezarDesdeCero}
           errorRoot={errors.root?.message}
           registrado={registrado}
-          alumnoNombre={alumno.nombre}
+          alumnoNombre={alumnoSeleccionado.nombre}
         />
 
         <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
           <PlanBaseFields
             alumno={alumno}
+            alumnos={alumnos}
             diasCount={diasActual.length}
             onDiasChange={cambiarCantidadDias}
             copia={copia}

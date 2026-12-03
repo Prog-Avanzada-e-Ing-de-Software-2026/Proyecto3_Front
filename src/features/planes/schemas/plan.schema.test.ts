@@ -15,6 +15,7 @@ function valores(overrides: Record<string, unknown> = {}) {
   return {
     fechaDesde: '2026-01-05',
     cantidadSemanas: 4,
+    alumnoId: 20,
     objetivoId: 3,
     comentario: '',
     movilidad: [ejercicio],

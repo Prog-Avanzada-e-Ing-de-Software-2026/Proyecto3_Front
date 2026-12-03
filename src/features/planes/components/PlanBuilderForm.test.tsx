@@ -172,6 +172,28 @@ describe('PlanBuilderForm', () => {
     );
   });
 
+  it('permite cambiar el alumno destinatario sin perder la estructura', async () => {
+    const alumnos = [
+      { id: 20, nombre: 'Alumno Uno' },
+      { id: 21, nombre: 'Alumno Dos' },
+    ];
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm alumno={alumnos[0]} alumnos={alumnos} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Alumno' }));
+    await user.click(await screen.findByRole('option', { name: 'Alumno Dos' }));
+    await completarFormulario(user);
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ alumnoId: 21, movilidad: [1], core: [2] }),
+    );
+  });
+
   it('marca un ejercicio ya incluido en el mismo día', async () => {
     const user = userEvent.setup();
     renderizar();

@@ -24,10 +24,8 @@ export function PlanBuilderPage() {
   const idValido = Number.isInteger(id) && id > 0;
   const estado = location.state as EstadoDeNavegacion | null;
   const alumnoDelEstado = estado?.alumno?.id === id ? estado.alumno : undefined;
-  const lista = useAlumnosAsignados(
-    { page: 1, limit: 100 },
-    { enabled: idValido && alumnoDelEstado === undefined },
-  );
+  const lista = useAlumnosAsignados({ page: 1, limit: 100 });
+  const alumnos = lista.data?.items ?? [];
 
   if (!puedeCrear) {
     return (
@@ -96,5 +94,11 @@ export function PlanBuilderPage() {
     );
   }
 
-  return <PlanBuilderForm alumno={alumno} copiaPlanId={estado?.copiaPlanId} />;
+  return (
+    <PlanBuilderForm
+      alumno={alumno}
+      alumnos={alumnos}
+      copiaPlanId={estado?.copiaPlanId}
+    />
+  );
 }

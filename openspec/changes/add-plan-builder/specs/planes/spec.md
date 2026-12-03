@@ -41,6 +41,22 @@ El sistema SHALL abrir el constructor de plan para el alumno seleccionado y most
 - **WHEN** abre la URL directamente
 - **THEN** la pantalla indica que el alumno no está disponible para él y no permite enviar el plan
 
+### Requirement: Cambiar el alumno destinatario
+
+El constructor SHALL permitir elegir entre los alumnos activos asignados al profesor, con el alumno de la ruta preseleccionado. Al cambiar el alumno, MUST actualizar el destinatario del alta y el nombre mostrado, sin perder los datos ya cargados. Trazabilidad: HU 1 y RN-10.
+
+#### Scenario: Cambio de alumno
+
+- **GIVEN** un profesor con dos alumnos asignados y un constructor abierto para uno de ellos
+- **WHEN** elige el otro alumno en el campo «Alumno»
+- **THEN** el constructor conserva la estructura ya cargada y el alta queda destinada al alumno elegido
+
+#### Scenario: Alumno preseleccionado
+
+- **GIVEN** un profesor que abrió el constructor desde «Mis alumnos»
+- **WHEN** el constructor se monta
+- **THEN** el campo «Alumno» aparece con ese alumno seleccionado y permite cambiarlo
+
 ### Requirement: Definir la estructura del plan
 
 El sistema SHALL permitir completar fecha de inicio, cantidad de semanas, objetivo, comentario opcional, bloques de movilidad y core, entre 1 y 5 días de fuerza y una prescripción por semana. La interfaz MUST validar el formato y los límites observables del contrato (fecha `YYYY-MM-DD`, 4 a 12 semanas, bloques no vacíos, cada día con al menos un ejercicio de fuerza y comentario de hasta 1000 caracteres) antes de enviar. Trazabilidad: HU 1, RN-01, RN-02, RN-03, RN-04 y RN-07.

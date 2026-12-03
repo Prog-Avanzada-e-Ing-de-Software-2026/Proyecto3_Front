@@ -50,6 +50,10 @@ export const planFormSchema = z
       .int('La cantidad de semanas debe ser un número entero.')
       .min(4, 'La cantidad de semanas debe ser mayor o igual a 4.')
       .max(12, 'La cantidad de semanas debe ser menor o igual a 12.'),
+    alumnoId: z
+      .number('Elegí un alumno.')
+      .int('El alumno debe ser un identificador entero.')
+      .min(1, 'Elegí un alumno.'),
     objetivoId: z
       .number('Elegí un objetivo.')
       .int('El objetivo debe ser un identificador entero.')

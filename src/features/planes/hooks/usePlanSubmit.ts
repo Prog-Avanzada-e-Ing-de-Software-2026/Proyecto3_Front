@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Path, UseFormSetError } from 'react-hook-form';
 import { ApiError } from '../../../lib/apiError';
-import type { AlumnoAsignado, PlanRegistrado } from '../types';
+import type { PlanRegistrado } from '../types';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import { useCreatePlan } from './useCreatePlan';
 
@@ -16,10 +16,7 @@ const CAMPOS_CONOCIDOS = new Set([
   'prescripcionesSemanales',
 ]);
 
-export function usePlanSubmit(
-  alumno: AlumnoAsignado,
-  setError: UseFormSetError<PlanFormValues>,
-) {
+export function usePlanSubmit(setError: UseFormSetError<PlanFormValues>) {
   const crear = useCreatePlan();
   const enviando = useRef(false);
   const [registrado, setRegistrado] = useState<PlanRegistrado | null>(null);
@@ -40,7 +37,7 @@ export function usePlanSubmit(
       const plan = await crear.mutateAsync({
         fechaDesde: values.fechaDesde,
         cantidadSemanas: values.cantidadSemanas,
-        alumnoId: alumno.id,
+        alumnoId: values.alumnoId,
         objetivoId: values.objetivoId,
         comentario: values.comentario?.trim() || undefined,
         movilidad: values.movilidad.map((ejercicio) => ejercicio.id),
