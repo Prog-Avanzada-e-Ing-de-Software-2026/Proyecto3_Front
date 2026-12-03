@@ -83,11 +83,33 @@ export function usePlanBlocks({
     );
   }
 
+  function moverEjercicioDelDia(
+    indiceDia: number,
+    desde: number,
+    hasta: number,
+  ) {
+    const fuerza = [...(diasActual[indiceDia]?.fuerza ?? [])];
+    if (
+      desde < 0 ||
+      desde >= fuerza.length ||
+      hasta < 0 ||
+      hasta >= fuerza.length ||
+      desde === hasta
+    ) {
+      return;
+    }
+    const [movido] = fuerza.splice(desde, 1);
+    if (movido === undefined) return;
+    fuerza.splice(hasta, 0, movido);
+    setValue(`dias.${indiceDia}.fuerza`, fuerza, { shouldValidate: true });
+  }
+
   return {
     duplicado,
     agregarMovilidad,
     agregarCore,
     agregarEjercicioAlDia,
     quitarEjercicioDelDia,
+    moverEjercicioDelDia,
   };
 }

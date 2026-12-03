@@ -6,6 +6,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../../components/ui/DropdownMenu';
 import type { Ejercicio } from '../types';
@@ -20,6 +21,7 @@ interface BloqueEjerciciosProps {
   excluidos: readonly number[];
   onAgregar: (ejercicio: Ejercicio) => void;
   onQuitar: (indice: number) => void;
+  onMover: (desde: number, hasta: number) => void;
   error?: string;
 }
 
@@ -32,6 +34,7 @@ export function BloqueEjercicios({
   excluidos,
   onAgregar,
   onQuitar,
+  onMover,
   error,
 }: BloqueEjerciciosProps) {
   const [abierto, setAbierto] = useState(false);
@@ -85,12 +88,41 @@ export function BloqueEjercicios({
                     type="button"
                     variant="ghost"
                     size="icon"
+                    draggable
+                    className="cursor-grab"
                     aria-label={`Acciones de ${ejercicio.nombre}`}
+                    onDragStart={(event) => {
+                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.setData('text/plain', String(indice));
+                    }}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const desde = Number(
+                        event.dataTransfer.getData('text/plain'),
+                      );
+                      if (Number.isInteger(desde) && desde !== indice) {
+                        onMover(desde, indice);
+                      }
+                    }}
                   >
                     <GripVertical aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={indice === 0}
+                    onSelect={() => onMover(indice, indice - 1)}
+                  >
+                    Mover arriba
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={indice === ejercicios.length - 1}
+                    onSelect={() => onMover(indice, indice + 1)}
+                  >
+                    Mover abajo
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
                     onSelect={() => onQuitar(indice)}

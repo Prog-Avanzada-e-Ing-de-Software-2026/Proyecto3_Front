@@ -41,6 +41,7 @@ const detalleCopia: PlanDetalle = {
       orden: 1,
       ejercicios: [
         { ejercicioId: 3, nombre: 'Press de banca', orden: 1, foto: null },
+        { ejercicioId: 4, nombre: 'Fondos en paralelas', orden: 2, foto: null },
       ],
     },
   ],
@@ -129,11 +130,36 @@ describe('PlanBuilderForm con copia', () => {
     expect(body).toMatchObject({
       movilidad: [1],
       core: [2],
-      dias: [{ fuerza: [3] }],
+      dias: [{ fuerza: [3, 4] }],
       comentario: 'Plan base',
       cantidadSemanas: 4,
     });
     expect(body).not.toHaveProperty('copiaPlanId');
+  });
+
+  it('envía el orden elegido al mover un ejercicio del día', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: detalleCopia,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const user = userEvent.setup();
+    renderizar(9);
+
+    expect(await screen.findByText('Press de banca')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Acciones de Press de banca' }),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Mover abajo' }));
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2027-01-01' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ dias: [{ fuerza: [4, 3] }] }),
+    );
   });
 
   it('permite empezar desde cero si el origen no se puede cargar', async () => {

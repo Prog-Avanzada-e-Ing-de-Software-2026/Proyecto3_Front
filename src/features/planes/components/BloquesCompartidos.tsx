@@ -7,8 +7,10 @@ interface BloquesCompartidosProps {
   core: readonly Ejercicio[];
   onAgregarMovilidad: (ejercicio: Ejercicio) => void;
   onQuitarMovilidad: (indice: number) => void;
+  onMoverMovilidad: (desde: number, hasta: number) => void;
   onAgregarCore: (ejercicio: Ejercicio) => void;
   onQuitarCore: (indice: number) => void;
+  onMoverCore: (desde: number, hasta: number) => void;
   duplicado: { clave: string; mensaje: string } | null;
   errorMovilidad?: string;
   errorCore?: string;
@@ -19,8 +21,10 @@ export function BloquesCompartidos({
   core,
   onAgregarMovilidad,
   onQuitarMovilidad,
+  onMoverMovilidad,
   onAgregarCore,
   onQuitarCore,
+  onMoverCore,
   duplicado,
   errorMovilidad,
   errorCore,
@@ -38,6 +42,7 @@ export function BloquesCompartidos({
         excluidos={excluidos}
         onAgregar={onAgregarMovilidad}
         onQuitar={onQuitarMovilidad}
+        onMover={onMoverMovilidad}
         error={duplicado?.clave === 'movilidad' ? duplicado.mensaje : undefined}
       />
       <BloqueEjercicios
@@ -49,6 +54,7 @@ export function BloquesCompartidos({
         excluidos={excluidos}
         onAgregar={onAgregarCore}
         onQuitar={onQuitarCore}
+        onMover={onMoverCore}
         error={duplicado?.clave === 'core' ? duplicado.mensaje : undefined}
       />
       {errorMovilidad && <FieldError>{errorMovilidad}</FieldError>}

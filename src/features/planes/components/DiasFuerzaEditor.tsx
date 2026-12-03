@@ -17,6 +17,7 @@ interface DiasFuerzaEditorProps {
   core: readonly Ejercicio[];
   onAgregarEjercicio: (indice: number, ejercicio: Ejercicio) => void;
   onQuitarEjercicio: (indiceDia: number, indiceEjercicio: number) => void;
+  onMoverEjercicio: (indiceDia: number, desde: number, hasta: number) => void;
   errorGeneral?: string;
   erroresPorDia?: readonly (string | undefined)[];
 }
@@ -32,6 +33,7 @@ export function DiasFuerzaEditor({
   core,
   onAgregarEjercicio,
   onQuitarEjercicio,
+  onMoverEjercicio,
   errorGeneral,
   erroresPorDia = [],
 }: DiasFuerzaEditorProps) {
@@ -81,6 +83,9 @@ export function DiasFuerzaEditor({
           onAgregar={(ejercicio) => onAgregarEjercicio(indiceActivo, ejercicio)}
           onQuitar={(indiceEjercicio) =>
             onQuitarEjercicio(indiceActivo, indiceEjercicio)
+          }
+          onMover={(desde, hasta) =>
+            onMoverEjercicio(indiceActivo, desde, hasta)
           }
           error={erroresPorDia[indiceActivo]}
         />

@@ -107,6 +107,23 @@ El sistema SHALL permitir buscar ejercicios del catálogo y agregarlos a movilid
 - **WHEN** la consulta no devuelve resultados o falla
 - **THEN** la pantalla informa el estado correspondiente sin bloquear el resto del formulario
 
+### Requirement: Reordenar los ejercicios de un bloque
+
+El sistema SHALL permitir mover un ejercicio hacia arriba o hacia abajo dentro de su bloque para elegir el orden que se enviará en el alta. MUST ofrecer una acción accesible por teclado además del arrastre. Trazabilidad: HU 1 y RN-02.
+
+#### Scenario: Mover un ejercicio hacia abajo
+
+- **GIVEN** un bloque con tres ejercicios
+- **WHEN** se mueve el primero hacia abajo
+- **THEN** el orden del bloque cambia y el alta envía ese nuevo orden
+
+#### Scenario: Extremos del bloque
+
+- **GIVEN** el primer ejercicio de un bloque
+- **WHEN** se abre su menú de acciones
+- **THEN** «Mover arriba» no está disponible
+- **AND** «Mover abajo» sí lo está cuando hay otro ejercicio debajo
+
 ### Requirement: Enviar el plan y comunicar el resultado
 
 El sistema SHALL enviar el plan al backend y MUST impedir envíos duplicados mientras la solicitud está pendiente. Al confirmarse, SHALL informar el número de plan registrado. Los errores del servidor MUST presentarse según su causa: validación por campo, falta de permiso o perfil, conflicto de período o fallo de conexión. Trazabilidad: HU 1, RN-09, RN-10 y RN-11.

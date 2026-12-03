@@ -97,6 +97,10 @@ El constructor recibe el alumno inicial de la ruta o del listado y la lista de a
 
 Alternativa descartada: navegar a otra URL con el nuevo `alumnoId`. Recargaría el constructor y perdería los datos cargados.
 
+### D11. Reordenar ejercicios
+
+Cada fila de un bloque es arrastrable con HTML5 drag and drop y el menú del grip ofrece «Mover arriba»/«Mover abajo» para teclado y tacto. En movilidad y core se usa `useFieldArray.move`; en la fuerza del día se reordena el arreglo con `setValue`. El `orden` que se envía es la posición del arreglo, no un campo editable. Las acciones de los extremos se deshabilitan.
+
 ### D9. Alineación con los wireframes
 
 La pantalla del constructor sigue el wireframe P-05: encabezado con volver, «Nuevo plan», «Guardar» y «Cancelar»; tarjeta de configuración con alumno, objetivo, fecha desde, duración, días y «Copiar de»; columna central con pestañas de día, movilidad y core compartidos y la fuerza del día activo; y tarjeta de prescripción semanal en tabla.

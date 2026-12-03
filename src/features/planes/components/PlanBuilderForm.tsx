@@ -105,6 +105,7 @@ export function PlanBuilderForm({
     agregarCore,
     agregarEjercicioAlDia,
     quitarEjercicioDelDia,
+    moverEjercicioDelDia,
   } = usePlanBlocks({
     movilidadActual,
     coreActual,
@@ -167,8 +168,10 @@ export function PlanBuilderForm({
               core={coreActual}
               onAgregarMovilidad={agregarMovilidad}
               onQuitarMovilidad={(indice) => movilidad.remove(indice)}
+              onMoverMovilidad={(desde, hasta) => movilidad.move(desde, hasta)}
               onAgregarCore={agregarCore}
               onQuitarCore={(indice) => core.remove(indice)}
+              onMoverCore={(desde, hasta) => core.move(desde, hasta)}
               duplicado={duplicado}
               errorMovilidad={errors.movilidad?.message}
               errorCore={errors.core?.message}
@@ -186,6 +189,7 @@ export function PlanBuilderForm({
               core={coreActual}
               onAgregarEjercicio={agregarEjercicioAlDia}
               onQuitarEjercicio={quitarEjercicioDelDia}
+              onMoverEjercicio={moverEjercicioDelDia}
               errorGeneral={errors.dias?.message}
               erroresPorDia={diasActual.map(
                 (_, indice) => errors.dias?.[indice]?.fuerza?.message,
