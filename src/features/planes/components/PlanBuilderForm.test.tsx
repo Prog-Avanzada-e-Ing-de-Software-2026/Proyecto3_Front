@@ -6,6 +6,7 @@ import { ApiError } from '../../../lib/apiError';
 import { useCreatePlan } from '../hooks/useCreatePlan';
 import { useEjercicios } from '../hooks/useEjercicios';
 import { useObjetivosPlan } from '../hooks/useObjetivosPlan';
+import { usePlanById } from '../hooks/usePlanById';
 import type { CrearPlanRequest, Ejercicio } from '../types';
 import { PlanBuilderForm } from './PlanBuilderForm';
 
@@ -17,6 +18,9 @@ vi.mock('../hooks/useEjercicios', () => ({
 }));
 vi.mock('../hooks/useCreatePlan', () => ({
   useCreatePlan: vi.fn<typeof useCreatePlan>(),
+}));
+vi.mock('../hooks/usePlanById', () => ({
+  usePlanById: vi.fn<typeof usePlanById>(),
 }));
 
 const sentadilla: Ejercicio = {
@@ -72,12 +76,21 @@ beforeEach(() => {
     isPending: false,
     reset: vi.fn<() => void>(),
   } as unknown as ReturnType<typeof useCreatePlan>);
+  vi.mocked(usePlanById).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof usePlanById>);
 });
 
-function renderizar() {
+function renderizar(copiaPlanId?: number) {
   return render(
     <MemoryRouter>
-      <PlanBuilderForm alumno={{ id: 20, nombre: 'Alumno Uno' }} />
+      <PlanBuilderForm
+        alumno={{ id: 20, nombre: 'Alumno Uno' }}
+        copiaPlanId={copiaPlanId}
+      />
     </MemoryRouter>,
   );
 }

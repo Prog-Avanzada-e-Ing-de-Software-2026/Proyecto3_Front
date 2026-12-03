@@ -5,7 +5,12 @@ import { Card } from '../../../components/ui/Card';
 import { formatearPeriodo } from '../plan-format';
 import type { PlanListado } from '../types';
 
-export function PlanCard({ plan }: { plan: PlanListado }) {
+interface PlanCardProps {
+  plan: PlanListado;
+  puedeCopiar: boolean;
+}
+
+export function PlanCard({ plan, puedeCopiar }: PlanCardProps) {
   return (
     <Card className="gap-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -28,14 +33,20 @@ export function PlanCard({ plan }: { plan: PlanListado }) {
         <Button asChild size="sm">
           <Link to={`/planes/${plan.id}`}>Ver plan</Link>
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled
-          title="La copia de planes estará disponible con el historial."
-        >
-          Copiar
-        </Button>
+        {puedeCopiar ? (
+          <Button asChild size="sm" variant="outline">
+            <Link
+              to={`/planes/nuevo/${plan.alumno.id}`}
+              state={{ alumno: plan.alumno, copiaPlanId: plan.id }}
+            >
+              Copiar
+            </Link>
+          </Button>
+        ) : (
+          <Button size="sm" variant="outline" disabled>
+            Copiar
+          </Button>
+        )}
       </div>
     </Card>
   );

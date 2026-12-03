@@ -6,8 +6,17 @@ import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import { PlanBuilderPage } from './PlanBuilderPage';
 
 vi.mock('../components/PlanBuilderForm', () => ({
-  PlanBuilderForm: ({ alumno }: { alumno: { nombre: string } }) => (
-    <p>Constructor de {alumno.nombre}</p>
+  PlanBuilderForm: ({
+    alumno,
+    copiaPlanId,
+  }: {
+    alumno: { nombre: string };
+    copiaPlanId?: number;
+  }) => (
+    <>
+      <p>Constructor de {alumno.nombre}</p>
+      <span>copia {copiaPlanId ?? 'sin'}</span>
+    </>
   ),
 }));
 vi.mock('../hooks/useAlumnosAsignados', () => ({
@@ -29,7 +38,7 @@ function consulta(overrides: Record<string, unknown> = {}) {
 
 function renderizar(entrada: {
   path: string;
-  state?: { alumno?: { id: number; nombre: string } };
+  state?: { alumno?: { id: number; nombre: string }; copiaPlanId?: number };
 }) {
   return render(
     <MemoryRouter
@@ -57,6 +66,15 @@ describe('PlanBuilderPage', () => {
     });
 
     expect(screen.getByText('Constructor de Sofía Pérez')).toBeInTheDocument();
+  });
+
+  it('propaga el plan de origen al constructor', () => {
+    renderizar({
+      path: '/planes/nuevo/2',
+      state: { alumno: { id: 2, nombre: 'Sofía Pérez' }, copiaPlanId: 9 },
+    });
+
+    expect(screen.getByText('copia 9')).toBeInTheDocument();
   });
 
   it('resuelve el alumno desde la lista en un acceso directo', () => {

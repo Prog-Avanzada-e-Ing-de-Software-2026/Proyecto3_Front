@@ -1,0 +1,163 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCreatePlan } from '../hooks/useCreatePlan';
+import { useEjercicios } from '../hooks/useEjercicios';
+import { useObjetivosPlan } from '../hooks/useObjetivosPlan';
+import { usePlanById } from '../hooks/usePlanById';
+import type { CrearPlanRequest, PlanDetalle } from '../types';
+import { PlanBuilderForm } from './PlanBuilderForm';
+
+vi.mock('../hooks/useObjetivosPlan', () => ({
+  useObjetivosPlan: vi.fn<typeof useObjetivosPlan>(),
+}));
+vi.mock('../hooks/useEjercicios', () => ({
+  useEjercicios: vi.fn<typeof useEjercicios>(),
+}));
+vi.mock('../hooks/useCreatePlan', () => ({
+  useCreatePlan: vi.fn<typeof useCreatePlan>(),
+}));
+vi.mock('../hooks/usePlanById', () => ({
+  usePlanById: vi.fn<typeof usePlanById>(),
+}));
+
+const detalleCopia: PlanDetalle = {
+  id: 9,
+  numeroPlan: 3,
+  fechaDesde: '2026-10-15',
+  fechaHasta: '2026-11-12',
+  fechaRegistro: '2026-10-15T10:00:00.000Z',
+  comentario: 'Plan base',
+  alumno: { id: 20, nombre: 'Alumno Uno' },
+  profesorId: 10,
+  objetivo: { id: 3, nombre: 'Fuerza' },
+  movilidad: [
+    { ejercicioId: 1, nombre: 'Movilidad de cadera', orden: 1, foto: null },
+  ],
+  core: [{ ejercicioId: 2, nombre: 'Plancha', orden: 1, foto: null }],
+  dias: [
+    {
+      orden: 1,
+      ejercicios: [
+        { ejercicioId: 3, nombre: 'Press de banca', orden: 1, foto: null },
+      ],
+    },
+  ],
+  prescripcionesSemanales: [1, 2, 3, 4].map((nroSemana) => ({
+    nroSemana,
+    series: 4,
+    cantidadObjetivo: 8,
+    rir: 2,
+    segundosDeDescanso: 90,
+  })),
+};
+
+let mutateAsync: ReturnType<
+  typeof vi.fn<(body: CrearPlanRequest) => Promise<{ numeroPlan: number }>>
+>;
+
+beforeEach(() => {
+  vi.mocked(useObjetivosPlan).mockReturnValue({
+    data: {
+      items: [{ id: 3, nombre: 'Fuerza', descripcion: null }],
+      page: 1,
+      limit: 100,
+      totalPages: 1,
+    },
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useObjetivosPlan>);
+  vi.mocked(useEjercicios).mockReturnValue({
+    data: { items: [], page: 1, limit: 8, totalPages: 0 },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof useEjercicios>);
+  mutateAsync = vi
+    .fn<(body: CrearPlanRequest) => Promise<{ numeroPlan: number }>>()
+    .mockResolvedValue({ numeroPlan: 7 });
+  vi.mocked(useCreatePlan).mockReturnValue({
+    mutateAsync,
+    isPending: false,
+    reset: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof useCreatePlan>);
+  vi.mocked(usePlanById).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof usePlanById>);
+});
+
+function renderizar(copiaPlanId: number) {
+  return render(
+    <MemoryRouter>
+      <PlanBuilderForm
+        alumno={{ id: 20, nombre: 'Alumno Uno' }}
+        copiaPlanId={copiaPlanId}
+      />
+    </MemoryRouter>,
+  );
+}
+
+describe('PlanBuilderForm con copia', () => {
+  it('precarga la estructura del plan de origen y no envía el origen', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: detalleCopia,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const user = userEvent.setup();
+    renderizar(9);
+
+    expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('');
+    expect(screen.getByText('Plan #3 · Fuerza')).toBeInTheDocument();
+    expect(screen.getByLabelText('Comentario (opcional)')).toHaveValue(
+      'Plan base',
+    );
+    expect(screen.getByText('Sem 1')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2027-01-01' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    const body = mutateAsync.mock.calls[0]?.[0] as CrearPlanRequest;
+    expect(body).toMatchObject({
+      movilidad: [1],
+      core: [2],
+      dias: [{ fuerza: [3] }],
+      comentario: 'Plan base',
+      cantidadSemanas: 4,
+    });
+    expect(body).not.toHaveProperty('copiaPlanId');
+  });
+
+  it('permite empezar desde cero si el origen no se puede cargar', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const user = userEvent.setup();
+    renderizar(9);
+
+    expect(
+      await screen.findByText('No se pudo cargar el plan de origen'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Empezar desde cero' }),
+    );
+
+    expect(
+      screen.queryByText('No se pudo cargar el plan de origen'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: '— desde cero —' }),
+    ).toBeInTheDocument();
+  });
+});

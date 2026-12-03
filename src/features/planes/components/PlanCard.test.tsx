@@ -21,7 +21,7 @@ describe('PlanCard', () => {
   it('muestra el plan, el período y los enlaces del wireframe', () => {
     render(
       <MemoryRouter>
-        <PlanCard plan={plan} />
+        <PlanCard plan={plan} puedeCopiar />
       </MemoryRouter>,
     );
 
@@ -35,6 +35,19 @@ describe('PlanCard', () => {
       'href',
       '/planes/9',
     );
+    expect(screen.getByRole('link', { name: 'Copiar' })).toHaveAttribute(
+      'href',
+      '/planes/nuevo/2',
+    );
+  });
+
+  it('deshabilita la copia sin permiso de alta', () => {
+    render(
+      <MemoryRouter>
+        <PlanCard plan={plan} puedeCopiar={false} />
+      </MemoryRouter>,
+    );
+
     expect(screen.getByRole('button', { name: 'Copiar' })).toBeDisabled();
   });
 });

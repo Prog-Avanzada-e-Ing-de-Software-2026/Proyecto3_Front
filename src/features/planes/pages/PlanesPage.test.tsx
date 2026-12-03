@@ -2,12 +2,16 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useCan } from '../../auth/hooks/useCan';
 import { usePlanes } from '../hooks/usePlanes';
 import type { PlanListado } from '../types';
 import { PlanesPage } from './PlanesPage';
 
 vi.mock('../hooks/usePlanes', () => ({
   usePlanes: vi.fn<typeof usePlanes>(),
+}));
+vi.mock('../../auth/hooks/useCan', () => ({
+  useCan: vi.fn<typeof useCan>(),
 }));
 
 const plan: PlanListado = {
@@ -43,6 +47,7 @@ function renderizar() {
 }
 
 beforeEach(() => {
+  vi.mocked(useCan).mockReturnValue(true);
   vi.mocked(usePlanes).mockReturnValue(consulta());
 });
 

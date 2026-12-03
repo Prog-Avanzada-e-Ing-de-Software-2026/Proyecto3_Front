@@ -8,6 +8,7 @@ import {
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { useCan } from '../../auth/hooks/useCan';
 import { PlanCard } from '../components/PlanCard';
 import { usePlanes } from '../hooks/usePlanes';
 
@@ -19,6 +20,7 @@ const FILTROS = [
 
 export function PlanesPage() {
   const { page, limit, goToPage, changeLimit } = usePagination(10);
+  const puedeCopiar = useCan('plan:crear');
   const { data, isLoading, isError, error, refetch } = usePlanes({
     page,
     limit,
@@ -86,7 +88,7 @@ export function PlanesPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.items.map((plan) => (
-              <PlanCard key={plan.id} plan={plan} />
+              <PlanCard key={plan.id} plan={plan} puedeCopiar={puedeCopiar} />
             ))}
           </div>
           <div className="mt-5">

@@ -1,6 +1,7 @@
 import { Controller, useFormContext } from 'react-hook-form';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
+import { Textarea } from '../../../components/ui/forms/Textarea';
 import {
   Field,
   FieldDescription,
@@ -25,12 +26,14 @@ interface PlanBaseFieldsProps {
   alumno: AlumnoAsignado;
   diasCount: number;
   onDiasChange: (cantidad: number) => void;
+  copia?: { numeroPlan: number; objetivo: string };
 }
 
 export function PlanBaseFields({
   alumno,
   diasCount,
   onDiasChange,
+  copia,
 }: PlanBaseFieldsProps) {
   const {
     register,
@@ -157,6 +160,24 @@ export function PlanBaseFields({
           </select>
         </Field>
 
+        <Field data-invalid={Boolean(errors.comentario)}>
+          <FieldLabel htmlFor="plan-comentario">
+            Comentario (opcional)
+          </FieldLabel>
+          <Textarea
+            id="plan-comentario"
+            rows={3}
+            aria-invalid={Boolean(errors.comentario)}
+            aria-describedby={
+              errors.comentario ? 'plan-comentario-error' : undefined
+            }
+            {...register('comentario')}
+          />
+          <FieldError id="plan-comentario-error">
+            {errors.comentario?.message}
+          </FieldError>
+        </Field>
+
         <Field>
           <FieldLabel htmlFor="plan-copiar">Copiar de</FieldLabel>
           <select
@@ -165,10 +186,16 @@ export function PlanBaseFields({
             disabled
             aria-describedby="plan-copiar-ayuda"
           >
-            <option>— desde cero —</option>
+            <option>
+              {copia
+                ? `Plan #${copia.numeroPlan} · ${copia.objetivo}`
+                : '— desde cero —'}
+            </option>
           </select>
           <FieldDescription id="plan-copiar-ayuda">
-            La copia de planes estará disponible con el historial.
+            {copia
+              ? 'Se copian estructura y prescripciones; elegí una fecha de inicio nueva.'
+              : 'Elegí un plan del listado para copiarlo.'}
           </FieldDescription>
         </Field>
       </div>

@@ -13,6 +13,7 @@ import type { AlumnoAsignado } from '../types';
 
 interface EstadoDeNavegacion {
   alumno?: AlumnoAsignado;
+  copiaPlanId?: number;
 }
 
 export function PlanBuilderPage() {
@@ -95,5 +96,5 @@ export function PlanBuilderPage() {
     );
   }
 
-  return <PlanBuilderForm alumno={alumno} />;
+  return <PlanBuilderForm alumno={alumno} copiaPlanId={estado?.copiaPlanId} />;
 }

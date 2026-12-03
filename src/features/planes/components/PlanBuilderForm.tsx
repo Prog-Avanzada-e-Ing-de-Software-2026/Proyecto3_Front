@@ -8,13 +8,10 @@ import {
   useWatch,
 } from 'react-hook-form';
 import { Link } from 'react-router';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
+import { valoresIniciales } from '../plan-copy';
 import { usePlanBlocks } from '../hooks/usePlanBlocks';
+import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
 import {
   planFormSchema,
@@ -24,28 +21,19 @@ import {
 import type { AlumnoAsignado } from '../types';
 import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
+import { PlanBuilderMessages } from './PlanBuilderMessages';
 import { PlanBaseFields } from './PlanBaseFields';
 import { PrescripcionesEditor } from './PrescripcionesEditor';
 
 interface PlanBuilderFormProps {
   alumno: AlumnoAsignado;
+  copiaPlanId?: number;
 }
 
-export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
+export function PlanBuilderForm({ alumno, copiaPlanId }: PlanBuilderFormProps) {
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: {
-      fechaDesde: '',
-      cantidadSemanas: 4,
-      objetivoId: 0,
-      comentario: '',
-      movilidad: [],
-      core: [],
-      dias: [{ fuerza: [] }],
-      prescripcionesSemanales: Array.from({ length: 4 }, () => ({
-        ...prescripcionPorDefecto,
-      })),
-    },
+    defaultValues: valoresIniciales(),
   });
   const {
     control,
@@ -74,6 +62,11 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
   const coreActual = useWatch({ control, name: 'core' }) ?? [];
   const diasActual = useWatch({ control, name: 'dias' }) ?? [];
   const [diaActivo, setDiaActivo] = useState(0);
+  const { cargandoCopia, errorCopia, copia, empezarDesdeCero } = usePlanCopia({
+    copiaPlanId,
+    form,
+    setDiaActivo,
+  });
 
   useEffect(() => {
     if (!Number.isInteger(semanas) || semanas < 4 || semanas > 12) return;
@@ -133,7 +126,7 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
             <h1 className="text-2xl font-bold">Nuevo plan</h1>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || cargandoCopia}>
               {isPending ? 'Guardando…' : 'Guardar'}
             </Button>
             <Button asChild variant="outline">
@@ -142,33 +135,21 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
           </div>
         </div>
 
-        {errors.root?.message && (
-          <Alert variant="destructive">
-            <AlertTitle>No se pudo registrar el plan</AlertTitle>
-            <AlertDescription>{errors.root.message}</AlertDescription>
-          </Alert>
-        )}
-
-        {registrado && (
-          <Alert>
-            <AlertTitle>Plan registrado</AlertTitle>
-            <AlertDescription className="grid gap-2">
-              <span>
-                Se registró el plan N.º {registrado.numeroPlan} para{' '}
-                {alumno.nombre}.
-              </span>
-              <Link className="text-lime-accent underline" to="/mis-alumnos">
-                Volver a mis alumnos
-              </Link>
-            </AlertDescription>
-          </Alert>
-        )}
+        <PlanBuilderMessages
+          cargandoCopia={cargandoCopia}
+          errorCopia={errorCopia}
+          onEmpezarDesdeCero={empezarDesdeCero}
+          errorRoot={errors.root?.message}
+          registrado={registrado}
+          alumnoNombre={alumno.nombre}
+        />
 
         <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
           <PlanBaseFields
             alumno={alumno}
             diasCount={diasActual.length}
             onDiasChange={cambiarCantidadDias}
+            copia={copia}
           />
 
           <div className="grid content-start gap-4">

@@ -1,0 +1,58 @@
+import {
+  prescripcionPorDefecto,
+  type PlanFormValues,
+} from './schemas/plan.schema';
+import type { Ejercicio, EjercicioDelPlanDetalle, PlanDetalle } from './types';
+
+export function valoresIniciales(): PlanFormValues {
+  return {
+    fechaDesde: '',
+    cantidadSemanas: 4,
+    objetivoId: 0,
+    comentario: '',
+    movilidad: [],
+    core: [],
+    dias: [{ fuerza: [] }],
+    prescripcionesSemanales: Array.from({ length: 4 }, () => ({
+      ...prescripcionPorDefecto,
+    })),
+  };
+}
+
+function aEjercicio(detalle: EjercicioDelPlanDetalle): Ejercicio {
+  return {
+    id: detalle.ejercicioId,
+    nombre: detalle.nombre,
+    categoria: '',
+    material: null,
+    unidad: '',
+    descripcion: null,
+    foto: detalle.foto,
+  };
+}
+
+export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
+  const prescripciones = plan.prescripcionesSemanales.map((prescripcion) => ({
+    series: prescripcion.series,
+    cantidadObjetivo: prescripcion.cantidadObjetivo,
+    rir: prescripcion.rir ?? 0,
+    segundosDeDescanso: prescripcion.segundosDeDescanso ?? 0,
+  }));
+
+  return {
+    fechaDesde: '',
+    cantidadSemanas: prescripciones.length || 4,
+    objetivoId: plan.objetivo.id,
+    comentario: plan.comentario ?? '',
+    movilidad: plan.movilidad.map(aEjercicio),
+    core: plan.core.map(aEjercicio),
+    dias: plan.dias.length
+      ? plan.dias.map((dia) => ({
+          fuerza: dia.ejercicios.map(aEjercicio),
+        }))
+      : [{ fuerza: [] }],
+    prescripcionesSemanales: prescripciones.length
+      ? prescripciones
+      : Array.from({ length: 4 }, () => ({ ...prescripcionPorDefecto })),
+  };
+}
