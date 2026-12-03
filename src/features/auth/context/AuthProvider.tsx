@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { setSessionExpiredHandler } from '../../../lib/api';
 import { authService } from '../api/auth.service';
@@ -10,6 +10,7 @@ const sessionKey = ['auth', 'session'] as const;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const [isClosingSession, setIsClosingSession] = useState(false);
   // main.tsx monta este provider al abrir o recargar la app. Aquí se comprueba la sesión con /auth/me.
   // isPending indica que todavía no tenemos un resultado inicial. error viene de esa consulta.
   const { data, error, isPending } = useQuery({
@@ -37,6 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  async function logout() {
+    setIsClosingSession(true);
+    try {
+      const cookieCleanup = authService.logout();
+      updateSession(null);
+      await cookieCleanup;
+    } finally {
+      setIsClosingSession(false);
+    }
+  }
+
   useEffect(() => {
     setSessionExpiredHandler(() => updateSession(null));
     return () => setSessionExpiredHandler(null);
@@ -45,9 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext
       value={{
-        user: error ? null : (data ?? null),
-        isLoading: isPending,
+        user: error || isClosingSession ? null : (data ?? null),
+        isLoading: isPending || isClosingSession,
         error,
+        logout,
         updateSession,
       }}
     >

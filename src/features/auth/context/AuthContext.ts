@@ -5,6 +5,7 @@ interface AuthContextValue {
   user: SesionOtorgada | null;
   isLoading: boolean;
   error: Error | null;
+  logout: () => Promise<void>;
   updateSession: (session: SesionOtorgada | null) => void;
 }
 
