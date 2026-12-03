@@ -21,21 +21,26 @@ function renderApp(
   path: string,
   session: Partial<React.ContextType<typeof AuthContext>> = {},
 ) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <AuthContext
-      value={{
-        user,
-        isLoading: false,
-        error: null,
-        logout: vi.fn<() => Promise<void>>(),
-        updateSession: vi.fn<() => void>(),
-        ...session,
-      }}
-    >
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </AuthContext>,
+    <QueryClientProvider client={queryClient}>
+      <AuthContext
+        value={{
+          user,
+          isLoading: false,
+          error: null,
+          logout: vi.fn<() => Promise<void>>(),
+          updateSession: vi.fn<() => void>(),
+          ...session,
+        }}
+      >
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>
+      </AuthContext>
+    </QueryClientProvider>,
   );
 }
 
@@ -69,20 +74,72 @@ describe('application navigation', () => {
     }
   });
 
-  it('keeps private navigation unavailable during session verification', () => {
+  it('shows the branded loading status and keeps private navigation unavailable during session verification', () => {
     renderApp('/', { user: null, isLoading: true });
-    expect(screen.getByRole('status')).toHaveTextContent('Comprobando sesión');
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('img', { name: 'HercFit' })).toBeVisible();
+    expect(main.getByRole('status')).toHaveTextContent('Comprobando sesión');
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
-  it('reports a session error without showing login', () => {
-    renderApp('/', { user: null, error: new Error('offline') });
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'No se pudo comprobar la sesión',
-    );
-    expect(
-      screen.queryByRole('heading', { name: 'Iniciar sesión' }),
-    ).toBeNull();
+  it.each([
+    ['/', new Error('offline')],
+    [
+      '/mi-cuenta',
+      new ApiError('Servidor no disponible', 503, { kind: 'http' }),
+    ],
+    ['/login', new Error('offline')],
+  ])(
+    'shows the session warning and login form when verification fails at %s',
+    async (path, error) => {
+      renderApp(path, { user: null, error });
+      expect(
+        await screen.findByRole('heading', { name: 'Iniciar sesión' }),
+      ).toBeVisible();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'No pudimos comprobar tu sesión',
+      );
+      expect(screen.getByRole('button', { name: 'Ingresar' })).toBeEnabled();
+      expect(screen.queryByRole('navigation')).toBeNull();
+    },
+  );
+
+  it('opens Inicio after a successful login following a failed session check', async () => {
+    const get = vi.spyOn(api, 'get').mockRejectedValue(new Error('offline'));
+    const post = vi.spyOn(api, 'post').mockResolvedValue(user);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const keyboard = userEvent.setup();
+
+    try {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <MemoryRouter initialEntries={['/mi-cuenta']}>
+              <App />
+            </MemoryRouter>
+          </AuthProvider>
+        </QueryClientProvider>,
+      );
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'No pudimos comprobar tu sesión',
+      );
+      await keyboard.type(
+        screen.getByLabelText('Correo electrónico'),
+        user.email,
+      );
+      await keyboard.type(screen.getByLabelText('Contraseña'), 'ejemplo123');
+      await keyboard.click(screen.getByRole('button', { name: 'Ingresar' }));
+      expect(
+        await screen.findByRole('heading', { name: 'Inicio' }),
+      ).toBeVisible();
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      get.mockRestore();
+      post.mockRestore();
+    }
   });
 
   it('keeps Inicio and Mi cuenta available for a role without a configured menu', () => {
