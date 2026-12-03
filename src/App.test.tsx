@@ -27,6 +27,7 @@ function renderApp(
         user,
         isLoading: false,
         error: null,
+        logout: vi.fn<() => Promise<void>>(),
         updateSession: vi.fn<() => void>(),
         ...session,
       }}

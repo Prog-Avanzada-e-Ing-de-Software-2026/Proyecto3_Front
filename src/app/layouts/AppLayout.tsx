@@ -1,10 +1,10 @@
 import { NavLink, Outlet } from 'react-router';
 import { Button } from '../../components/ui/Button';
-import { useLogout } from '../../features/auth/hooks/useLogout';
+import { useAuth } from '../../features/auth/hooks/useAuth';
 import { Navbar } from './Navbar';
 
 export function AppLayout() {
-  const { logout, isClosingSession } = useLogout();
+  const { logout } = useAuth();
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto] md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
@@ -17,8 +17,8 @@ export function AppLayout() {
           >
             Mi cuenta
           </NavLink>
-          <Button variant="ghost" onClick={logout} disabled={isClosingSession}>
-            {isClosingSession ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          <Button variant="ghost" onClick={logout}>
+            Cerrar sesión
           </Button>
         </div>
       </header>
