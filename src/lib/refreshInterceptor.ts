@@ -98,15 +98,17 @@ export function setupRefreshInterceptor(
     return instance(original); // repite el request original con la sesión renovada
   });
 
-  return async function clearSessionAfterRefresh(expireCookies: () => void) {
+  return async function clearSessionForLogout(expireCookies: () => void) {
     isClosingSession = true;
     sessionGeneration += 1;
     try {
       expireCookies();
-      // Settle local cancellation before clearing any cookie already accepted by the browser.
       const pending = refreshing;
-      pending?.controller.abort();
-      await pending?.promise.catch(() => undefined);
+      if (!pending) return;
+
+      // Settle local cancellation before clearing any cookie already accepted by the browser.
+      pending.controller.abort();
+      await pending.promise.catch(() => undefined);
       expireCookies();
     } finally {
       isClosingSession = false;

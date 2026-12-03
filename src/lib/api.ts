@@ -20,7 +20,7 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
 
 // ---------------------------------------------------------------------------------------
 // Interceptor 1: renovar la sesión ante un 401-> El orden importa: este interceptor va primero porque necesita el error crudo de Axios.
-export const clearSessionAfterRefresh = setupRefreshInterceptor(instance, {
+export const clearSessionForLogout = setupRefreshInterceptor(instance, {
   refreshUrl: '/auth/refresh',
   skipUrls: ['/auth/login', '/auth/refresh', '/auth/logout'],
   onRefreshFailed: () => sessionExpiredHandler?.(),

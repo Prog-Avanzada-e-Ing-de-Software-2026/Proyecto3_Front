@@ -1,4 +1,4 @@
-import { api, clearSessionAfterRefresh } from '../../../lib/api';
+import { api, clearSessionForLogout } from '../../../lib/api';
 import { ApiError } from '../../../lib/apiError';
 import type { LoginCredentials, SesionOtorgada } from '../auth.types';
 
@@ -14,7 +14,7 @@ export const authService = {
   },
 
   logout(): Promise<void> {
-    return clearSessionAfterRefresh(expireSessionCookies);
+    return clearSessionForLogout(expireSessionCookies);
   },
 
   // La señal viene de TanStack Query. api.get ya reenvía { signal } a Axios, que cancela la petición si recibe el aviso.
