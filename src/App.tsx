@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './app/guards/RequireAuth';
+import { RequirePermission } from './app/guards/RequirePermission';
 import { RequireRole } from './app/guards/RequireRole';
 import { AppLayout } from './app/layouts/AppLayout';
 import { AuthLayout } from './app/layouts/AuthLayout';
@@ -11,6 +12,10 @@ import { useAuth } from './features/auth/hooks/useAuth';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
 import { HomePage } from './features/inicio/pages/HomePage';
+import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
+import { PlanBuilderPage } from './features/planes/pages/PlanBuilderPage';
+
+const ROL_PROFESOR = 'Profesor' as const;
 
 function HomeRoute() {
   const { user } = useAuth();
@@ -19,6 +24,15 @@ function HomeRoute() {
   );
 
   return <HomePage destinations={destinations} />;
+}
+
+function PlaceholderPage({ label }: { label: string }) {
+  return (
+    <>
+      <h1 className="mb-5 text-2xl font-bold">{label}</h1>
+      <p className="text-muted">Esta sección estará disponible próximamente.</p>
+    </>
+  );
 }
 
 export default function App() {
@@ -36,23 +50,31 @@ export default function App() {
           {/* Agrupa las rutas por rol y comprueba el acceso con RequireRole. */}
           {navigationByRole.map(({ role, destinations }) => (
             <Route key={role} element={<RequireRole role={role} />}>
-              {/* Crea una ruta hija por cada destino del rol. */}
               {destinations.map(({ path, label }) => (
                 <Route
                   key={path}
                   path={path}
                   element={
-                    <>
-                      <h1 className="mb-5 text-2xl font-bold">{label}</h1>
-                      <p className="text-muted">
-                        Esta sección estará disponible próximamente.
-                      </p>
-                    </>
+                    path === '/mis-alumnos' ? (
+                      <RequirePermission permission="alumno:consultar">
+                        <MisAlumnosPage />
+                      </RequirePermission>
+                    ) : (
+                      <PlaceholderPage label={label} />
+                    )
                   }
                 />
               ))}
             </Route>
           ))}
+          <Route element={<RequireRole role={ROL_PROFESOR} />}>
+            <Route element={<RequirePermission permission="plan:crear" />}>
+              <Route
+                path="/planes/nuevo/:alumnoId"
+                element={<PlanBuilderPage />}
+              />
+            </Route>
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
