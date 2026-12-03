@@ -83,25 +83,27 @@ function renderizar() {
 }
 
 async function completarFormulario(user: ReturnType<typeof userEvent.setup>) {
-  fireEvent.change(screen.getByLabelText('Fecha de inicio'), {
+  fireEvent.change(screen.getByLabelText('Fecha desde'), {
     target: { value: '2026-01-05' },
   });
   await user.click(screen.getByRole('combobox', { name: 'Objetivo' }));
   await user.click(await screen.findByRole('option', { name: 'Fuerza' }));
 
-  const movilidad = screen.getByRole('group', { name: 'Movilidad' });
-  await user.type(
-    within(movilidad).getByLabelText('Agregar a movilidad'),
-    'sent',
+  const movilidad = screen.getByRole('group', { name: /Movilidad/ });
+  await user.click(
+    within(movilidad).getByRole('button', { name: '+ Ejercicio' }),
   );
+  await user.type(within(movilidad).getByLabelText('Buscar ejercicio'), 'sent');
   await user.click(within(movilidad).getByRole('button', { name: 'Agregar' }));
 
-  const core = screen.getByRole('group', { name: 'Core' });
-  await user.type(within(core).getByLabelText('Agregar a core'), 'plan');
+  const core = screen.getByRole('group', { name: /Core/ });
+  await user.click(within(core).getByRole('button', { name: '+ Ejercicio' }));
+  await user.type(within(core).getByLabelText('Buscar ejercicio'), 'plan');
   await user.click(within(core).getByRole('button', { name: 'Agregar' }));
 
-  const dia = screen.getByRole('group', { name: 'Día 1' });
-  await user.type(within(dia).getByLabelText('Agregar a día 1'), 'peso');
+  const dia = screen.getByRole('group', { name: /Fuerza · Día 1/ });
+  await user.click(within(dia).getByRole('button', { name: '+ Ejercicio' }));
+  await user.type(within(dia).getByLabelText('Buscar ejercicio'), 'peso');
   await user.click(within(dia).getByRole('button', { name: 'Agregar' }));
 }
 
@@ -110,7 +112,7 @@ describe('PlanBuilderForm', () => {
     const user = userEvent.setup();
     renderizar();
 
-    await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(
       await screen.findByText('Elegí la fecha de inicio.'),
@@ -133,7 +135,7 @@ describe('PlanBuilderForm', () => {
     renderizar();
     await completarFormulario(user);
 
-    await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(await screen.findByText(/N.º 7/)).toBeInTheDocument();
     expect(mutateAsync).toHaveBeenCalledWith(
@@ -156,41 +158,48 @@ describe('PlanBuilderForm', () => {
     const user = userEvent.setup();
     renderizar();
 
-    const movilidad = screen.getByRole('group', { name: 'Movilidad' });
+    const movilidad = screen.getByRole('group', { name: /Movilidad/ });
+    await user.click(
+      within(movilidad).getByRole('button', { name: '+ Ejercicio' }),
+    );
     await user.type(
-      within(movilidad).getByLabelText('Agregar a movilidad'),
+      within(movilidad).getByLabelText('Buscar ejercicio'),
       'sent',
     );
     await user.click(
       within(movilidad).getByRole('button', { name: 'Agregar' }),
     );
 
-    const core = screen.getByRole('group', { name: 'Core' });
-    await user.type(within(core).getByLabelText('Agregar a core'), 'sent');
+    const core = screen.getByRole('group', { name: /Core/ });
+    await user.click(within(core).getByRole('button', { name: '+ Ejercicio' }));
+    await user.type(within(core).getByLabelText('Buscar ejercicio'), 'sent');
 
     expect(
       within(core).getByRole('button', { name: 'Ya incluido' }),
     ).toBeDisabled();
   });
 
-  it('ajusta las prescripciones al cambiar la cantidad de semanas', async () => {
+  it('ajusta las prescripciones al cambiar la duración', async () => {
+    const user = userEvent.setup();
     renderizar();
 
-    fireEvent.change(screen.getByLabelText('Cantidad de semanas'), {
-      target: { value: '6' },
-    });
+    await user.selectOptions(screen.getByLabelText('Duración'), '6');
 
-    expect(await screen.findByText('Semana 6')).toBeInTheDocument();
-    expect(screen.queryByText('Semana 7')).not.toBeInTheDocument();
+    expect(await screen.findByText('Sem 6')).toBeInTheDocument();
+    expect(screen.queryByText('Sem 7')).not.toBeInTheDocument();
   });
 
-  it('permite empezar el formulario por teclado', async () => {
+  it('permite recorrer el encabezado del formulario por teclado', async () => {
     const user = userEvent.setup();
     renderizar();
 
     await user.tab();
+    expect(
+      screen.getByRole('link', { name: 'Volver a mis alumnos' }),
+    ).toHaveFocus();
 
-    expect(screen.getByLabelText('Fecha de inicio')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toHaveFocus();
   });
 
   it('informa el conflicto de período sin perder el formulario', async () => {
@@ -204,13 +213,13 @@ describe('PlanBuilderForm', () => {
     renderizar();
     await completarFormulario(user);
 
-    await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(
       await screen.findByText(
         'El período del plan se solapa con otro plan vigente del alumno.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Fecha de inicio')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
   });
 });

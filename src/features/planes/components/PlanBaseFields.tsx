@@ -1,7 +1,6 @@
 import { Controller, useFormContext } from 'react-hook-form';
-import { Alert, AlertDescription } from '../../../components/ui/Alert';
+import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
-import { Textarea } from '../../../components/ui/forms/Textarea';
 import {
   Field,
   FieldDescription,
@@ -17,8 +16,22 @@ import {
 } from '../../../components/ui/forms/Select';
 import { useObjetivosPlan } from '../hooks/useObjetivosPlan';
 import type { PlanFormValues } from '../schemas/plan.schema';
+import type { AlumnoAsignado } from '../types';
 
-export function PlanBaseFields() {
+const CLASE_SELECT =
+  'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-accent disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
+
+interface PlanBaseFieldsProps {
+  alumno: AlumnoAsignado;
+  diasCount: number;
+  onDiasChange: (cantidad: number) => void;
+}
+
+export function PlanBaseFields({
+  alumno,
+  diasCount,
+  onDiasChange,
+}: PlanBaseFieldsProps) {
   const {
     register,
     control,
@@ -27,115 +40,138 @@ export function PlanBaseFields() {
   const objetivos = useObjetivosPlan({ page: 1, limit: 100 });
 
   return (
-    <section className="grid gap-4 sm:grid-cols-2">
-      <Field data-invalid={Boolean(errors.fechaDesde)}>
-        <FieldLabel htmlFor="plan-fecha-desde">Fecha de inicio</FieldLabel>
-        <Input
-          id="plan-fecha-desde"
-          type="date"
-          aria-invalid={Boolean(errors.fechaDesde)}
-          aria-describedby={
-            errors.fechaDesde ? 'plan-fecha-desde-error' : undefined
-          }
-          {...register('fechaDesde')}
-        />
-        <FieldError id="plan-fecha-desde-error">
-          {errors.fechaDesde?.message}
-        </FieldError>
-      </Field>
+    <Card className="p-4">
+      <h2 className="text-lg font-semibold">Configuración</h2>
+      <div className="mt-4 grid gap-4">
+        <Field>
+          <FieldLabel htmlFor="plan-alumno">Alumno</FieldLabel>
+          <Select value={String(alumno.id)} disabled>
+            <SelectTrigger id="plan-alumno">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={String(alumno.id)}>{alumno.nombre}</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
 
-      <Field data-invalid={Boolean(errors.cantidadSemanas)}>
-        <FieldLabel htmlFor="plan-semanas">Cantidad de semanas</FieldLabel>
-        <Input
-          id="plan-semanas"
-          type="number"
-          min={4}
-          max={12}
-          step={1}
-          inputMode="numeric"
-          aria-invalid={Boolean(errors.cantidadSemanas)}
-          aria-describedby={
-            errors.cantidadSemanas ? 'plan-semanas-error' : 'plan-semanas-ayuda'
-          }
-          {...register('cantidadSemanas', { valueAsNumber: true })}
-        />
-        <FieldDescription id="plan-semanas-ayuda">
-          Entre 4 y 12 semanas.
-        </FieldDescription>
-        <FieldError id="plan-semanas-error">
-          {errors.cantidadSemanas?.message}
-        </FieldError>
-      </Field>
-
-      <Field data-invalid={Boolean(errors.objetivoId)}>
-        <FieldLabel htmlFor="plan-objetivo">Objetivo</FieldLabel>
-        <Controller
-          control={control}
-          name="objetivoId"
-          render={({ field }) => (
-            <Select
-              name={field.name}
-              value={field.value ? String(field.value) : undefined}
-              onValueChange={(valor) => field.onChange(Number(valor))}
-              disabled={objetivos.isLoading || objetivos.isError}
-            >
-              <SelectTrigger
-                id="plan-objetivo"
-                ref={field.ref}
-                onBlur={field.onBlur}
-                aria-invalid={Boolean(errors.objetivoId)}
-                aria-describedby={
-                  errors.objetivoId ? 'plan-objetivo-error' : undefined
-                }
+        <Field data-invalid={Boolean(errors.objetivoId)}>
+          <FieldLabel htmlFor="plan-objetivo">Objetivo</FieldLabel>
+          <Controller
+            control={control}
+            name="objetivoId"
+            render={({ field }) => (
+              <Select
+                name={field.name}
+                value={field.value ? String(field.value) : undefined}
+                onValueChange={(valor) => field.onChange(Number(valor))}
+                disabled={objetivos.isLoading || objetivos.isError}
               >
-                <SelectValue
-                  placeholder={
-                    objetivos.isLoading
-                      ? 'Cargando objetivos…'
-                      : 'Elegí un objetivo'
+                <SelectTrigger
+                  id="plan-objetivo"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={Boolean(errors.objetivoId)}
+                  aria-describedby={
+                    errors.objetivoId ? 'plan-objetivo-error' : undefined
                   }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {objetivos.data?.items.map((objetivo) => (
-                  <SelectItem key={objetivo.id} value={String(objetivo.id)}>
-                    {objetivo.nombre}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        <FieldError id="plan-objetivo-error">
-          {errors.objetivoId?.message}
-        </FieldError>
-        {objetivos.isError && (
-          <Alert variant="destructive">
-            <AlertDescription>
+                >
+                  <SelectValue
+                    placeholder={
+                      objetivos.isLoading
+                        ? 'Cargando objetivos…'
+                        : 'Elegí un objetivo'
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {objetivos.data?.items.map((objetivo) => (
+                    <SelectItem key={objetivo.id} value={String(objetivo.id)}>
+                      {objetivo.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          <FieldError id="plan-objetivo-error">
+            {errors.objetivoId?.message}
+          </FieldError>
+          {objetivos.isError && (
+            <FieldDescription className="text-red-300">
               No se pudieron cargar los objetivos.
-            </AlertDescription>
-          </Alert>
-        )}
-      </Field>
+            </FieldDescription>
+          )}
+        </Field>
 
-      <Field
-        data-invalid={Boolean(errors.comentario)}
-        className="sm:col-span-2"
-      >
-        <FieldLabel htmlFor="plan-comentario">Comentario (opcional)</FieldLabel>
-        <Textarea
-          id="plan-comentario"
-          rows={3}
-          aria-invalid={Boolean(errors.comentario)}
-          aria-describedby={
-            errors.comentario ? 'plan-comentario-error' : undefined
-          }
-          {...register('comentario')}
-        />
-        <FieldError id="plan-comentario-error">
-          {errors.comentario?.message}
-        </FieldError>
-      </Field>
-    </section>
+        <Field data-invalid={Boolean(errors.fechaDesde)}>
+          <FieldLabel htmlFor="plan-fecha-desde">Fecha desde</FieldLabel>
+          <Input
+            id="plan-fecha-desde"
+            type="date"
+            aria-invalid={Boolean(errors.fechaDesde)}
+            aria-describedby={
+              errors.fechaDesde ? 'plan-fecha-desde-error' : undefined
+            }
+            {...register('fechaDesde')}
+          />
+          <FieldError id="plan-fecha-desde-error">
+            {errors.fechaDesde?.message}
+          </FieldError>
+        </Field>
+
+        <Field data-invalid={Boolean(errors.cantidadSemanas)}>
+          <FieldLabel htmlFor="plan-semanas">Duración</FieldLabel>
+          <select
+            id="plan-semanas"
+            className={CLASE_SELECT}
+            aria-invalid={Boolean(errors.cantidadSemanas)}
+            {...register('cantidadSemanas', { valueAsNumber: true })}
+          >
+            {Array.from({ length: 9 }, (_, indice) => indice + 4).map(
+              (semanas) => (
+                <option key={semanas} value={semanas}>
+                  {semanas} semanas
+                </option>
+              ),
+            )}
+          </select>
+          <FieldError id="plan-semanas-error">
+            {errors.cantidadSemanas?.message}
+          </FieldError>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="plan-dias">Días</FieldLabel>
+          <select
+            id="plan-dias"
+            className={CLASE_SELECT}
+            value={diasCount}
+            onChange={(event) => onDiasChange(Number(event.target.value))}
+          >
+            {[1, 2, 3, 4, 5].map((dias) => (
+              <option key={dias} value={dias}>
+                {dias} {dias === 1 ? 'día' : 'días'}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="plan-copiar">Copiar de</FieldLabel>
+          <select
+            id="plan-copiar"
+            className={CLASE_SELECT}
+            disabled
+            aria-describedby="plan-copiar-ayuda"
+          >
+            <option>— desde cero —</option>
+          </select>
+          <FieldDescription id="plan-copiar-ayuda">
+            La copia de planes estará disponible con el historial.
+          </FieldDescription>
+        </Field>
+      </div>
+    </Card>
   );
 }

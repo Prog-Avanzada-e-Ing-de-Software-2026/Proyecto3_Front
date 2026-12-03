@@ -95,13 +95,5 @@ export function PlanBuilderPage() {
     );
   }
 
-  return (
-    <>
-      <h1 className="mb-2 text-2xl font-bold">Nuevo plan</h1>
-      <p className="mb-6 text-muted">
-        Alumno: <span className="text-cream">{alumno.nombre}</span>
-      </p>
-      <PlanBuilderForm alumno={alumno} />
-    </>
-  );
+  return <PlanBuilderForm alumno={alumno} />;
 }

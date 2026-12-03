@@ -10,10 +10,11 @@ export interface DiaFuerzaForm {
 
 interface DiasFuerzaEditorProps {
   dias: readonly DiaFuerzaForm[];
+  indiceActivo: number;
+  onActivar: (indice: number) => void;
+  onAgregarDia: () => void;
   movilidad: readonly Ejercicio[];
   core: readonly Ejercicio[];
-  onAgregarDia: () => void;
-  onQuitarDia: (indice: number) => void;
   onAgregarEjercicio: (indice: number, ejercicio: Ejercicio) => void;
   onQuitarEjercicio: (indiceDia: number, indiceEjercicio: number) => void;
   errorGeneral?: string;
@@ -24,68 +25,66 @@ const MAXIMO_DIAS = 5;
 
 export function DiasFuerzaEditor({
   dias,
+  indiceActivo,
+  onActivar,
+  onAgregarDia,
   movilidad,
   core,
-  onAgregarDia,
-  onQuitarDia,
   onAgregarEjercicio,
   onQuitarEjercicio,
   errorGeneral,
   erroresPorDia = [],
 }: DiasFuerzaEditorProps) {
+  const diaActivo = dias[indiceActivo] ?? dias[0];
   const idsBase = [
     ...movilidad.map((ejercicio) => ejercicio.id),
     ...core.map((ejercicio) => ejercicio.id),
   ];
 
   return (
-    <section className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Días de fuerza</h2>
+    <section className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {dias.map((dia, indice) => (
+          <Button
+            key={dia.id}
+            type="button"
+            size="sm"
+            variant={indice === indiceActivo ? 'default' : 'outline'}
+            aria-pressed={indice === indiceActivo}
+            onClick={() => onActivar(indice)}
+          >
+            Día {indice + 1}
+          </Button>
+        ))}
         <Button
           type="button"
+          size="sm"
           variant="outline"
           onClick={onAgregarDia}
           disabled={dias.length >= MAXIMO_DIAS}
         >
-          Agregar día
+          + Día
         </Button>
       </div>
-      <p className="text-sm text-muted">
-        Entre 1 y {MAXIMO_DIAS} días. Cada día necesita al menos un ejercicio de
-        fuerza.
-      </p>
       <FieldError>{errorGeneral}</FieldError>
 
-      {dias.map((dia, indice) => (
-        <div key={dia.id} className="grid gap-2">
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onQuitarDia(indice)}
-              disabled={dias.length === 1}
-            >
-              Quitar día {indice + 1}
-            </Button>
-          </div>
-          <BloqueEjercicios
-            idPrefix={`dia-${indice}`}
-            titulo={`Día ${indice + 1}`}
-            ejercicios={dia.fuerza}
-            excluidos={[
-              ...idsBase,
-              ...dia.fuerza.map((ejercicio) => ejercicio.id),
-            ]}
-            onAgregar={(ejercicio) => onAgregarEjercicio(indice, ejercicio)}
-            onQuitar={(indiceEjercicio) =>
-              onQuitarEjercicio(indice, indiceEjercicio)
-            }
-            error={erroresPorDia[indice]}
-          />
-        </div>
-      ))}
+      {diaActivo && (
+        <BloqueEjercicios
+          idPrefix={`dia-${indiceActivo}`}
+          titulo={`Fuerza · Día ${indiceActivo + 1}`}
+          badge="Solo este día"
+          ejercicios={diaActivo.fuerza}
+          excluidos={[
+            ...idsBase,
+            ...diaActivo.fuerza.map((ejercicio) => ejercicio.id),
+          ]}
+          onAgregar={(ejercicio) => onAgregarEjercicio(indiceActivo, ejercicio)}
+          onQuitar={(indiceEjercicio) =>
+            onQuitarEjercicio(indiceActivo, indiceEjercicio)
+          }
+          error={erroresPorDia[indiceActivo]}
+        />
+      )}
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   FormProvider,
   useFieldArray,
@@ -13,7 +14,6 @@ import {
   AlertTitle,
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
-import { FieldError } from '../../../components/ui/forms/Field';
 import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
 import {
@@ -22,7 +22,7 @@ import {
   type PlanFormValues,
 } from '../schemas/plan.schema';
 import type { AlumnoAsignado } from '../types';
-import { BloqueEjercicios } from './BloqueEjercicios';
+import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
 import { PlanBaseFields } from './PlanBaseFields';
 import { PrescripcionesEditor } from './PrescripcionesEditor';
@@ -73,6 +73,7 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
   const movilidadActual = useWatch({ control, name: 'movilidad' }) ?? [];
   const coreActual = useWatch({ control, name: 'core' }) ?? [];
   const diasActual = useWatch({ control, name: 'dias' }) ?? [];
+  const [diaActivo, setDiaActivo] = useState(0);
 
   useEffect(() => {
     if (!Number.isInteger(semanas) || semanas < 4 || semanas > 12) return;
@@ -83,6 +84,21 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
     );
     prescripciones.replace(nuevas);
   }, [semanas, getValues, prescripciones]);
+
+  function cambiarCantidadDias(cantidad: number) {
+    const actuales = getValues('dias');
+    const nuevas = Array.from({ length: cantidad }, (_, indice) =>
+      actuales[indice] ? actuales[indice] : { fuerza: [] },
+    );
+    dias.replace(nuevas);
+    setDiaActivo((actual) => Math.min(actual, cantidad - 1));
+  }
+
+  function agregarDia() {
+    if (diasActual.length >= 5) return;
+    dias.append({ fuerza: [] });
+    setDiaActivo(diasActual.length);
+  }
 
   const {
     duplicado,
@@ -107,63 +123,24 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
         noValidate
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
-        <PlanBaseFields />
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <BloqueEjercicios
-            idPrefix="movilidad"
-            titulo="Movilidad"
-            descripcion="Se comparte en todos los días del plan."
-            ejercicios={movilidadActual}
-            excluidos={[...movilidadActual, ...coreActual].map(
-              (ejercicio) => ejercicio.id,
-            )}
-            onAgregar={agregarMovilidad}
-            onQuitar={(indice) => movilidad.remove(indice)}
-            error={
-              duplicado?.clave === 'movilidad' ? duplicado.mensaje : undefined
-            }
-          />
-          <BloqueEjercicios
-            idPrefix="core"
-            titulo="Core"
-            descripcion="Se comparte en todos los días del plan."
-            ejercicios={coreActual}
-            excluidos={[...movilidadActual, ...coreActual].map(
-              (ejercicio) => ejercicio.id,
-            )}
-            onAgregar={agregarCore}
-            onQuitar={(indice) => core.remove(indice)}
-            error={duplicado?.clave === 'core' ? duplicado.mensaje : undefined}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="icon">
+              <Link to="/mis-alumnos" aria-label="Volver a mis alumnos">
+                <ArrowLeft aria-hidden="true" />
+              </Link>
+            </Button>
+            <h1 className="text-2xl font-bold">Nuevo plan</h1>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={isPending}>
+              {isPending ? 'Guardando…' : 'Guardar'}
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/mis-alumnos">Cancelar</Link>
+            </Button>
+          </div>
         </div>
-        {errors.movilidad?.message && (
-          <FieldError>{errors.movilidad.message}</FieldError>
-        )}
-        {errors.core?.message && <FieldError>{errors.core.message}</FieldError>}
-
-        <DiasFuerzaEditor
-          dias={diasActual.map((dia, indice) => ({
-            id: dias.fields[indice]?.key ?? String(indice),
-            fuerza: dia.fuerza,
-          }))}
-          movilidad={movilidadActual}
-          core={coreActual}
-          onAgregarDia={() => {
-            if (diasActual.length < 5) dias.append({ fuerza: [] });
-          }}
-          onQuitarDia={(indice) => {
-            if (diasActual.length > 1) dias.remove(indice);
-          }}
-          onAgregarEjercicio={agregarEjercicioAlDia}
-          onQuitarEjercicio={quitarEjercicioDelDia}
-          errorGeneral={errors.dias?.message}
-          erroresPorDia={diasActual.map(
-            (_, indice) => errors.dias?.[indice]?.fuerza?.message,
-          )}
-        />
-
-        <PrescripcionesEditor fields={prescripciones.fields} />
 
         {errors.root?.message && (
           <Alert variant="destructive">
@@ -187,15 +164,49 @@ export function PlanBuilderForm({ alumno }: PlanBuilderFormProps) {
           </Alert>
         )}
 
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={isPending}>
-            {isPending ? 'Registrando…' : 'Registrar plan'}
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/mis-alumnos">Cancelar</Link>
-          </Button>
+        <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
+          <PlanBaseFields
+            alumno={alumno}
+            diasCount={diasActual.length}
+            onDiasChange={cambiarCantidadDias}
+          />
+
+          <div className="grid content-start gap-4">
+            <BloquesCompartidos
+              movilidad={movilidadActual}
+              core={coreActual}
+              onAgregarMovilidad={agregarMovilidad}
+              onQuitarMovilidad={(indice) => movilidad.remove(indice)}
+              onAgregarCore={agregarCore}
+              onQuitarCore={(indice) => core.remove(indice)}
+              duplicado={duplicado}
+              errorMovilidad={errors.movilidad?.message}
+              errorCore={errors.core?.message}
+            />
+
+            <DiasFuerzaEditor
+              dias={diasActual.map((dia, indice) => ({
+                id: dias.fields[indice]?.key ?? String(indice),
+                fuerza: dia.fuerza,
+              }))}
+              indiceActivo={diaActivo}
+              onActivar={setDiaActivo}
+              onAgregarDia={agregarDia}
+              movilidad={movilidadActual}
+              core={coreActual}
+              onAgregarEjercicio={agregarEjercicioAlDia}
+              onQuitarEjercicio={quitarEjercicioDelDia}
+              errorGeneral={errors.dias?.message}
+              erroresPorDia={diasActual.map(
+                (_, indice) => errors.dias?.[indice]?.fuerza?.message,
+              )}
+            />
+          </div>
+
+          <PrescripcionesEditor fields={prescripciones.fields} />
         </div>
-        <output className="sr-only">{isPending && 'Registrando plan…'}</output>
+
+        <output className="sr-only">{isPending && 'Guardando plan…'}</output>
       </form>
     </FormProvider>
   );

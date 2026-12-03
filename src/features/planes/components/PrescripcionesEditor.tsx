@@ -1,11 +1,8 @@
 import type { FieldArrayWithId } from 'react-hook-form';
 import { useFormContext } from 'react-hook-form';
+import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from '../../../components/ui/forms/Field';
+import { FieldError } from '../../../components/ui/forms/Field';
 import type { PlanFormValues } from '../schemas/plan.schema';
 
 interface PrescripcionesEditorProps {
@@ -23,120 +20,88 @@ export function PrescripcionesEditor({ fields }: PrescripcionesEditorProps) {
   } = useFormContext<PlanFormValues>();
 
   return (
-    <section className="grid gap-4">
+    <Card className="p-4">
       <h2 className="text-lg font-semibold">Prescripción semanal</h2>
-      <p className="text-sm text-muted">
-        Una fila por semana del plan. Todos los ejercicios comparten la
-        progresión.
-      </p>
+      <p className="text-sm text-muted">Igual para todos los ejercicios.</p>
       <FieldError>{errors.prescripcionesSemanales?.root?.message}</FieldError>
 
-      {fields.map((field, indice) => {
-        const errores = errors.prescripcionesSemanales?.[indice];
-        return (
-          <fieldset
-            key={field.key}
-            className="grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <legend className="px-1 font-semibold">Semana {indice + 1}</legend>
-            <Field data-invalid={Boolean(errores?.series)}>
-              <FieldLabel htmlFor={`semana-${indice}-series`}>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="text-xs text-muted uppercase">
+              <th scope="col" className="px-2 py-2 text-start font-medium">
+                Sem
+              </th>
+              <th scope="col" className="px-2 py-2 text-start font-medium">
                 Series
-              </FieldLabel>
-              <Input
-                id={`semana-${indice}-series`}
-                type="number"
-                min={1}
-                step={1}
-                inputMode="numeric"
-                aria-invalid={Boolean(errores?.series)}
-                aria-describedby={
-                  errores?.series ? `semana-${indice}-series-error` : undefined
-                }
-                {...register(`prescripcionesSemanales.${indice}.series`, {
-                  valueAsNumber: true,
-                })}
-              />
-              <FieldError id={`semana-${indice}-series-error`}>
-                {errores?.series?.message}
-              </FieldError>
-            </Field>
-
-            <Field data-invalid={Boolean(errores?.cantidadObjetivo)}>
-              <FieldLabel htmlFor={`semana-${indice}-objetivo`}>
-                Cantidad objetivo
-              </FieldLabel>
-              <Input
-                id={`semana-${indice}-objetivo`}
-                type="number"
-                min={1}
-                step={1}
-                inputMode="numeric"
-                aria-invalid={Boolean(errores?.cantidadObjetivo)}
-                aria-describedby={
-                  errores?.cantidadObjetivo
-                    ? `semana-${indice}-objetivo-error`
-                    : undefined
-                }
-                {...register(
-                  `prescripcionesSemanales.${indice}.cantidadObjetivo`,
-                  { valueAsNumber: true },
-                )}
-              />
-              <FieldError id={`semana-${indice}-objetivo-error`}>
-                {errores?.cantidadObjetivo?.message}
-              </FieldError>
-            </Field>
-
-            <Field data-invalid={Boolean(errores?.rir)}>
-              <FieldLabel htmlFor={`semana-${indice}-rir`}>RIR</FieldLabel>
-              <Input
-                id={`semana-${indice}-rir`}
-                type="number"
-                min={0}
-                step={1}
-                inputMode="numeric"
-                aria-invalid={Boolean(errores?.rir)}
-                aria-describedby={
-                  errores?.rir ? `semana-${indice}-rir-error` : undefined
-                }
-                {...register(`prescripcionesSemanales.${indice}.rir`, {
-                  valueAsNumber: true,
-                })}
-              />
-              <FieldError id={`semana-${indice}-rir-error`}>
-                {errores?.rir?.message}
-              </FieldError>
-            </Field>
-
-            <Field data-invalid={Boolean(errores?.segundosDeDescanso)}>
-              <FieldLabel htmlFor={`semana-${indice}-descanso`}>
-                Descanso (segundos)
-              </FieldLabel>
-              <Input
-                id={`semana-${indice}-descanso`}
-                type="number"
-                min={0}
-                step={1}
-                inputMode="numeric"
-                aria-invalid={Boolean(errores?.segundosDeDescanso)}
-                aria-describedby={
-                  errores?.segundosDeDescanso
-                    ? `semana-${indice}-descanso-error`
-                    : undefined
-                }
-                {...register(
-                  `prescripcionesSemanales.${indice}.segundosDeDescanso`,
-                  { valueAsNumber: true },
-                )}
-              />
-              <FieldError id={`semana-${indice}-descanso-error`}>
-                {errores?.segundosDeDescanso?.message}
-              </FieldError>
-            </Field>
-          </fieldset>
-        );
-      })}
-    </section>
+              </th>
+              <th scope="col" className="px-2 py-2 text-start font-medium">
+                Cant.
+              </th>
+              <th scope="col" className="px-2 py-2 text-start font-medium">
+                RIR
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {fields.map((field, indice) => {
+              const errores = errors.prescripcionesSemanales?.[indice];
+              return (
+                <tr key={field.key}>
+                  <th scope="row" className="px-2 py-2 text-start font-medium">
+                    Sem {indice + 1}
+                  </th>
+                  <td className="px-1 py-1 align-top">
+                    <Input
+                      type="number"
+                      min={1}
+                      step={1}
+                      inputMode="numeric"
+                      aria-label={`Series de la semana ${indice + 1}`}
+                      aria-invalid={Boolean(errores?.series)}
+                      {...register(`prescripcionesSemanales.${indice}.series`, {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <FieldError>{errores?.series?.message}</FieldError>
+                  </td>
+                  <td className="px-1 py-1 align-top">
+                    <Input
+                      type="number"
+                      min={1}
+                      step={1}
+                      inputMode="numeric"
+                      aria-label={`Cantidad objetivo de la semana ${indice + 1}`}
+                      aria-invalid={Boolean(errores?.cantidadObjetivo)}
+                      {...register(
+                        `prescripcionesSemanales.${indice}.cantidadObjetivo`,
+                        { valueAsNumber: true },
+                      )}
+                    />
+                    <FieldError>
+                      {errores?.cantidadObjetivo?.message}
+                    </FieldError>
+                  </td>
+                  <td className="px-1 py-1 align-top">
+                    <Input
+                      type="number"
+                      min={0}
+                      step={1}
+                      inputMode="numeric"
+                      aria-label={`RIR de la semana ${indice + 1}`}
+                      aria-invalid={Boolean(errores?.rir)}
+                      {...register(`prescripcionesSemanales.${indice}.rir`, {
+                        valueAsNumber: true,
+                      })}
+                    />
+                    <FieldError>{errores?.rir?.message}</FieldError>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }

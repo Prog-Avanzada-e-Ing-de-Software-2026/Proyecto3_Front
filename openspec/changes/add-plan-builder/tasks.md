@@ -20,12 +20,12 @@
 ## 4. Constructor de plan
 
 - [x] 4.1 Crear `PlanBuilderPage` y la ruta `/planes/nuevo/:alumnoId` con `plan:crear`; resolver el alumno desde `location.state` o, en acceso directo, desde la primera página de asignados, y mostrar el estado «alumno no disponible» sin formulario cuando no corresponda; probar ambos caminos. Trazabilidad: requisito «Abrir el constructor para un alumno asignado».
-- [x] 4.2 Implementar los campos base del formulario (fecha, cantidad de semanas, objetivo, comentario) con etiquetas y errores asociados; probar validación, selección de objetivo y estados de carga/error del catálogo. Trazabilidad: requisito de estructura.
-- [x] 4.3 Implementar `EjercicioPicker` y `BloqueEjercicios` para buscar, seleccionar, quitar y ordenar ejercicios de movilidad y core; probar búsqueda, selección y conservación del orden. Trazabilidad: requisito «Seleccionar ejercicios por bloque».
-- [x] 4.4 Implementar `DiasFuerzaEditor` para agregar y quitar días (1 a 5), cada uno con su bloque de fuerza; probar los límites y que un día no quede vacío. Trazabilidad: requisito de estructura.
+- [x] 4.2 Implementar la tarjeta de configuración del wireframe P-05 (alumno, objetivo, fecha desde, duración, días y «Copiar de» deshabilitado) con etiquetas y errores asociados; probar validación, selección de objetivo y estados de carga/error del catálogo. Trazabilidad: requisito de estructura.
+- [x] 4.3 Implementar `EjercicioPicker` y `BloqueEjercicios` con «+ Ejercicio», búsqueda, lista numerada y menú de acciones; probar búsqueda, selección y conservación del orden. Trazabilidad: requisito «Seleccionar ejercicios por bloque».
+- [x] 4.4 Implementar `DiasFuerzaEditor` con pestañas de día, selector de cantidad (1 a 5) y bloque de fuerza del día activo; probar los límites y que un día no quede vacío. Trazabilidad: requisito de estructura.
 - [x] 4.5 Incorporar la prevención de ejercicios repetidos en el mismo día (movilidad + core + fuerza) con aviso, permitiendo el mismo ejercicio en días distintos; probar ambos casos. Trazabilidad: requisito «Seleccionar ejercicios por bloque» y RN-05.
-- [x] 4.6 Implementar `PrescripcionesEditor` con una fila por semana que se ajusta al cambiar `cantidadSemanas` conservando las filas existentes; probar el ajuste y la validación de sus cuatro campos. Trazabilidad: requisito de estructura y RN-07.
-- [x] 4.7 Integrar el envío del formulario con `useCreatePlan`: estado pendiente sin doble envío, confirmación con número de plan, mapeo de `errores` por campo y mensajes distintos para `403`, `409` y fallo de conexión; probar cada respuesta. Trazabilidad: requisito «Enviar el plan y comunicar el resultado».
+- [x] 4.6 Implementar `PrescripcionesEditor` como tabla Sem/Series/Cant./RIR, con una fila por semana que se ajusta al cambiar la duración y conserva las filas existentes; el descanso se envía con el valor por defecto. Probar el ajuste y la validación. Trazabilidad: requisito de estructura y RN-07.
+- [x] 4.7 Integrar el envío con «Guardar»/«Cancelar» del encabezado, estado pendiente sin doble envío, confirmación con número de plan, mapeo de `errores` por campo y mensajes distintos para `403`, `409` y fallo de conexión; probar cada respuesta. Trazabilidad: requisito «Enviar el plan y comunicar el resultado».
 
 ## 5. Accesibilidad, responsive y cierre
 
@@ -42,6 +42,9 @@
 - 3.1-3.2: `MisAlumnosPage.test.tsx` (6 casos) y rutas en `App.tsx`.
 - 4.1: `PlanBuilderPage.test.tsx` (5 casos).
 - 4.2-4.7: `PlanBuilderForm.test.tsx` (6 casos) y `EjercicioPicker.test.tsx` (4 casos).
-- 5.1: prueba de foco por teclado y etiquetas/errores asociados.
+- 5.1: prueba de foco por teclado en el encabezado del constructor y etiquetas/errores asociados.
 - 5.3: `yarn typecheck`, `yarn lint`, `yarn test` (17 archivos, 59 tests), `yarn format:check` y `yarn build` en verde.
 - 5.2: revisión estructural de clases responsive y estados; la verificación visual en navegador queda pendiente de revisión humana.
+
+- P-05: encabezado, tarjeta de configuración, pestañas de día, bloques con «+ Ejercicio» y tabla de prescripción implementados según el wireframe.
+- P-04: no implementado; el backend no expone un listado de planes, solo el alta y el plan vigente por alumno. Requiere un cambio de backend o una composición explícita en un cambio posterior.

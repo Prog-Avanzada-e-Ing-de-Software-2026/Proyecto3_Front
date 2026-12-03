@@ -91,6 +91,18 @@ La interfaz impide repetir un ejercicio en el mismo día (movilidad + core + fue
 
 Todos los campos llevan `label` asociado y los errores `aria-describedby` + `aria-invalid`. Los bloques dinámicos usan `button` nativos, foco visible y mensajes anunciados. El listado y el constructor se prueban en móvil y escritorio; el profesor prioriza escritorio, sin perder usabilidad móvil. Se reutilizan `Input`, `Button`, `Card`, `Alert`, `EmptyState` y `Pagination`.
 
+### D9. Alineación con los wireframes
+
+La pantalla del constructor sigue el wireframe P-05: encabezado con volver, «Nuevo plan», «Guardar» y «Cancelar»; tarjeta de configuración con alumno, objetivo, fecha desde, duración, días y «Copiar de»; columna central con pestañas de día, movilidad y core compartidos y la fuerza del día activo; y tarjeta de prescripción semanal en tabla.
+
+Decisiones de contrato frente al dibujo:
+
+- La columna «CANT.» del wireframe muestra rangos («8-10»); el backend define `cantidadObjetivo` como entero. La interfaz usa un entero para no inventar un contrato de rango.
+- El wireframe no muestra descanso; el backend exige `segundosDeDescanso`. La interfaz lo mantiene con el valor por defecto de la prescripción y lo envía siempre.
+- «Copiar de» se muestra deshabilitado con «— desde cero —». La copia es un flujo posterior sobre la lectura de HU 3 y queda fuera de este cambio.
+
+El wireframe P-04 («Planes de entrenamiento») lista planes, pero el backend aprobado solo expone el alta y el plan vigente por alumno. No existe un endpoint de listado de planes, así que esa pantalla no se implementa en este cambio sin inventar el contrato. Queda registrada como dependencia para un cambio posterior.
+
 ## Risks / Trade-offs
 
 - **Constructor extenso:** se parte en componentes por bloque para no superar el objetivo de ~150 líneas y mantener las pruebas por archivo.
