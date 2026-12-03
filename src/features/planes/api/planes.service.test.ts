@@ -50,6 +50,23 @@ describe('planesService', () => {
     });
   });
 
+  it('consulta el listado paginado y el detalle por identificador', async () => {
+    const get = vi
+      .spyOn(api, 'get')
+      .mockResolvedValue({ items: [], page: 1, limit: 10, totalPages: 0 });
+
+    await planesService.getPlanes({ page: 2, limit: 5 });
+    await planesService.getPlanById(7);
+
+    expect(get).toHaveBeenNthCalledWith(1, '/planes', {
+      params: { page: 2, limit: 5 },
+      signal: undefined,
+    });
+    expect(get).toHaveBeenNthCalledWith(2, '/planes/7', {
+      signal: undefined,
+    });
+  });
+
   it('envía el cuerpo del alta a /planes', async () => {
     const plan = { id: 9, numeroPlan: 1 };
     const post = vi.spyOn(api, 'post').mockResolvedValue(plan);

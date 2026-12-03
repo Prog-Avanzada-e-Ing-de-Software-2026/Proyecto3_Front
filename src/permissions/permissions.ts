@@ -1,5 +1,6 @@
 export const PERMISSIONS = [
   'plan:crear',
+  'plan:consultar',
   'alumno:consultar',
   'ejercicio:consultar',
   'objetivo-plan:consultar',

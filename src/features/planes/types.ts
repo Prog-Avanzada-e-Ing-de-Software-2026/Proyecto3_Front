@@ -80,6 +80,46 @@ export interface PrescripcionSemanalDelPlan {
   segundosDeDescanso: number;
 }
 
+export interface PlanListado {
+  id: number;
+  numeroPlan: number;
+  objetivo: { id: number; nombre: string };
+  alumno: { id: number; nombre: string };
+  fechaDesde: string;
+  fechaHasta: string;
+  cantidadSemanas: number;
+  cantidadDias: number;
+}
+
+export interface EjercicioDelPlanDetalle {
+  ejercicioId: number;
+  nombre: string;
+  orden: number;
+  foto: string | null;
+}
+
+export interface PlanDetalle {
+  id: number;
+  numeroPlan: number;
+  fechaDesde: string;
+  fechaHasta: string;
+  fechaRegistro: string;
+  comentario: string | null;
+  alumno: { id: number; nombre: string };
+  profesorId: number;
+  objetivo: { id: number; nombre: string };
+  movilidad: EjercicioDelPlanDetalle[];
+  core: EjercicioDelPlanDetalle[];
+  dias: { orden: number; ejercicios: EjercicioDelPlanDetalle[] }[];
+  prescripcionesSemanales: {
+    nroSemana: number;
+    series: number;
+    cantidadObjetivo: number;
+    rir: number | null;
+    segundosDeDescanso: number | null;
+  }[];
+}
+
 export interface PlanRegistrado {
   id: number;
   numeroPlan: number;

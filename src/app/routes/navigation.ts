@@ -20,6 +20,7 @@ export const navigationByRole = [
   {
     role: 'Profesor',
     destinations: [
+      { path: '/planes', label: 'Planes' },
       { path: '/mis-alumnos', label: 'Mis alumnos' },
       {
         path: '/alumnos-sin-plan-o-por-vencer',

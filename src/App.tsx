@@ -14,6 +14,8 @@ import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
 import { PlanBuilderPage } from './features/planes/pages/PlanBuilderPage';
+import { PlanDetallePage } from './features/planes/pages/PlanDetallePage';
+import { PlanesPage } from './features/planes/pages/PlanesPage';
 
 const ROL_PROFESOR = 'Profesor' as const;
 
@@ -59,6 +61,10 @@ export default function App() {
                       <RequirePermission permission="alumno:consultar">
                         <MisAlumnosPage />
                       </RequirePermission>
+                    ) : path === '/planes' ? (
+                      <RequirePermission permission="plan:consultar">
+                        <PlanesPage />
+                      </RequirePermission>
                     ) : (
                       <PlaceholderPage label={label} />
                     )
@@ -73,6 +79,9 @@ export default function App() {
                 path="/planes/nuevo/:alumnoId"
                 element={<PlanBuilderPage />}
               />
+            </Route>
+            <Route element={<RequirePermission permission="plan:consultar" />}>
+              <Route path="/planes/:planId" element={<PlanDetallePage />} />
             </Route>
           </Route>
         </Route>
