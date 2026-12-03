@@ -35,7 +35,7 @@ El formato de fechas se hace con `Intl.DateTimeFormat('es-AR', { day: '2-digit',
 
 ### D4. Detalle
 
-`PlanDetallePage` lee el plan por identificador y reutiliza un componente `PlanDetalle` para mostrar objetivo, alumno, período, comentario, movilidad, core, días con ejercicios y prescripciones. Los errores `404/403` se presentan como «Plan no disponible» con enlace de vuelta; `401` lo maneja el interceptor de sesión. Los bloques y semanas se muestran en el orden que entrega el backend.
+`PlanDetallePage` lee el plan por identificador y reutiliza un componente `PlanDetalle` para mostrar objetivo, alumno, período, fecha de registro, comentario, movilidad, core, días con ejercicios y prescripciones. La fecha de registro se muestra en `America/Argentina/Buenos_Aires` con fecha y hora. Los errores `404/403` se presentan como «Plan no disponible» con enlace de vuelta; `401` lo maneja el interceptor de sesión. Los bloques y semanas se muestran en el orden que entrega el backend.
 
 ### D5. Errores, permisos y responsive
 

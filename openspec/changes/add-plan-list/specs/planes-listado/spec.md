@@ -44,13 +44,19 @@ La aplicación SHALL mostrar «Todos», «Personalizados» y «Copias» como fil
 
 ### Requirement: Consultar el detalle de un plan
 
-La aplicación SHALL abrir `/planes/:planId` al elegir «Ver plan» y mostrar el objetivo, el alumno, el período, el comentario, los bloques de movilidad y core, los días con sus ejercicios y las prescripciones semanales. Si el plan no existe o no es visible, MUST informar el error y ofrecer volver al listado. Trazabilidad: HU 3 y HU 4.
+La aplicación SHALL abrir `/planes/:planId` al elegir «Ver plan» y mostrar el objetivo, el alumno, el período, la fecha de registro, el comentario, los bloques de movilidad y core, los días con sus ejercicios y las prescripciones semanales. Si el plan no existe o no es visible, MUST informar el error y ofrecer volver al listado. Trazabilidad: HU 3 y HU 4.
 
 #### Scenario: Detalle de un plan
 
 - **GIVEN** un plan visible para la sesión
 - **WHEN** la persona elige «Ver plan»
 - **THEN** llega al detalle con la estructura del plan ordenada por día, ejercicio y semana
+
+#### Scenario: Fecha de registro
+
+- **GIVEN** un plan con fecha de registro
+- **WHEN** se consulta el detalle
+- **THEN** la pantalla muestra la fecha y hora en que se registró el plan
 
 #### Scenario: Plan no disponible
 

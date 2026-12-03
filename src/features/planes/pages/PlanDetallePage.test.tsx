@@ -79,6 +79,8 @@ describe('PlanDetallePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Lucía Gomez')).toBeInTheDocument();
     expect(screen.getByText('15 oct – 12 nov')).toBeInTheDocument();
+    expect(screen.getByText(/Registrado:/)).toBeInTheDocument();
+    expect(screen.getByText(/15 oct 2026/)).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Movilidad' }),
     ).toBeInTheDocument();

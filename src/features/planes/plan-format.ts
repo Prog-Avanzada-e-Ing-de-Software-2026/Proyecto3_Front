@@ -22,3 +22,11 @@ export function formatearFecha(fecha: string): string {
 export function formatearPeriodo(desde: string, hasta: string): string {
   return `${formatearFecha(desde)} – ${formatearFecha(hasta)}`;
 }
+
+export function formatearFechaRegistro(iso: string): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'America/Argentina/Buenos_Aires',
+  }).format(new Date(iso));
+}

@@ -1,4 +1,4 @@
-import { formatearPeriodo } from '../plan-format';
+import { formatearFechaRegistro, formatearPeriodo } from '../plan-format';
 import type {
   EjercicioDelPlanDetalle,
   PlanDetalle as PlanDetalleModel,
@@ -50,6 +50,12 @@ export function PlanDetalle({ plan }: { plan: PlanDetalleModel }) {
         </p>
         <p className="text-sm text-muted">
           {formatearPeriodo(plan.fechaDesde, plan.fechaHasta)}
+        </p>
+        <p className="text-sm text-muted">
+          Registrado:{' '}
+          <time dateTime={plan.fechaRegistro} className="text-cream">
+            {formatearFechaRegistro(plan.fechaRegistro)}
+          </time>
         </p>
         <p className="text-sm text-muted">
           {prescripciones.length} semanas · {dias.length}{' '}

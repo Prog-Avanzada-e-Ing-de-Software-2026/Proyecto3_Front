@@ -16,6 +16,7 @@
 - [x] 3.1 Implementar `PlanDetalle` con objetivo, alumno, período, comentario, movilidad, core, días y prescripciones en orden; probar la estructura y los ejercicios.
 - [x] 3.2 Implementar `PlanDetallePage` en `/planes/:planId` con `plan:consultar`, estados de carga, error y «Plan no disponible» con vuelta al listado; probar el detalle y el 404.
 - [x] 3.3 Verificar que «Ver plan» navega al detalle y que «Crear plan» lleva a la selección de alumnos.
+- [x] 3.4 Mostrar la fecha de registro del plan en el detalle, formateada en `America/Argentina/Buenos_Aires`; probar el texto en el detalle. Trazabilidad: HU 3.
 
 ## 4. Cierre
 
@@ -30,3 +31,5 @@
 - 3.1-3.3: `PlanDetallePage.test.tsx` (6 casos) con detalle, carga, 404 e identificador inválido.
 - 4.1: pruebas de foco por teclado en listado y detalle; grilla y detalle usan clases responsive.
 - 4.2: `yarn typecheck`, `yarn lint`, `yarn test` (22 archivos, 76 tests), `yarn format:check`, `yarn build` y `openspec validate add-plan-list --strict` en verde.
+
+- 3.4: `PlanDetallePage.test.tsx` verifica «Registrado:» y la fecha formateada en `America/Argentina/Buenos_Aires`.
