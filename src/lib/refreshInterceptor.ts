@@ -76,10 +76,10 @@ export function setupRefreshInterceptor(
     if (error.response?.status !== 401 || !original)
       return Promise.reject(error);
 
-    // No se refresca si ya se reintentó este request o si es una URL excluida.
+    // La generación descarta solicitudes previas al cierre o enviadas durante el cierre.
+    // Tampoco se refrescan solicitudes ya reintentadas ni URLs excluidas.
     if (
       original.sessionGeneration !== sessionGeneration ||
-      isClosingSession ||
       original.sessionRetryAttempted ||
       skipUrls.includes(original.url ?? '')
     ) {
