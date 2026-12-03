@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import {
   Alert,
   AlertDescription,
@@ -12,6 +12,9 @@ import { usePlanById } from '../hooks/usePlanById';
 
 export function PlanDetallePage() {
   const { planId } = useParams();
+  const location = useLocation();
+  const volverA =
+    (location.state as { from?: string } | null)?.from ?? '/planes';
   const id = Number(planId);
   const valido = Number.isInteger(id) && id > 0;
   const { data, isLoading, isError, error, refetch } = usePlanById(id);
@@ -23,7 +26,7 @@ export function PlanDetallePage() {
         description="La dirección no corresponde a un plan válido."
         action={
           <Button asChild variant="outline">
-            <Link to="/planes">Volver a planes</Link>
+            <Link to={volverA}>Volver</Link>
           </Button>
         }
       />
@@ -46,7 +49,7 @@ export function PlanDetallePage() {
           description="El plan no existe o no tenés acceso para verlo."
           action={
             <Button asChild variant="outline">
-              <Link to="/planes">Volver a planes</Link>
+              <Link to={volverA}>Volver</Link>
             </Button>
           }
         />
@@ -76,7 +79,7 @@ export function PlanDetallePage() {
     <>
       <div className="mb-5">
         <Button asChild variant="ghost" size="sm">
-          <Link to="/planes">Volver a planes</Link>
+          <Link to={volverA}>Volver</Link>
         </Button>
       </div>
       <PlanDetalle plan={data} />

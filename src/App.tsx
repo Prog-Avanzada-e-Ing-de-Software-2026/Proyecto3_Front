@@ -12,6 +12,7 @@ import { useAuth } from './features/auth/hooks/useAuth';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
 import { HomePage } from './features/inicio/pages/HomePage';
+import { HistorialPlanesPage } from './features/planes/pages/HistorialPlanesPage';
 import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
 import { PlanBuilderPage } from './features/planes/pages/PlanBuilderPage';
 import { PlanDetallePage } from './features/planes/pages/PlanDetallePage';
@@ -65,6 +66,10 @@ export default function App() {
                       <RequirePermission permission="plan:consultar">
                         <PlanesPage />
                       </RequirePermission>
+                    ) : path === '/historial' ? (
+                      <RequirePermission permission="plan:consultar">
+                        <HistorialPlanesPage />
+                      </RequirePermission>
                     ) : (
                       <PlaceholderPage label={label} />
                     )
@@ -81,8 +86,14 @@ export default function App() {
               />
             </Route>
             <Route element={<RequirePermission permission="plan:consultar" />}>
-              <Route path="/planes/:planId" element={<PlanDetallePage />} />
+              <Route
+                path="/historial/:alumnoId"
+                element={<HistorialPlanesPage />}
+              />
             </Route>
+          </Route>
+          <Route element={<RequirePermission permission="plan:consultar" />}>
+            <Route path="/planes/:planId" element={<PlanDetallePage />} />
           </Route>
         </Route>
       </Route>

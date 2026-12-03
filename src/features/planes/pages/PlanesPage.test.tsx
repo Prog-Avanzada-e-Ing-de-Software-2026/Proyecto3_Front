@@ -15,10 +15,12 @@ const plan: PlanListado = {
   numeroPlan: 3,
   objetivo: { id: 1, nombre: 'Fuerza' },
   alumno: { id: 2, nombre: 'Lucía Gomez' },
+  profesor: { id: 10, nombre: 'Lucía Ríos' },
   fechaDesde: '2026-10-15',
   fechaHasta: '2026-11-12',
   cantidadSemanas: 4,
   cantidadDias: 3,
+  situacion: 'vigente',
 };
 
 function consulta(overrides: Record<string, unknown> = {}) {

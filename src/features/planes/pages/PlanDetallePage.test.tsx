@@ -94,7 +94,7 @@ describe('PlanDetallePage', () => {
 
     await user.tab();
 
-    expect(screen.getByRole('link', { name: 'Volver a planes' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Volver' })).toHaveFocus();
   });
 
   it('muestra el estado de carga', () => {
@@ -121,9 +121,7 @@ describe('PlanDetallePage', () => {
     expect(
       screen.getByRole('heading', { name: 'Plan no disponible' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Volver a planes' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Volver' })).toBeInTheDocument();
   });
 
   it('informa un identificador inválido', () => {

@@ -18,6 +18,7 @@ export function MisAlumnosPage() {
   const [nombre, setNombre] = useState('');
   const { page, limit, goToPage, changeLimit } = usePagination(10);
   const puedeCrear = useCan('plan:crear');
+  const puedeVerHistorial = useCan('plan:consultar');
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
     nombre,
     page,
@@ -81,7 +82,11 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length > 0 && (
         <>
-          <AlumnoList alumnos={data.items} puedeCrear={puedeCrear} />
+          <AlumnoList
+            alumnos={data.items}
+            puedeCrear={puedeCrear}
+            puedeVerHistorial={puedeVerHistorial}
+          />
           <div className="mt-5">
             <Pagination
               page={data.page}

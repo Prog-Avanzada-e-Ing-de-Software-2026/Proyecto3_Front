@@ -43,7 +43,7 @@ export const planesService = {
   },
 
   getPlanes(
-    params: { page: number; limit: number },
+    params: { page: number; limit: number; alumnoId?: number },
     signal?: AbortSignal,
   ): Promise<Page<PlanListado>> {
     return api.get<Page<PlanListado>>('/planes', { params, signal });

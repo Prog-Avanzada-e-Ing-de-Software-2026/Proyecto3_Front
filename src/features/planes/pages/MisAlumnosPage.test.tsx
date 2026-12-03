@@ -70,6 +70,12 @@ describe('MisAlumnosPage', () => {
     expect(
       screen.getAllByRole('link', { name: 'Crear plan' })[0],
     ).toHaveAttribute('href', '/planes/nuevo/2');
+    expect(screen.getAllByRole('link', { name: 'Ver historial' })).toHaveLength(
+      2,
+    );
+    expect(
+      screen.getAllByRole('link', { name: 'Ver historial' })[0],
+    ).toHaveAttribute('href', '/historial/2');
   });
 
   it('oculta la acción de crear plan sin el permiso', () => {

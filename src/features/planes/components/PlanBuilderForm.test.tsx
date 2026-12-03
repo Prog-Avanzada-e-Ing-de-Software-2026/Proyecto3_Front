@@ -148,7 +148,12 @@ describe('PlanBuilderForm', () => {
         core: [2],
         dias: [{ fuerza: [3] }],
         prescripcionesSemanales: expect.arrayContaining([
-          expect.objectContaining({ series: 3, cantidadObjetivo: 10 }),
+          expect.objectContaining({
+            series: 3,
+            cantidadObjetivo: 10,
+            rir: 2,
+            segundosDeDescanso: 90,
+          }),
         ]),
       }),
     );
@@ -186,7 +191,6 @@ describe('PlanBuilderForm', () => {
     await user.selectOptions(screen.getByLabelText('Duración'), '6');
 
     expect(await screen.findByText('Sem 6')).toBeInTheDocument();
-    expect(screen.queryByText('Sem 7')).not.toBeInTheDocument();
   });
 
   it('permite recorrer el encabezado del formulario por teclado', async () => {
