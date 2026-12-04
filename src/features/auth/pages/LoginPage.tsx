@@ -5,7 +5,7 @@ import { Link, Navigate } from 'react-router';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
-import { PasswordInput } from '../../../components/ui/PasswordInput';
+import { PasswordInput } from '../../../components/ui/forms/PasswordInput';
 import {
   Field,
   FieldError,

@@ -1,8 +1,8 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { useId, useState, type ComponentProps } from 'react';
-import { cn } from '../../lib/cn';
-import { Button } from './Button';
-import { Input } from './Input';
+import { cn } from '../../../lib/cn';
+import { Button } from '../Button';
+import { Input } from '../Input';
 
 interface PasswordInputProps extends Omit<ComponentProps<'input'>, 'type'> {
   fieldName: string;

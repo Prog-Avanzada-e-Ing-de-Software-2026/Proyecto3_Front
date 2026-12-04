@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
-import { PasswordInput } from '../../../components/ui/PasswordInput';
+import { PasswordInput } from '../../../components/ui/forms/PasswordInput';
 import {
   Field,
   FieldDescription,
