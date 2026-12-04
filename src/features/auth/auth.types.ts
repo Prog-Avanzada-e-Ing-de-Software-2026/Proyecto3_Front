@@ -11,3 +11,12 @@ export interface LoginCredentials {
   email: string;
   password: string;
 }
+
+export interface SolicitudRestauracion {
+  email: string;
+}
+
+export interface ConfirmacionRestauracion {
+  token: string;
+  newPassword: string;
+}

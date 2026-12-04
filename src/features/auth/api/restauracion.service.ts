@@ -1,13 +1,9 @@
 import { api } from '../../../lib/api';
 
-interface SolicitudRestauracion {
-  email: string;
-}
-
-export interface ConfirmacionRestauracion {
-  token: string;
-  newPassword: string;
-}
+import type {
+  ConfirmacionRestauracion,
+  SolicitudRestauracion,
+} from '../auth.types';
 
 export function requestRestauracion({ email }: SolicitudRestauracion) {
   return api.post<{ message: string }>('/auth/password-reset/request', {
