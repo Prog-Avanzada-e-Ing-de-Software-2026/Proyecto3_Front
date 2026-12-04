@@ -5,6 +5,7 @@ import { Link, Navigate } from 'react-router';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { PasswordInput } from '../../../components/ui/PasswordInput';
 import {
   Field,
   FieldError,
@@ -81,9 +82,9 @@ export function LoginPage() {
         </Field>
         <Field data-invalid={Boolean(errors.password)}>
           <FieldLabel htmlFor="login-password">Contraseña</FieldLabel>
-          <Input
+          <PasswordInput
             id="login-password"
-            type="password"
+            fieldName="contraseña"
             autoComplete="current-password"
             aria-invalid={Boolean(errors.password)}
             aria-describedby={

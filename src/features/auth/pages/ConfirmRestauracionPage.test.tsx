@@ -156,6 +156,13 @@ describe('HU 15: confirmación de restauración', () => {
         'aria-invalid',
         String(campo === 'newPassword'),
       );
+      const password = screen.getByLabelText('Nueva contraseña');
+      expect(document.activeElement === password).toBe(campo === 'newPassword');
+      expect(password).toHaveAccessibleDescription(
+        campo === 'newPassword'
+          ? `Usá al menos 8 caracteres. ${message}`
+          : 'Usá al menos 8 caracteres.',
+      );
       expect(alert).not.toHaveTextContent('Detalle interno');
       await enterPasswords(keyboard, 'segunda clave');
       await keyboard.click(
