@@ -1,46 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Button } from '../../../components/ui/Button';
 import { FieldError } from '../../../components/ui/forms/Field';
 import { ConfirmRestauracionForm } from '../components/ConfirmRestauracionForm';
+import { useRestauracionToken } from '../hooks/useRestauracionToken';
 import { requestRestauracionPath } from '../restauracion.routes';
 
 export function ConfirmRestauracionPage() {
-  const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
-  const incomingToken = new URLSearchParams(search).get('token');
-  const [{ token, result, version }, setLink] = useState<{
-    token: string | null;
-    result: 'success' | 'invalid' | null;
-    version: number;
-  }>(() => ({
-    token: incomingToken,
-    result: null,
-    version: 0,
-  }));
-
-  if (incomingToken !== null && incomingToken !== token) {
-    setLink({ token: incomingToken, result: null, version: version + 1 });
-  }
-
-  useEffect(() => {
-    const params = new URLSearchParams(search);
-    if (!params.has('token')) return;
-
-    params.delete('token');
-    void navigate(
-      { pathname, search: params.toString(), hash },
-      { replace: true },
-    );
-  }, [hash, navigate, pathname, search]);
-
-  function finish(outcome: NonNullable<typeof result>) {
-    setLink((current) =>
-      current.version === version
-        ? { ...current, token: null, result: outcome }
-        : current,
-    );
-  }
+  const { token, result, linkVersion, finish } = useRestauracionToken();
 
   return (
     <div className="space-y-4">
@@ -51,7 +17,7 @@ export function ConfirmRestauracionPage() {
         </output>
       ) : token ? (
         <ConfirmRestauracionForm
-          key={version}
+          key={linkVersion}
           token={token}
           onFinish={finish}
         />
