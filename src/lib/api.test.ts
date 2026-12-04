@@ -76,37 +76,68 @@ describe('api', () => {
   });
 });
 
-describe('public restoration endpoints', () => {
-  it.each(['/auth/password-reset/request', '/auth/password-reset/confirm'])(
-    'does not renew a session or log a failed restoration request to %s',
-    async (url) => {
-      vi.stubEnv('DEV', true);
-      const log = vi
-        .spyOn(console, 'error')
-        .mockImplementation(() => undefined);
-      const { api } = await import('./api');
-      const adapter = vi.fn<AxiosAdapter>(async (config) => {
-        throw new AxiosError(
-          'Unauthorized',
-          'ERR_BAD_REQUEST',
-          config,
-          undefined,
-          {
-            data: { message: 'Sensitive response' },
-            status: 401,
-            statusText: 'Unauthorized',
-            headers: {},
-            config,
-          },
-        );
-      });
-      await expect(api.post(url, {}, { adapter })).rejects.toMatchObject({
-        status: 401,
-      });
-      expect(adapter).toHaveBeenCalledTimes(1);
-      expect(log).not.toHaveBeenCalled();
-    },
-  );
+describe('session refresh and error logging policies', () => {
+  async function loadApiWithAdapter(adapter: AxiosAdapter) {
+    const { default: axios } = await import('axios');
+    const create = axios.create.bind(axios);
+    vi.spyOn(axios, 'create').mockImplementation((config) =>
+      create({ ...config, adapter }),
+    );
+    return (await import('./api')).api;
+  }
+
+  const unauthorized: AxiosAdapter = async (config) => {
+    throw new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', config, undefined, {
+      data: { message: 'Unauthorized' },
+      status: 401,
+      statusText: 'Unauthorized',
+      headers: {},
+      config,
+    });
+  };
+
+  it.each([
+    ['/auth/password-reset/request', false],
+    ['/auth/password-reset/confirm', false],
+    ['/auth/login', true],
+    ['/auth/refresh', true],
+    ['/auth/logout', true],
+  ])('does not refresh or replay a 401 from %s', async (url, logsError) => {
+    vi.stubEnv('DEV', true);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const adapter = vi.fn<AxiosAdapter>(unauthorized);
+    const api = await loadApiWithAdapter(adapter);
+
+    await expect(api.post(url, {})).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 401,
+    });
+    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual([url]);
+    expect(log).toHaveBeenCalledTimes(logsError ? 1 : 0);
+  });
+
+  it('renews the session and retries a protected request after a 401', async () => {
+    const adapter = vi
+      .fn<AxiosAdapter>(async (config) => ({
+        data: config.url === '/auth/me' ? { id: 1 } : undefined,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }))
+      .mockImplementationOnce(unauthorized);
+    const api = await loadApiWithAdapter(adapter);
+
+    await expect(api.get('/auth/me')).resolves.toEqual({ id: 1 });
+    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual([
+      '/auth/me',
+      '/auth/refresh',
+      '/auth/me',
+    ]);
+    expect(adapter.mock.calls.every(([config]) => config.withCredentials)).toBe(
+      true,
+    );
+  });
 
   it('continues to log ordinary API errors in development', async () => {
     vi.stubEnv('DEV', true);
