@@ -1,39 +1,53 @@
+import {
+  ChartNoAxesCombined,
+  ClipboardList,
+  ClockAlert,
+  Dumbbell,
+  GraduationCap,
+  History,
+  House,
+  LibraryBig,
+  Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { NombreRol, SesionOtorgada } from '../../features/auth/auth.types';
 
 interface Destination {
   path: string;
   label: string;
+  icon: LucideIcon;
 }
 
-const home: Destination = { path: '/', label: 'Inicio' };
+const home: Destination = { path: '/', label: 'Inicio', icon: House };
 
 export const navigationByRole = [
   {
     role: 'Alumno',
     destinations: [
-      { path: '/entrenar', label: 'Entrenar' },
-      { path: '/mi-plan', label: 'Mi plan' },
-      { path: '/historial', label: 'Historial' },
-      { path: '/seguimiento', label: 'Seguimiento' },
+      { path: '/entrenar', label: 'Entrenar', icon: Dumbbell },
+      { path: '/mi-plan', label: 'Mi plan', icon: ClipboardList },
+      { path: '/historial', label: 'Historial', icon: History },
+      { path: '/seguimiento', label: 'Seguimiento', icon: ChartNoAxesCombined },
     ],
   },
   {
     role: 'Profesor',
     destinations: [
-      { path: '/planes', label: 'Planes' },
-      { path: '/mis-alumnos', label: 'Mis alumnos' },
+      { path: '/planes', label: 'Planes', icon: ClipboardList },
+      { path: '/mis-alumnos', label: 'Mis alumnos', icon: Users },
       {
         path: '/alumnos-sin-plan-o-por-vencer',
         label: 'Alumnos sin plan o por vencer',
+        icon: ClockAlert,
       },
     ],
   },
   {
     role: 'Administrador',
     destinations: [
-      { path: '/alumnos', label: 'Alumnos' },
-      { path: '/profesores', label: 'Profesores' },
-      { path: '/catalogo', label: 'Catálogo' },
+      { path: '/alumnos', label: 'Alumnos', icon: Users },
+      { path: '/profesores', label: 'Profesores', icon: GraduationCap },
+      { path: '/catalogo', label: 'Catálogo', icon: LibraryBig },
     ],
   },
 ] satisfies readonly {
