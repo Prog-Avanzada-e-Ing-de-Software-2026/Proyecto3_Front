@@ -10,6 +10,7 @@ import {
 import { useAuth } from './features/auth/hooks/useAuth';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
+import { HistorialAlumnoPage } from './features/entrenamientos/pages/HistorialAlumnoPage';
 import { HomePage } from './features/inicio/pages/HomePage';
 
 function HomeRoute() {
@@ -42,12 +43,16 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    <>
-                      <h1 className="mb-5 text-2xl font-bold">{label}</h1>
-                      <p className="text-muted">
-                        Esta sección estará disponible próximamente.
-                      </p>
-                    </>
+                    path === '/historial' ? (
+                      <HistorialAlumnoPage />
+                    ) : (
+                      <>
+                        <h1 className="mb-5 text-2xl font-bold">{label}</h1>
+                        <p className="text-muted">
+                          Esta sección estará disponible próximamente.
+                        </p>
+                      </>
+                    )
                   }
                 />
               ))}
