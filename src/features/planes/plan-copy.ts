@@ -36,8 +36,10 @@ export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
   const prescripciones = plan.prescripcionesSemanales.map((prescripcion) => ({
     series: prescripcion.series,
     cantidadObjetivo: prescripcion.cantidadObjetivo,
-    rir: prescripcion.rir ?? 0,
-    segundosDeDescanso: prescripcion.segundosDeDescanso ?? 0,
+    rir: prescripcion.rir ?? prescripcionPorDefecto.rir,
+    segundosDeDescanso:
+      prescripcion.segundosDeDescanso ??
+      prescripcionPorDefecto.segundosDeDescanso,
   }));
 
   return {

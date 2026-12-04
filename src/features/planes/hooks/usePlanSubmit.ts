@@ -5,6 +5,13 @@ import type { PlanRegistrado } from '../types';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import { useCreatePlan } from './useCreatePlan';
 
+const MENSAJES_CONFLICTO: Record<string, string> = {
+  PLAN_SOLAPADO:
+    'El período del plan se solapa con otro plan vigente del alumno.',
+  ALUMNO_NO_ACTIVO:
+    'El alumno está dado de baja; no se le puede asignar un plan.',
+};
+
 const CAMPOS_CONOCIDOS = new Set([
   'fechaDesde',
   'cantidadSemanas',
@@ -34,12 +41,13 @@ export function usePlanSubmit(setError: UseFormSetError<PlanFormValues>) {
     if (enviando.current) return;
     enviando.current = true;
     try {
+      const comentario = values.comentario?.trim();
       const plan = await crear.mutateAsync({
         fechaDesde: values.fechaDesde,
         cantidadSemanas: values.cantidadSemanas,
         alumnoId: values.alumnoId,
         objetivoId: values.objetivoId,
-        comentario: values.comentario?.trim() || undefined,
+        ...(comentario ? { comentario } : {}),
         movilidad: values.movilidad.map((ejercicio) => ejercicio.id),
         core: values.core.map((ejercicio) => ejercicio.id),
         dias: values.dias.map((dia) => ({
@@ -71,7 +79,8 @@ export function usePlanSubmit(setError: UseFormSetError<PlanFormValues>) {
       } else if (error.status === 409) {
         setError('root', {
           message:
-            'El período del plan se solapa con otro plan vigente del alumno.',
+            MENSAJES_CONFLICTO[error.code ?? ''] ??
+            'No se pudo registrar el plan por un conflicto. Revisá los datos e intentá nuevamente.',
         });
       } else if (error.status === 403) {
         setError('root', {

@@ -170,6 +170,23 @@ describe('PlanBuilderForm', () => {
         ]),
       }),
     );
+    const body = mutateAsync.mock.calls[0]?.[0] as CrearPlanRequest;
+    expect(body).not.toHaveProperty('comentario');
+  });
+
+  it('envía el comentario recortado cuando se completa', async () => {
+    const user = userEvent.setup();
+    renderizar();
+    await completarFormulario(user);
+
+    fireEvent.change(screen.getByLabelText('Comentario (opcional)'), {
+      target: { value: '  foco en técnica  ' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ comentario: 'foco en técnica' }),
+    );
   });
 
   it('permite cambiar el alumno destinatario sin perder la estructura', async () => {
@@ -260,5 +277,30 @@ describe('PlanBuilderForm', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+  });
+
+  it('distingue un alumno dado de baja de un período solapado', async () => {
+    mutateAsync.mockRejectedValue(
+      new ApiError('El alumno está dado de baja', 409, {
+        kind: 'http',
+        code: 'ALUMNO_NO_ACTIVO',
+      }),
+    );
+    const user = userEvent.setup();
+    renderizar();
+    await completarFormulario(user);
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(
+      await screen.findByText(
+        'El alumno está dado de baja; no se le puede asignar un plan.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'El período del plan se solapa con otro plan vigente del alumno.',
+      ),
+    ).not.toBeInTheDocument();
   });
 });

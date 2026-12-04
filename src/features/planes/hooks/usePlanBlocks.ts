@@ -31,11 +31,21 @@ export function usePlanBlocks({
     );
   }
 
+  function idsEnBloquesCompartidos(): Set<number> {
+    return new Set([
+      ...idsDeMovilidadYCore(),
+      ...diasActual.flatMap((dia) =>
+        dia.fuerza.map((ejercicio) => ejercicio.id),
+      ),
+    ]);
+  }
+
   function agregarMovilidad(ejercicio: Ejercicio) {
-    if (idsDeMovilidadYCore().has(ejercicio.id)) {
+    if (idsEnBloquesCompartidos().has(ejercicio.id)) {
       setDuplicado({
         clave: 'movilidad',
-        mensaje: 'Ese ejercicio ya está incluido en movilidad o core.',
+        mensaje:
+          'Ese ejercicio ya está incluido en movilidad, core o la fuerza de un día.',
       });
       return;
     }
@@ -44,10 +54,11 @@ export function usePlanBlocks({
   }
 
   function agregarCore(ejercicio: Ejercicio) {
-    if (idsDeMovilidadYCore().has(ejercicio.id)) {
+    if (idsEnBloquesCompartidos().has(ejercicio.id)) {
       setDuplicado({
         clave: 'core',
-        mensaje: 'Ese ejercicio ya está incluido en movilidad o core.',
+        mensaje:
+          'Ese ejercicio ya está incluido en movilidad, core o la fuerza de un día.',
       });
       return;
     }

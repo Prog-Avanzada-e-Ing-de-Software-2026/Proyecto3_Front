@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Ejercicio } from '../types';
@@ -73,5 +73,50 @@ describe('BloqueEjercicios', () => {
     fireEvent.drop(filas[1], { dataTransfer });
 
     expect(onMover).toHaveBeenCalledWith(0, 1);
+  });
+
+  it('ignora un drop que viene de otro bloque', () => {
+    const onMoverA = vi.fn<(desde: number, hasta: number) => void>();
+    const onMoverB = vi.fn<(desde: number, hasta: number) => void>();
+    render(
+      <>
+        <BloqueEjercicios
+          idPrefix="movilidad"
+          titulo="Movilidad"
+          ejercicios={[ejercicio(1)]}
+          excluidos={[]}
+          onAgregar={vi.fn<(ejercicio: Ejercicio) => void>()}
+          onQuitar={vi.fn<(indice: number) => void>()}
+          onMover={onMoverA}
+        />
+        <BloqueEjercicios
+          idPrefix="core"
+          titulo="Core"
+          ejercicios={[ejercicio(2)]}
+          excluidos={[]}
+          onAgregar={vi.fn<(ejercicio: Ejercicio) => void>()}
+          onQuitar={vi.fn<(indice: number) => void>()}
+          onMover={onMoverB}
+        />
+      </>,
+    );
+    const datos = new Map<string, string>();
+    const dataTransfer = {
+      effectAllowed: '',
+      setData: (clave: string, valor: string) => datos.set(clave, valor),
+      getData: (clave: string) => datos.get(clave) ?? '',
+    };
+    const origen = within(
+      screen.getByRole('group', { name: 'Movilidad' }),
+    ).getAllByRole('listitem');
+    const destino = within(
+      screen.getByRole('group', { name: 'Core' }),
+    ).getAllByRole('listitem');
+
+    fireEvent.dragStart(origen[0], { dataTransfer });
+    fireEvent.drop(destino[0], { dataTransfer });
+
+    expect(onMoverA).not.toHaveBeenCalled();
+    expect(onMoverB).not.toHaveBeenCalled();
   });
 });

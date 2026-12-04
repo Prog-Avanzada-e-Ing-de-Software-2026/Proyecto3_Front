@@ -5,6 +5,7 @@ import { BloqueEjercicios } from './BloqueEjercicios';
 interface BloquesCompartidosProps {
   movilidad: readonly Ejercicio[];
   core: readonly Ejercicio[];
+  dias: readonly { fuerza: readonly Ejercicio[] }[];
   onAgregarMovilidad: (ejercicio: Ejercicio) => void;
   onQuitarMovilidad: (indice: number) => void;
   onMoverMovilidad: (desde: number, hasta: number) => void;
@@ -19,6 +20,7 @@ interface BloquesCompartidosProps {
 export function BloquesCompartidos({
   movilidad,
   core,
+  dias,
   onAgregarMovilidad,
   onQuitarMovilidad,
   onMoverMovilidad,
@@ -29,7 +31,11 @@ export function BloquesCompartidos({
   errorMovilidad,
   errorCore,
 }: BloquesCompartidosProps) {
-  const excluidos = [...movilidad, ...core].map((ejercicio) => ejercicio.id);
+  const excluidos = [
+    ...movilidad,
+    ...core,
+    ...dias.flatMap((dia) => dia.fuerza),
+  ].map((ejercicio) => ejercicio.id);
 
   return (
     <div className="grid gap-4">

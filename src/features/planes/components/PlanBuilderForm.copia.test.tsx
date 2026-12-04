@@ -54,6 +54,17 @@ const detalleCopia: PlanDetalle = {
   })),
 };
 
+const detalleCopia6Semanas: PlanDetalle = {
+  ...detalleCopia,
+  prescripcionesSemanales: [1, 2, 3, 4, 5, 6].map((nroSemana) => ({
+    nroSemana,
+    series: nroSemana === 5 ? 5 : 4,
+    cantidadObjetivo: nroSemana === 5 ? 6 : 8,
+    rir: nroSemana === 5 ? 1 : 2,
+    segundosDeDescanso: nroSemana === 5 ? 120 : 90,
+  })),
+};
+
 let mutateAsync: ReturnType<
   typeof vi.fn<(body: CrearPlanRequest) => Promise<{ numeroPlan: number }>>
 >;
@@ -135,6 +146,43 @@ describe('PlanBuilderForm con copia', () => {
       cantidadSemanas: 4,
     });
     expect(body).not.toHaveProperty('copiaPlanId');
+  });
+
+  it('conserva las prescripciones de un origen de 6 semanas', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: detalleCopia6Semanas,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const user = userEvent.setup();
+    renderizar(9);
+
+    expect(await screen.findByText('Sem 6')).toBeInTheDocument();
+    expect(screen.getByLabelText('Series de la semana 5')).toHaveValue(5);
+    expect(
+      screen.getByLabelText('Cantidad objetivo de la semana 5'),
+    ).toHaveValue(6);
+    expect(screen.getByLabelText('RIR de la semana 5')).toHaveValue(1);
+
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2027-01-01' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cantidadSemanas: 6,
+        prescripcionesSemanales: expect.arrayContaining([
+          expect.objectContaining({
+            series: 5,
+            cantidadObjetivo: 6,
+            rir: 1,
+            segundosDeDescanso: 120,
+          }),
+        ]),
+      }),
+    );
   });
 
   it('envía el orden elegido al mover un ejercicio del día', async () => {

@@ -75,10 +75,20 @@ export function PlanBuilderForm({
   });
 
   useEffect(() => {
-    if (!Number.isInteger(semanas) || semanas < 4 || semanas > 12) return;
+    // La copia hace `form.reset` en otro efecto; esperar a que el valor
+    // observado y el del formulario coincidan evita truncar las prescripciones
+    // del origen con el `cantidadSemanas` del render anterior.
+    const semanasActuales = getValues('cantidadSemanas');
+    if (
+      semanasActuales !== semanas ||
+      semanasActuales < 4 ||
+      semanasActuales > 12
+    ) {
+      return;
+    }
     const actuales = getValues('prescripcionesSemanales');
-    if (actuales.length === semanas) return;
-    const nuevas = Array.from({ length: semanas }, (_, indice) =>
+    if (actuales.length === semanasActuales) return;
+    const nuevas = Array.from({ length: semanasActuales }, (_, indice) =>
       actuales[indice] ? actuales[indice] : { ...prescripcionPorDefecto },
     );
     prescripciones.replace(nuevas);
@@ -166,6 +176,7 @@ export function PlanBuilderForm({
             <BloquesCompartidos
               movilidad={movilidadActual}
               core={coreActual}
+              dias={diasActual}
               onAgregarMovilidad={agregarMovilidad}
               onQuitarMovilidad={(indice) => movilidad.remove(indice)}
               onMoverMovilidad={(desde, hasta) => movilidad.move(desde, hasta)}

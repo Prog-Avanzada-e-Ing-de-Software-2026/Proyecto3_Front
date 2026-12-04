@@ -5,6 +5,8 @@ import { Button } from '../../../components/ui/Button';
 import type { Ejercicio } from '../types';
 import { EjercicioPicker } from './EjercicioPicker';
 
+const BLOQUE_DATA_KEY = 'application/x-plan-block';
+
 interface BloqueEjerciciosProps {
   idPrefix: string;
   titulo: string;
@@ -64,11 +66,15 @@ export function BloqueEjercicios({
               draggable
               onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData(BLOQUE_DATA_KEY, idPrefix);
                 event.dataTransfer.setData('text/plain', String(indice));
               }}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
+                if (event.dataTransfer.getData(BLOQUE_DATA_KEY) !== idPrefix) {
+                  return;
+                }
                 const desde = Number(event.dataTransfer.getData('text/plain'));
                 if (Number.isInteger(desde) && desde !== indice) {
                   onMover(desde, indice);
