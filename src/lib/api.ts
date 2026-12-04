@@ -1,12 +1,15 @@
 import axios, { isAxiosError, type AxiosRequestConfig } from 'axios';
-import { errorLoggingSkipUrls, refreshSkipUrls } from './api.config';
+import {
+  API_BASE_URL,
+  errorLoggingSkipUrls,
+  refreshSkipUrls,
+  REQUEST_TIMEOUT_MS,
+} from './api.config';
 import { ApiError, toApiError } from './apiError';
 import { setupRefreshInterceptor } from './refreshInterceptor';
 
-const REQUEST_TIMEOUT_MS = 10_000;
 const instance = axios.create({
-  // Si VITE_API_URL no está definida o está vacía, se utiliza el proxy /api. Un valor no vacío se usa tal cual.
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   timeout: REQUEST_TIMEOUT_MS,
   withCredentials: true, // el navegador guarda y envía la cookie de sesión
 });
