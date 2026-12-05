@@ -7,7 +7,7 @@ import {
   FieldError,
   FieldLabel,
 } from '../../../components/ui/forms/Field';
-import { useEjercicios } from '../hooks/useEjercicios';
+import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import type { Ejercicio } from '../types';
 
 interface EjercicioPickerProps {

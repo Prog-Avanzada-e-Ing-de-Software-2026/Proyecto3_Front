@@ -3,11 +3,7 @@ import type { Page } from '../../../components/pagination/pagination.types';
 import type {
   AlumnosAsignadosPage,
   CrearPlanRequest,
-  EjerciciosPage,
   ListAlumnosAsignadosParams,
-  ListEjerciciosParams,
-  ListObjetivosPlanParams,
-  ObjetivosPlanPage,
   PlanDetalle,
   PlanListado,
   PlanRegistrado,
@@ -22,20 +18,6 @@ export const planesService = {
       params,
       signal,
     });
-  },
-
-  getObjetivosPlan(
-    params: ListObjetivosPlanParams,
-    signal?: AbortSignal,
-  ): Promise<ObjetivosPlanPage> {
-    return api.get<ObjetivosPlanPage>('/objetivos-plan', { params, signal });
-  },
-
-  getEjercicios(
-    params: ListEjerciciosParams,
-    signal?: AbortSignal,
-  ): Promise<EjerciciosPage> {
-    return api.get<EjerciciosPage>('/ejercicios', { params, signal });
   },
 
   createPlan(body: CrearPlanRequest): Promise<PlanRegistrado> {

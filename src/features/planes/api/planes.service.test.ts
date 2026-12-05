@@ -25,31 +25,6 @@ describe('planesService', () => {
     });
   });
 
-  it('consulta los objetivos y los ejercicios en sus rutas', async () => {
-    const get = vi.spyOn(api, 'get').mockResolvedValue({
-      items: [],
-      page: 1,
-      limit: 10,
-      totalPages: 0,
-    });
-
-    await planesService.getObjetivosPlan({ page: 2, limit: 5 });
-    await planesService.getEjercicios({
-      nombre: 'sentadilla',
-      page: 1,
-      limit: 10,
-    });
-
-    expect(get).toHaveBeenNthCalledWith(1, '/objetivos-plan', {
-      params: { page: 2, limit: 5 },
-      signal: undefined,
-    });
-    expect(get).toHaveBeenNthCalledWith(2, '/ejercicios', {
-      params: { nombre: 'sentadilla', page: 1, limit: 10 },
-      signal: undefined,
-    });
-  });
-
   it('consulta el listado paginado y el detalle por identificador', async () => {
     const get = vi
       .spyOn(api, 'get')

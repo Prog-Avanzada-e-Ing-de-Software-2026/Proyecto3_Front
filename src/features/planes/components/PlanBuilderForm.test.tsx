@@ -4,16 +4,16 @@ import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
 import { useCreatePlan } from '../hooks/useCreatePlan';
-import { useEjercicios } from '../hooks/useEjercicios';
-import { useObjetivosPlan } from '../hooks/useObjetivosPlan';
+import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
+import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { usePlanById } from '../hooks/usePlanById';
 import type { CrearPlanRequest, Ejercicio } from '../types';
 import { PlanBuilderForm } from './PlanBuilderForm';
 
-vi.mock('../hooks/useObjetivosPlan', () => ({
+vi.mock('../../objetivos-plan/hooks/useObjetivosPlan', () => ({
   useObjetivosPlan: vi.fn<typeof useObjetivosPlan>(),
 }));
-vi.mock('../hooks/useEjercicios', () => ({
+vi.mock('../../ejercicios/hooks/useEjercicios', () => ({
   useEjercicios: vi.fn<typeof useEjercicios>(),
 }));
 vi.mock('../hooks/useCreatePlan', () => ({

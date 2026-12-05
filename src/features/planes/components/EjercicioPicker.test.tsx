@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useEjercicios } from '../hooks/useEjercicios';
+import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import type { Ejercicio } from '../types';
 import { EjercicioPicker } from './EjercicioPicker';
 
-vi.mock('../hooks/useEjercicios', () => ({
+vi.mock('../../ejercicios/hooks/useEjercicios', () => ({
   useEjercicios: vi.fn<typeof useEjercicios>(),
 }));
 

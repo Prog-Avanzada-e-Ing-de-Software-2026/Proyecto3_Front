@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import type { PlanListado } from '../types';
 import { PlanHistorialCard } from './PlanHistorialCard';
 
@@ -18,19 +18,20 @@ const plan: PlanListado = {
 };
 
 function renderizar(overrides: Partial<PlanListado> = {}) {
-  return render(
-    <MemoryRouter>
-      <PlanHistorialCard
-        plan={{ ...plan, ...overrides }}
-        volverA="/historial/2"
-      />
-    </MemoryRouter>,
+  const onVerPlan = vi.fn<(planId: number) => void>();
+  render(
+    <PlanHistorialCard
+      plan={{ ...plan, ...overrides }}
+      onVerPlan={onVerPlan}
+    />,
   );
+  return { onVerPlan };
 }
 
 describe('PlanHistorialCard', () => {
-  it('muestra la situación, el autor y el enlace al detalle', () => {
-    renderizar();
+  it('muestra la situación, el autor y abre el detalle', async () => {
+    const { onVerPlan } = renderizar();
+    const user = userEvent.setup();
 
     expect(
       screen.getByRole('heading', { name: 'Plan #3 · Fuerza' }),
@@ -39,10 +40,9 @@ describe('PlanHistorialCard', () => {
     expect(screen.getByText('Lucía Ríos')).toBeInTheDocument();
     expect(screen.getByText('15 oct – 12 nov')).toBeInTheDocument();
     expect(screen.getByText('4 semanas · 3 días')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver plan' })).toHaveAttribute(
-      'href',
-      '/planes/9',
-    );
+
+    await user.click(screen.getByRole('button', { name: 'Ver plan' }));
+    expect(onVerPlan).toHaveBeenCalledWith(9);
   });
 
   it.each([

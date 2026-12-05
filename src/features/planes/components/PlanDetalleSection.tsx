@@ -1,4 +1,3 @@
-import { Link, useLocation, useParams } from 'react-router';
 import {
   Alert,
   AlertDescription,
@@ -7,31 +6,19 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ApiError } from '../../../lib/apiError';
-import { PlanDetalle } from '../components/PlanDetalle';
 import { usePlanById } from '../hooks/usePlanById';
+import { PlanDetalle } from './PlanDetalle';
 
-export function PlanDetallePage() {
-  const { planId } = useParams();
-  const location = useLocation();
-  const volverA =
-    (location.state as { from?: string } | null)?.from ?? '/planes';
-  const id = Number(planId);
-  const valido = Number.isInteger(id) && id > 0;
-  const { data, isLoading, isError, error, refetch } = usePlanById(id);
+interface PlanDetalleSectionProps {
+  planId: number;
+  onVolver: () => void;
+}
 
-  if (!valido) {
-    return (
-      <EmptyState
-        title="Plan no disponible"
-        description="La dirección no corresponde a un plan válido."
-        action={
-          <Button asChild variant="outline">
-            <Link to={volverA}>Volver</Link>
-          </Button>
-        }
-      />
-    );
-  }
+export function PlanDetalleSection({
+  planId,
+  onVolver,
+}: PlanDetalleSectionProps) {
+  const { data, isLoading, isError, error, refetch } = usePlanById(planId);
 
   if (isLoading) {
     return <output className="block">Cargando plan…</output>;
@@ -48,8 +35,8 @@ export function PlanDetallePage() {
           title="Plan no disponible"
           description="El plan no existe o no tenés acceso para verlo."
           action={
-            <Button asChild variant="outline">
-              <Link to={volverA}>Volver</Link>
+            <Button type="button" variant="outline" onClick={onVolver}>
+              Volver al historial
             </Button>
           }
         />
@@ -76,13 +63,13 @@ export function PlanDetallePage() {
   if (!data) return null;
 
   return (
-    <>
-      <div className="mb-5">
-        <Button asChild variant="ghost" size="sm">
-          <Link to={volverA}>Volver</Link>
+    <section className="grid gap-4" aria-label="Detalle del plan">
+      <div>
+        <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
+          Volver al historial
         </Button>
       </div>
       <PlanDetalle plan={data} />
-    </>
+    </section>
   );
 }

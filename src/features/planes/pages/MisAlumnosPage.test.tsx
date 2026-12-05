@@ -1,16 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCan } from '../../auth/hooks/useCan';
+import { describe, expect, it, vi } from 'vitest';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import { MisAlumnosPage } from './MisAlumnosPage';
 
 vi.mock('../hooks/useAlumnosAsignados', () => ({
   useAlumnosAsignados: vi.fn<typeof useAlumnosAsignados>(),
-}));
-vi.mock('../../auth/hooks/useCan', () => ({
-  useCan: vi.fn<typeof useCan>(),
 }));
 
 function consulta(overrides: Record<string, unknown> = {}) {
@@ -32,10 +28,6 @@ function renderizar() {
   );
 }
 
-beforeEach(() => {
-  vi.mocked(useCan).mockReturnValue(true);
-});
-
 describe('MisAlumnosPage', () => {
   it('muestra el estado de carga', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
@@ -47,7 +39,7 @@ describe('MisAlumnosPage', () => {
     expect(screen.getByText('Buscando alumnos…')).toBeInTheDocument();
   });
 
-  it('lista los alumnos con la acción de crear plan', () => {
+  it('lista los alumnos con las acciones de planes y seguimiento', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
@@ -66,36 +58,12 @@ describe('MisAlumnosPage', () => {
 
     expect(screen.getByText('Sofía Pérez')).toBeInTheDocument();
     expect(screen.getByText('Martín Gómez')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Crear plan' })).toHaveLength(2);
-    expect(
-      screen.getAllByRole('link', { name: 'Crear plan' })[0],
-    ).toHaveAttribute('href', '/planes/nuevo/2');
-    expect(screen.getAllByRole('link', { name: 'Ver historial' })).toHaveLength(
+    expect(screen.getAllByRole('button', { name: 'Ver planes' })).toHaveLength(
       2,
     );
-    expect(
-      screen.getAllByRole('link', { name: 'Ver historial' })[0],
-    ).toHaveAttribute('href', '/historial/2');
-  });
-
-  it('oculta la acción de crear plan sin el permiso', () => {
-    vi.mocked(useCan).mockReturnValue(false);
-    vi.mocked(useAlumnosAsignados).mockReturnValue(
-      consulta({
-        data: {
-          items: [{ id: 2, nombre: 'Sofía Pérez' }],
-          page: 1,
-          limit: 10,
-          totalPages: 1,
-        },
-      }),
+    expect(screen.getAllByRole('button', { name: 'Seguimiento' })).toHaveLength(
+      2,
     );
-
-    renderizar();
-
-    expect(
-      screen.queryByRole('link', { name: 'Crear plan' }),
-    ).not.toBeInTheDocument();
   });
 
   it('muestra el vacío con la búsqueda aplicada', () => {

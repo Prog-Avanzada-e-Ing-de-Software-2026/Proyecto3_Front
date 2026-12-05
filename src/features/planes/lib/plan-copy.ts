@@ -1,8 +1,8 @@
 import {
   prescripcionPorDefecto,
   type PlanFormValues,
-} from './schemas/plan.schema';
-import type { Ejercicio, EjercicioDelPlanDetalle, PlanDetalle } from './types';
+} from '../schemas/plan.schema';
+import type { Ejercicio, EjercicioDelPlanDetalle, PlanDetalle } from '../types';
 
 export function valoresIniciales(alumnoId: number): PlanFormValues {
   return {

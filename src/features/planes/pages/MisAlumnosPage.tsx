@@ -10,15 +10,16 @@ import { Input } from '../../../components/ui/Input';
 import { Field, FieldLabel } from '../../../components/ui/forms/Field';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
-import { useCan } from '../../auth/hooks/useCan';
-import { AlumnoList } from '../components/AlumnoList';
+import { AlumnoFicha } from '../components/AlumnoFicha';
+import { AlumnoRows } from '../components/AlumnoRows';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
+import type { AlumnoAsignado } from '../types';
 
 export function MisAlumnosPage() {
   const [nombre, setNombre] = useState('');
+  const [alumnoSeleccionado, setAlumnoSeleccionado] =
+    useState<AlumnoAsignado | null>(null);
   const { page, limit, goToPage, changeLimit } = usePagination(10);
-  const puedeCrear = useCan('plan:crear');
-  const puedeVerHistorial = useCan('plan:consultar');
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
     nombre,
     page,
@@ -28,6 +29,15 @@ export function MisAlumnosPage() {
   function buscar(valor: string) {
     setNombre(valor);
     goToPage(1);
+  }
+
+  if (alumnoSeleccionado) {
+    return (
+      <AlumnoFicha
+        alumno={alumnoSeleccionado}
+        onVolver={() => setAlumnoSeleccionado(null)}
+      />
+    );
   }
 
   return (
@@ -82,11 +92,7 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length > 0 && (
         <>
-          <AlumnoList
-            alumnos={data.items}
-            puedeCrear={puedeCrear}
-            puedeVerHistorial={puedeVerHistorial}
-          />
+          <AlumnoRows alumnos={data.items} onAbrir={setAlumnoSeleccionado} />
           <div className="mt-5">
             <Pagination
               page={data.page}

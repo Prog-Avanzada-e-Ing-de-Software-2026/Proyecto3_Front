@@ -1,0 +1,54 @@
+import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router';
+import { Button } from '../../../components/ui/Button';
+
+interface PlanBuilderHeaderProps {
+  isPending: boolean;
+  cargandoCopia: boolean;
+  onCancel?: () => void;
+}
+
+export function PlanBuilderHeader({
+  isPending,
+  cargandoCopia,
+  onCancel,
+}: PlanBuilderHeaderProps) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onCancel}
+            aria-label="Volver a mis alumnos"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" size="icon">
+            <Link to="/mis-alumnos" aria-label="Volver a mis alumnos">
+              <ArrowLeft aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        <h1 className="text-2xl font-bold">Nuevo plan</h1>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={isPending || cargandoCopia}>
+          {isPending ? 'Guardando…' : 'Guardar'}
+        </Button>
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            Cancelar
+          </Button>
+        ) : (
+          <Button asChild variant="outline">
+            <Link to="/mis-alumnos">Cancelar</Link>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

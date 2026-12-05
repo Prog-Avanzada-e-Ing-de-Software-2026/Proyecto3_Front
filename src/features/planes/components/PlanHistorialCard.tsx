@@ -1,8 +1,7 @@
-import { Link } from 'react-router';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
-import { formatearPeriodo } from '../plan-format';
+import { formatearPeriodo } from '../lib/plan-format';
 import type { PlanListado, SituacionPlan } from '../types';
 
 const SITUACION: Record<
@@ -16,10 +15,10 @@ const SITUACION: Record<
 
 export function PlanHistorialCard({
   plan,
-  volverA,
+  onVerPlan,
 }: {
   plan: PlanListado;
-  volverA: string;
+  onVerPlan: (planId: number) => void;
 }) {
   const situacion = SITUACION[plan.situacion];
 
@@ -45,10 +44,8 @@ export function PlanHistorialCard({
         {plan.cantidadDias === 1 ? 'día' : 'días'}
       </p>
       <div>
-        <Button asChild size="sm">
-          <Link to={`/planes/${plan.id}`} state={{ from: volverA }}>
-            Ver plan
-          </Link>
+        <Button type="button" size="sm" onClick={() => onVerPlan(plan.id)}>
+          Ver plan
         </Button>
       </div>
     </Card>

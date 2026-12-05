@@ -14,27 +14,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../components/ui/forms/Select';
-import { useObjetivosPlan } from '../hooks/useObjetivosPlan';
+import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import type { PlanFormValues } from '../schemas/plan.schema';
-import type { AlumnoAsignado } from '../types';
+import type { AlumnoAsignado, PlanListado } from '../types';
 
-import { CLASE_SELECT } from '../plan-styles';
+import { CLASE_SELECT } from '../lib/plan-styles';
 import { ComentarioField } from './ComentarioField';
 import { CopiaOrigenField } from './CopiaOrigenField';
 
 interface PlanBaseFieldsProps {
   alumno: AlumnoAsignado;
   alumnos: readonly AlumnoAsignado[];
+  planes: readonly PlanListado[];
   diasCount: number;
   onDiasChange: (cantidad: number) => void;
+  copiaPlanId?: number;
+  onCopiaChange: (id?: number) => void;
   copia?: { numeroPlan: number; objetivo: string };
 }
 
 export function PlanBaseFields({
   alumno,
   alumnos,
+  planes,
   diasCount,
   onDiasChange,
+  copiaPlanId,
+  onCopiaChange,
   copia,
 }: PlanBaseFieldsProps) {
   const {
@@ -190,7 +196,12 @@ export function PlanBaseFields({
 
         <ComentarioField />
 
-        <CopiaOrigenField copia={copia} />
+        <CopiaOrigenField
+          planes={planes}
+          copiaPlanId={copiaPlanId}
+          copia={copia}
+          onChange={onCopiaChange}
+        />
       </div>
     </Card>
   );

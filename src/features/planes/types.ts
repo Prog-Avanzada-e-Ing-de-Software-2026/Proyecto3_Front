@@ -5,12 +5,6 @@ export interface AlumnoAsignado {
   nombre: string;
 }
 
-export interface ObjetivoPlan {
-  id: number;
-  nombre: string;
-  descripcion: string | null;
-}
-
 export interface Ejercicio {
   id: number;
   nombre: string;
@@ -22,21 +16,8 @@ export interface Ejercicio {
 }
 
 export type AlumnosAsignadosPage = Page<AlumnoAsignado>;
-export type ObjetivosPlanPage = Page<ObjetivoPlan>;
-export type EjerciciosPage = Page<Ejercicio>;
 
 export interface ListAlumnosAsignadosParams {
-  nombre?: string;
-  page: number;
-  limit: number;
-}
-
-export interface ListObjetivosPlanParams {
-  page: number;
-  limit: number;
-}
-
-export interface ListEjerciciosParams {
   nombre?: string;
   page: number;
   limit: number;

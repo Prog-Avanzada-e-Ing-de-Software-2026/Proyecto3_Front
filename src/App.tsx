@@ -18,13 +18,7 @@ import {
   requestRestauracionPath,
 } from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
-import { HistorialPlanesPage } from './features/planes/pages/HistorialPlanesPage';
 import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
-import { PlanBuilderPage } from './features/planes/pages/PlanBuilderPage';
-import { PlanDetallePage } from './features/planes/pages/PlanDetallePage';
-import { PlanesPage } from './features/planes/pages/PlanesPage';
-
-const ROL_PROFESOR = 'Profesor' as const;
 
 function HomeRoute() {
   const { user } = useAuth();
@@ -85,18 +79,6 @@ export default function App() {
               ))}
             </Route>
           ))}
-          <Route element={<RequireRole role={ROL_PROFESOR} />}>
-            <Route path="/planes" element={<PlanesPage />} />
-            <Route
-              path="/planes/nuevo/:alumnoId"
-              element={<PlanBuilderPage />}
-            />
-            <Route path="/planes/:planId" element={<PlanDetallePage />} />
-            <Route
-              path="/historial/:alumnoId"
-              element={<HistorialPlanesPage />}
-            />
-          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

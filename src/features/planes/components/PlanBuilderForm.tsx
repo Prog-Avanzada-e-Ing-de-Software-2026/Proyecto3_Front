@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   FormProvider,
@@ -7,9 +6,7 @@ import {
   useForm,
   useWatch,
 } from 'react-hook-form';
-import { Link } from 'react-router';
-import { Button } from '../../../components/ui/Button';
-import { valoresIniciales } from '../plan-copy';
+import { valoresIniciales } from '../lib/plan-copy';
 import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
@@ -18,9 +15,10 @@ import {
   prescripcionPorDefecto,
   type PlanFormValues,
 } from '../schemas/plan.schema';
-import type { AlumnoAsignado } from '../types';
+import type { AlumnoAsignado, PlanListado } from '../types';
 import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
+import { PlanBuilderHeader } from './PlanBuilderHeader';
 import { PlanBuilderMessages } from './PlanBuilderMessages';
 import { PlanBaseFields } from './PlanBaseFields';
 import { PrescripcionesEditor } from './PrescripcionesEditor';
@@ -28,14 +26,21 @@ import { PrescripcionesEditor } from './PrescripcionesEditor';
 interface PlanBuilderFormProps {
   alumno: AlumnoAsignado;
   alumnos?: readonly AlumnoAsignado[];
+  planes?: readonly PlanListado[];
   copiaPlanId?: number;
+  onCancel?: () => void;
 }
 
 export function PlanBuilderForm({
   alumno,
   alumnos = [],
-  copiaPlanId,
+  planes = [],
+  copiaPlanId: copiaPlanIdInicial,
+  onCancel,
 }: PlanBuilderFormProps) {
+  const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
+    copiaPlanIdInicial,
+  );
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
     defaultValues: valoresIniciales(alumno.id),
@@ -73,6 +78,15 @@ export function PlanBuilderForm({
     form,
     setDiaActivo,
   });
+
+  function cambiarCopia(id: number | undefined) {
+    if (id === undefined) {
+      setCopiaPlanId(undefined);
+      empezarDesdeCero();
+      return;
+    }
+    setCopiaPlanId(id);
+  }
 
   useEffect(() => {
     // La copia hace `form.reset` en otro efecto; esperar a que el valor
@@ -135,24 +149,11 @@ export function PlanBuilderForm({
         noValidate
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="icon">
-              <Link to="/mis-alumnos" aria-label="Volver a mis alumnos">
-                <ArrowLeft aria-hidden="true" />
-              </Link>
-            </Button>
-            <h1 className="text-2xl font-bold">Nuevo plan</h1>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={isPending || cargandoCopia}>
-              {isPending ? 'Guardando…' : 'Guardar'}
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/mis-alumnos">Cancelar</Link>
-            </Button>
-          </div>
-        </div>
+        <PlanBuilderHeader
+          isPending={isPending}
+          cargandoCopia={cargandoCopia}
+          onCancel={onCancel}
+        />
 
         <PlanBuilderMessages
           cargandoCopia={cargandoCopia}
@@ -167,8 +168,11 @@ export function PlanBuilderForm({
           <PlanBaseFields
             alumno={alumno}
             alumnos={alumnos}
+            planes={planes}
             diasCount={diasActual.length}
             onDiasChange={cambiarCantidadDias}
+            copiaPlanId={copiaPlanId}
+            onCopiaChange={cambiarCopia}
             copia={copia}
           />
 

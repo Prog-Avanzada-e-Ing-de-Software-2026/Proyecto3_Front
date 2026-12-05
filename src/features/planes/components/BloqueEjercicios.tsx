@@ -66,6 +66,8 @@ export function BloqueEjercicios({
               draggable
               onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = 'move';
+                // El bloque viaja en el payload para que un drop cruzado no
+                // reordene el bloque equivocado.
                 event.dataTransfer.setData(BLOQUE_DATA_KEY, idPrefix);
                 event.dataTransfer.setData('text/plain', String(indice));
               }}

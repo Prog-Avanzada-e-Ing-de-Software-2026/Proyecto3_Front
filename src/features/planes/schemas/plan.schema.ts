@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+// El formulario conserva el ejercicio elegido con nombre y foto para mostrarlo
+// sin volver al catálogo; el alta lo reduce a su identificador.
 const ejerciciosSeleccionadosSchema = z.object({
   id: z.number().int().positive(),
   nombre: z.string(),

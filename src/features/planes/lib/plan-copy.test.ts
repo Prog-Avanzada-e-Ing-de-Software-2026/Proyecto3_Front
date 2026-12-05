@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { valoresDesdePlan } from './plan-copy';
-import type { PlanDetalle } from './types';
+import type { PlanDetalle } from '../types';
 
 function detalle(overrides: Partial<PlanDetalle> = {}): PlanDetalle {
   return {

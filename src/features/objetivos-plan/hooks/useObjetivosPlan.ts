@@ -1,15 +1,11 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { planesService } from '../api/planes.service';
+import { getObjetivosPlan } from '../api/objetivos-plan.service';
 import type { ListObjetivosPlanParams } from '../types';
 
 export function useObjetivosPlan(params: ListObjetivosPlanParams) {
   return useQuery({
-    queryKey: [
-      'planes',
-      'objetivos-plan',
-      { page: params.page, limit: params.limit },
-    ],
-    queryFn: ({ signal }) => planesService.getObjetivosPlan(params, signal),
+    queryKey: ['objetivos-plan', params],
+    queryFn: ({ signal }) => getObjetivosPlan(params, signal),
     placeholderData: keepPreviousData,
   });
 }

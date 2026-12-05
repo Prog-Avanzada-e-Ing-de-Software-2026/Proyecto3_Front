@@ -1,4 +1,4 @@
-import { formatearFechaRegistro, formatearPeriodo } from '../plan-format';
+import { formatearFechaRegistro, formatearPeriodo } from '../lib/plan-format';
 import type {
   EjercicioDelPlanDetalle,
   PlanDetalle as PlanDetalleModel,

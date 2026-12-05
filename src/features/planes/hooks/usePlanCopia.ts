@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { valoresDesdePlan, valoresIniciales } from '../plan-copy';
+import { valoresDesdePlan, valoresIniciales } from '../lib/plan-copy';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import { usePlanById } from './usePlanById';
 
