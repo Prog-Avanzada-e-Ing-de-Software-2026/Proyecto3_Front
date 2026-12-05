@@ -11,6 +11,7 @@ import { useAuth } from './features/auth/hooks/useAuth';
 import { ConfirmRestauracionPage } from './features/auth/pages/ConfirmRestauracionPage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
+import { HistorialAlumnoPage } from './features/entrenamientos/pages/HistorialAlumnoPage';
 import { RequestRestauracionPage } from './features/auth/pages/RequestRestauracionPage';
 import {
   confirmRestauracionPath,
@@ -56,12 +57,16 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    <>
-                      <h1 className="mb-5 text-2xl font-bold">{label}</h1>
-                      <p className="text-muted">
-                        Esta sección estará disponible próximamente.
-                      </p>
-                    </>
+                    path === '/historial' ? (
+                      <HistorialAlumnoPage />
+                    ) : (
+                      <>
+                        <h1 className="mb-5 text-2xl font-bold">{label}</h1>
+                        <p className="text-muted">
+                          Esta sección estará disponible próximamente.
+                        </p>
+                      </>
+                    )
                   }
                 />
               ))}

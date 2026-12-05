@@ -1,4 +1,7 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '../ui/Button';
+
+const defaultPageSizeOptions = [5, 10, 25, 50];
 
 interface PaginationProps {
   page: number;
@@ -7,7 +10,7 @@ interface PaginationProps {
   disabled?: boolean;
   pageSize?: {
     limit: number;
-    options: readonly number[];
+    options?: readonly number[];
     onLimitChange: (limit: number) => void; //avisar que el usuario eligió otra cantidad de filas por página
   };
 }
@@ -23,17 +26,16 @@ export function Pagination({
   if (totalPages < 1 || page < 1 || page > totalPages) return null;
 
   return (
-    <nav
-      aria-label="Paginación"
-      className="flex flex-wrap items-center justify-between gap-3"
-    >
-      <div className="flex flex-wrap items-center gap-2">
+    <nav aria-label="Paginación" className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <Button
           variant="outline"
+          size="icon"
+          aria-label="Anterior"
           disabled={disabled || page === 1}
           onClick={() => onPageChange(page - 1)}
         >
-          Anterior
+          <ArrowLeft aria-hidden="true" />
         </Button>
         <span
           aria-live="polite"
@@ -44,10 +46,12 @@ export function Pagination({
         </span>
         <Button
           variant="outline"
+          size="icon"
+          aria-label="Siguiente"
           disabled={disabled || page === totalPages}
           onClick={() => onPageChange(page + 1)}
         >
-          Siguiente
+          <ArrowRight aria-hidden="true" />
         </Button>
       </div>
       {pageSize && (
@@ -61,7 +65,7 @@ export function Pagination({
               pageSize.onLimitChange(Number(event.target.value))
             }
           >
-            {pageSize.options.map((limit) => (
+            {(pageSize.options ?? defaultPageSizeOptions).map((limit) => (
               <option key={limit} value={limit}>
                 {limit}
               </option>
