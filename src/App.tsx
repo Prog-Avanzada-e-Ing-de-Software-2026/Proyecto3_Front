@@ -18,6 +18,8 @@ import {
   requestRestauracionPath,
 } from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
+import { MiPlanPage } from './features/planes/pages/MiPlanPage';
+import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
 
 function HomeRoute() {
   const { user } = useAuth();
@@ -26,6 +28,15 @@ function HomeRoute() {
   );
 
   return <HomePage destinations={destinations} />;
+}
+
+function PlaceholderPage({ label }: { label: string }) {
+  return (
+    <>
+      <h1 className="mb-5 text-2xl font-bold">{label}</h1>
+      <p className="text-muted">Esta sección estará disponible próximamente.</p>
+    </>
+  );
 }
 
 export default function App() {
@@ -57,15 +68,14 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    path === '/historial' ? (
+                    path === '/mi-plan' ? (
+                      <MiPlanPage />
+                    ) : path === '/mis-alumnos' ? (
+                      <MisAlumnosPage />
+                    ) : path === '/historial' ? (
                       <HistorialAlumnoPage />
                     ) : (
-                      <>
-                        <h1 className="mb-5 text-2xl font-bold">{label}</h1>
-                        <p className="text-muted">
-                          Esta sección estará disponible próximamente.
-                        </p>
-                      </>
+                      <PlaceholderPage label={label} />
                     )
                   }
                 />
