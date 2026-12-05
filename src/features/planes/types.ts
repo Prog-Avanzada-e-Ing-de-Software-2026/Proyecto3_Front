@@ -48,21 +48,6 @@ export interface CrearPlanRequest {
   prescripcionesSemanales: CrearPlanPrescripcion[];
 }
 
-export interface EjercicioDelPlan {
-  id: number;
-  nombre: string;
-  orden: number;
-  foto: string | null;
-}
-
-export interface PrescripcionSemanalDelPlan {
-  nroSemana: number;
-  series: number;
-  cantidadObjetivo: number;
-  rir: number;
-  segundosDeDescanso: number;
-}
-
 export type SituacionPlan = 'finalizado' | 'vigente' | 'futuro';
 
 export interface PlanListado {
@@ -105,21 +90,4 @@ export interface PlanDetalle {
     rir: number | null;
     segundosDeDescanso: number | null;
   }[];
-}
-
-export interface PlanRegistrado {
-  id: number;
-  numeroPlan: number;
-  fechaRegistro: string;
-  fechaDesde: string;
-  fechaHasta: string;
-  cantidadSemanas: number;
-  comentario: string | null;
-  alumno: { id: number; nombre: string };
-  profesor: { id: number; nombre: string };
-  objetivo: { id: number; nombre: string };
-  movilidad: EjercicioDelPlan[];
-  core: EjercicioDelPlan[];
-  dias: { orden: number; fuerza: EjercicioDelPlan[] }[];
-  prescripcionesSemanales: PrescripcionSemanalDelPlan[];
 }

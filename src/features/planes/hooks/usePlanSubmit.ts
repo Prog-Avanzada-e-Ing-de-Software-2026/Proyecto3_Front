@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Path, UseFormSetError } from 'react-hook-form';
 import { ApiError } from '../../../lib/apiError';
-import type { PlanRegistrado } from '../types';
+import type { PlanDetalle } from '../types';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import { useCreatePlan } from './useCreatePlan';
 
@@ -26,7 +26,7 @@ const CAMPOS_CONOCIDOS = new Set([
 export function usePlanSubmit(setError: UseFormSetError<PlanFormValues>) {
   const crear = useCreatePlan();
   const enviando = useRef(false);
-  const [registrado, setRegistrado] = useState<PlanRegistrado | null>(null);
+  const [registrado, setRegistrado] = useState<PlanDetalle | null>(null);
 
   function aplicarErrorDeServidor(campo: string, mensaje: string) {
     const raiz = campo.split('.')[0];

@@ -5,14 +5,14 @@ import {
   AlertTitle,
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
-import type { PlanRegistrado } from '../types';
+import type { PlanDetalle } from '../types';
 
 interface PlanBuilderMessagesProps {
   cargandoCopia: boolean;
   errorCopia: boolean;
   onEmpezarDesdeCero: () => void;
   errorRoot?: string;
-  registrado: PlanRegistrado | null;
+  registrado: PlanDetalle | null;
   alumnoNombre: string;
 }
 

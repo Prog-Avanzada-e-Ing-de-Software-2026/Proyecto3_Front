@@ -1,12 +1,11 @@
 import { api } from '../../../lib/api';
 import type { Page } from '../../../components/pagination/pagination.types';
 import type {
+  PlanDetalle,
   AlumnosAsignadosPage,
   CrearPlanRequest,
   ListAlumnosAsignadosParams,
-  PlanDetalle,
   PlanListado,
-  PlanRegistrado,
 } from '../types';
 
 export const planesService = {
@@ -20,8 +19,8 @@ export const planesService = {
     });
   },
 
-  createPlan(body: CrearPlanRequest): Promise<PlanRegistrado> {
-    return api.post<PlanRegistrado>('/planes', body);
+  createPlan(body: CrearPlanRequest): Promise<PlanDetalle> {
+    return api.post<PlanDetalle>('/planes', body);
   },
 
   getPlanes(
