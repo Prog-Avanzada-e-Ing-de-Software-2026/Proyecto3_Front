@@ -171,7 +171,7 @@ yarn preview     # sirve dist/ localmente
 servir el build compilado con fallback de SPA (todas las rutas a `index.html`):
 
 ```bash
-yarn prod        # yarn build && serve -s dist
+yarn prod        # compila y ejecuta yarn prod:start
 yarn prod:start  # sirve un dist/ ya compilado
 ```
 
@@ -363,6 +363,18 @@ Dos advertencias que cuestan un deploy fallido:
 Si no querés depender del build, la alternativa es inyectar la URL en tiempo de
 ejecución (un `config.js` servido junto al `index.html`). Eso reemplaza a `serve`
 por un servidor propio y **no está implementado**: hoy el mecanismo es el build.
+
+### Enlaces de restauración de contraseña
+
+El backend debe emitir enlaces hacia `<origen-del-frontend>/restaurar-contrasena`
+mediante `AUTH_RESTORACION_URL_FRONTEND`. El servidor de desarrollo y
+`yarn prod:start` entregan la SPA con `Referrer-Policy: no-referrer`; para
+producción, `serve.json` aplica la cabecera al documento HTML del fallback y
+el comando desactiva los logs de solicitudes de `serve`.
+
+Si otro servidor, proxy o CDN recibe estos enlaces, debe conservar el fallback
+y la cabecera desde la primera respuesta. No registrar ni enviar a analítica
+la URL original con su query string.
 
 ### Otras plataformas PaaS (Render, Railway)
 

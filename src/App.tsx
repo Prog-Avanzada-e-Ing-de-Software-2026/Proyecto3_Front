@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './app/guards/RequireAuth';
-import { RequirePermission } from './app/guards/RequirePermission';
 import { RequireRole } from './app/guards/RequireRole';
 import { AppLayout } from './app/layouts/AppLayout';
 import { AuthLayout } from './app/layouts/AuthLayout';
@@ -9,8 +8,15 @@ import {
   navigationByRole,
 } from './app/routes/navigation';
 import { useAuth } from './features/auth/hooks/useAuth';
+import { ConfirmRestauracionPage } from './features/auth/pages/ConfirmRestauracionPage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
+import { HistorialAlumnoPage } from './features/entrenamientos/pages/HistorialAlumnoPage';
+import { RequestRestauracionPage } from './features/auth/pages/RequestRestauracionPage';
+import {
+  confirmRestauracionPath,
+  requestRestauracionPath,
+} from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
 import { HistorialPlanesPage } from './features/planes/pages/HistorialPlanesPage';
 import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
@@ -41,9 +47,17 @@ function PlaceholderPage({ label }: { label: string }) {
 export default function App() {
   return (
     <Routes>
-      {/* El inicio de sesión usa su propio layout y queda fuera de RequireAuth. */}
+      {/* Las pantallas de autenticación públicas quedan fuera de RequireAuth. */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route
+          path={requestRestauracionPath}
+          element={<RequestRestauracionPage />}
+        />
+        <Route
+          path={confirmRestauracionPath}
+          element={<ConfirmRestauracionPage />}
+        />
       </Route>
       {/* RequireAuth comprueba la sesión antes de montar el layout principal. */}
       <Route element={<RequireAuth />}>
@@ -53,23 +67,16 @@ export default function App() {
           {/* Agrupa las rutas por rol y comprueba el acceso con RequireRole. */}
           {navigationByRole.map(({ role, destinations }) => (
             <Route key={role} element={<RequireRole role={role} />}>
+              {/* Crea una ruta hija por cada destino del rol. */}
               {destinations.map(({ path, label }) => (
                 <Route
                   key={path}
                   path={path}
                   element={
                     path === '/mis-alumnos' ? (
-                      <RequirePermission permission="alumno:consultar">
-                        <MisAlumnosPage />
-                      </RequirePermission>
-                    ) : path === '/planes' ? (
-                      <RequirePermission permission="plan:consultar">
-                        <PlanesPage />
-                      </RequirePermission>
+                      <MisAlumnosPage />
                     ) : path === '/historial' ? (
-                      <RequirePermission permission="plan:consultar">
-                        <HistorialPlanesPage />
-                      </RequirePermission>
+                      <HistorialAlumnoPage />
                     ) : (
                       <PlaceholderPage label={label} />
                     )
@@ -79,21 +86,16 @@ export default function App() {
             </Route>
           ))}
           <Route element={<RequireRole role={ROL_PROFESOR} />}>
-            <Route element={<RequirePermission permission="plan:crear" />}>
-              <Route
-                path="/planes/nuevo/:alumnoId"
-                element={<PlanBuilderPage />}
-              />
-            </Route>
-            <Route element={<RequirePermission permission="plan:consultar" />}>
-              <Route
-                path="/historial/:alumnoId"
-                element={<HistorialPlanesPage />}
-              />
-            </Route>
-          </Route>
-          <Route element={<RequirePermission permission="plan:consultar" />}>
+            <Route path="/planes" element={<PlanesPage />} />
+            <Route
+              path="/planes/nuevo/:alumnoId"
+              element={<PlanBuilderPage />}
+            />
             <Route path="/planes/:planId" element={<PlanDetallePage />} />
+            <Route
+              path="/historial/:alumnoId"
+              element={<HistorialPlanesPage />}
+            />
           </Route>
         </Route>
       </Route>

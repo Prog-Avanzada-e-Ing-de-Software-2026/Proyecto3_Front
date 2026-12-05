@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prod": "yarn build && serve -s dist",
-    "prod:start": "serve -s dist",
+    "prod": "yarn build && yarn prod:start",
+    "prod:start": "serve -s dist --config ../serve.json --no-request-logging",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

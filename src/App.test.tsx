@@ -130,8 +130,21 @@ describe('application navigation', () => {
         screen.getByLabelText('Correo electrónico'),
         user.email,
       );
-      await keyboard.type(screen.getByLabelText('Contraseña'), 'ejemplo123');
+      const password = screen.getByLabelText('Contraseña');
+      expect(password).toHaveAttribute('type', 'password');
+      expect(password).toHaveAttribute('autocomplete', 'current-password');
+      await keyboard.type(password, 'ejemplo123');
+      await keyboard.click(
+        screen.getByRole('button', { name: 'Mostrar contraseña' }),
+      );
+      expect(password).toHaveAttribute('type', 'text');
+      expect(password).toHaveValue('ejemplo123');
+      expect(post).not.toHaveBeenCalled();
       await keyboard.click(screen.getByRole('button', { name: 'Ingresar' }));
+      expect(post).toHaveBeenCalledExactlyOnceWith('/auth/login', {
+        email: user.email,
+        password: 'ejemplo123',
+      });
       expect(
         await screen.findByRole('heading', { name: 'Inicio' }),
       ).toBeVisible();
