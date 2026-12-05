@@ -50,29 +50,32 @@ export function MisAlumnosPage() {
   return (
     <>
       <h1 className="mb-5 text-2xl font-bold">Mis alumnos</h1>
-      <Field className="mb-5 max-w-md">
-        <FieldLabel htmlFor="alumnos-busqueda">Buscar por nombre</FieldLabel>
-        <Input
-          id="alumnos-busqueda"
-          type="search"
-          value={nombre}
-          onChange={(event) => buscar(event.target.value)}
-          placeholder="Escribí un nombre"
-        />
-      </Field>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <Field className="w-full max-w-md flex-1">
+          <FieldLabel htmlFor="alumnos-busqueda">Buscar por nombre</FieldLabel>
+          <Input
+            id="alumnos-busqueda"
+            type="search"
+            value={nombre}
+            onChange={(event) => buscar(event.target.value)}
+            placeholder="Escribí un nombre"
+          />
+        </Field>
 
-      <Field className="mb-5 flex items-center gap-2">
-        <input
-          id="alumnos-inactivos"
-          type="checkbox"
-          className="size-4 accent-lime-accent"
-          checked={incluirInactivos}
-          onChange={(event) => cambiarInactivos(event.target.checked)}
-        />
-        <FieldLabel htmlFor="alumnos-inactivos" className="mb-0">
+        <label
+          htmlFor="alumnos-inactivos"
+          className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-xl bg-lime-accent px-3 py-1.5 text-sm font-medium text-canvas transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-lime-accent hover:bg-lime-accent/90"
+        >
           Mostrar inactivos
-        </FieldLabel>
-      </Field>
+          <input
+            id="alumnos-inactivos"
+            type="checkbox"
+            className="size-4 accent-canvas"
+            checked={incluirInactivos}
+            onChange={(event) => cambiarInactivos(event.target.checked)}
+          />
+        </label>
+      </div>
 
       {isLoading && <output className="block">Buscando alumnos…</output>}
 
