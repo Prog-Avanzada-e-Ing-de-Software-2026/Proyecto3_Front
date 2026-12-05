@@ -4,13 +4,26 @@
 
 ### Requirement: Elegir un alumno asignado
 
-El sistema SHALL mostrar al profesor autenticado el listado de sus alumnos activos asignados, con búsqueda por nombre y paginación, como punto de entrada al alta de un plan. La lista MUST excluir a los alumnos de otro profesor y a los dados de baja. Trazabilidad: HU 1, RN-10 y RN-35.
+El sistema SHALL mostrar al profesor autenticado el listado de sus alumnos asignados, con búsqueda por nombre y paginación. Por defecto SHALL listar solo los activos; un control «Mostrar inactivos» SHALL incluir también a los inactivos y dados de baja. Los inactivos SHALL mostrarse con la marca «Inactivo» y su ficha MUST ser de solo lectura, sin ofrecer el alta de un plan. La lista MUST excluir a los alumnos de otro profesor. Trazabilidad: HU 1, RN-10 y RN-35.
 
 #### Scenario: Listado con alumnos asignados
 
 - **GIVEN** un profesor con alumnos activos asignados
 - **WHEN** abre «Mis alumnos»
 - **THEN** ve cada alumno con su nombre y una acción para crearle un plan
+
+#### Scenario: Inactivos ocultos por defecto
+
+- **GIVEN** un profesor con un alumno inactivo o dado de baja asignado
+- **WHEN** abre «Mis alumnos» sin activar el control
+- **THEN** el alumno inactivo no aparece en el listado
+
+#### Scenario: Mostrar inactivos
+
+- **GIVEN** un profesor con un alumno inactivo o dado de baja asignado
+- **WHEN** activa «Mostrar inactivos»
+- **THEN** el alumno aparece con la marca «Inactivo»
+- **AND** su ficha no ofrece el alta de un plan
 
 #### Scenario: Búsqueda sin coincidencias
 
