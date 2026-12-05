@@ -1,3 +1,4 @@
+import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card, CardContent } from '../../../components/ui/Card';
 import type { AlumnoAsignado } from '../types';
@@ -14,7 +15,10 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
         <li key={alumno.id}>
           <Card className="p-0">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <span className="font-medium">{alumno.nombre}</span>
+              <span className="flex items-center gap-2">
+                <span className="font-medium">{alumno.nombre}</span>
+                {!alumno.activo && <Badge variant="outline">Inactivo</Badge>}
+              </span>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>
                   Ver planes

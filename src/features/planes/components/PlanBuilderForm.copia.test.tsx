@@ -106,7 +106,7 @@ function renderizar(copiaPlanId: number) {
   return render(
     <MemoryRouter>
       <PlanBuilderForm
-        alumno={{ id: 20, nombre: 'Alumno Uno' }}
+        alumno={{ id: 20, nombre: 'Alumno Uno', activo: true }}
         copiaPlanId={copiaPlanId}
       />
     </MemoryRouter>,

@@ -44,8 +44,8 @@ describe('MisAlumnosPage', () => {
       consulta({
         data: {
           items: [
-            { id: 2, nombre: 'Sofía Pérez' },
-            { id: 3, nombre: 'Martín Gómez' },
+            { id: 2, nombre: 'Sofía Pérez', activo: true },
+            { id: 3, nombre: 'Martín Gómez', activo: true },
           ],
           page: 1,
           limit: 10,
@@ -64,6 +64,33 @@ describe('MisAlumnosPage', () => {
     expect(screen.getAllByRole('button', { name: 'Seguimiento' })).toHaveLength(
       2,
     );
+  });
+
+  it('muestra los inactivos y envía el filtro al activarlo', async () => {
+    vi.mocked(useAlumnosAsignados).mockReturnValue(
+      consulta({
+        data: {
+          items: [{ id: 2, nombre: 'Sofía Pérez', activo: false }],
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+        },
+      }),
+    );
+    const user = userEvent.setup();
+
+    renderizar();
+
+    expect(screen.getByText('Inactivo')).toBeInTheDocument();
+    const filtro = screen.getByRole('checkbox', {
+      name: 'Mostrar inactivos',
+    });
+    expect(filtro).not.toBeChecked();
+
+    await user.click(filtro);
+    expect(vi.mocked(useAlumnosAsignados).mock.lastCall?.[0]).toMatchObject({
+      incluirInactivos: true,
+    });
   });
 
   it('muestra el vacío con la búsqueda aplicada', () => {
@@ -104,7 +131,7 @@ describe('MisAlumnosPage', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
-          items: [{ id: 2, nombre: 'Sofía Pérez' }],
+          items: [{ id: 2, nombre: 'Sofía Pérez', activo: true }],
           page: 1,
           limit: 10,
           totalPages: 2,

@@ -3,6 +3,7 @@ import type { Page } from '../../components/pagination/pagination.types';
 export interface AlumnoAsignado {
   id: number;
   nombre: string;
+  activo: boolean;
 }
 
 export interface Ejercicio {
@@ -19,6 +20,7 @@ export type AlumnosAsignadosPage = Page<AlumnoAsignado>;
 
 export interface ListAlumnosAsignadosParams {
   nombre?: string;
+  incluirInactivos?: boolean;
   page: number;
   limit: number;
 }

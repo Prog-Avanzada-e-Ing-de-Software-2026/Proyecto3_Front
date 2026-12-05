@@ -12,7 +12,12 @@ export function useAlumnosAsignados(
     queryKey: [
       'planes',
       'alumnos-asignados',
-      { nombre, page: params.page, limit: params.limit },
+      {
+        nombre,
+        incluirInactivos: params.incluirInactivos,
+        page: params.page,
+        limit: params.limit,
+      },
     ],
     queryFn: ({ signal }) =>
       planesService.getAlumnosAsignados({ ...params, nombre }, signal),

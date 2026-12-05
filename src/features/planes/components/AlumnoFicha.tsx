@@ -47,6 +47,12 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
         </div>
       </div>
 
+      {!alumno.activo && (
+        <p className="text-sm text-amber-300">
+          Alumno inactivo: la ficha es solo lectura.
+        </p>
+      )}
+
       <div
         className="flex flex-wrap gap-2"
         role="tablist"
@@ -84,7 +90,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
               setPlanId(id);
               setVista('detalle');
             }}
-            onCrear={() => setVista('crear')}
+            onCrear={alumno.activo ? () => setVista('crear') : undefined}
           />
         ))}
 

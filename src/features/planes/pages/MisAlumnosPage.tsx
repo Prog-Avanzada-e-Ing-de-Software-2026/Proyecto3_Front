@@ -17,17 +17,24 @@ import type { AlumnoAsignado } from '../types';
 
 export function MisAlumnosPage() {
   const [nombre, setNombre] = useState('');
+  const [incluirInactivos, setIncluirInactivos] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] =
     useState<AlumnoAsignado | null>(null);
   const { page, limit, goToPage, changeLimit } = usePagination(10);
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
     nombre,
+    incluirInactivos,
     page,
     limit,
   });
 
   function buscar(valor: string) {
     setNombre(valor);
+    goToPage(1);
+  }
+
+  function cambiarInactivos(valor: boolean) {
+    setIncluirInactivos(valor);
     goToPage(1);
   }
 
@@ -52,6 +59,19 @@ export function MisAlumnosPage() {
           onChange={(event) => buscar(event.target.value)}
           placeholder="Escribí un nombre"
         />
+      </Field>
+
+      <Field className="mb-5 flex items-center gap-2">
+        <input
+          id="alumnos-inactivos"
+          type="checkbox"
+          className="size-4 accent-lime-accent"
+          checked={incluirInactivos}
+          onChange={(event) => cambiarInactivos(event.target.checked)}
+        />
+        <FieldLabel htmlFor="alumnos-inactivos" className="mb-0">
+          Mostrar inactivos
+        </FieldLabel>
       </Field>
 
       {isLoading && <output className="block">Buscando alumnos…</output>}

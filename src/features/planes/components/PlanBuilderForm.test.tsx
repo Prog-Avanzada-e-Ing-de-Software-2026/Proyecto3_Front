@@ -91,7 +91,7 @@ function renderizar(copiaPlanId?: number) {
   return render(
     <MemoryRouter>
       <PlanBuilderForm
-        alumno={{ id: 20, nombre: 'Alumno Uno' }}
+        alumno={{ id: 20, nombre: 'Alumno Uno', activo: true }}
         copiaPlanId={copiaPlanId}
       />
     </MemoryRouter>,
@@ -203,8 +203,8 @@ describe('PlanBuilderForm', () => {
 
   it('permite cambiar el alumno destinatario sin perder la estructura', async () => {
     const alumnos = [
-      { id: 20, nombre: 'Alumno Uno' },
-      { id: 21, nombre: 'Alumno Dos' },
+      { id: 20, nombre: 'Alumno Uno', activo: true },
+      { id: 21, nombre: 'Alumno Dos', activo: true },
     ];
     const user = userEvent.setup();
     render(
