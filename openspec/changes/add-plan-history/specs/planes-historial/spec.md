@@ -2,6 +2,37 @@
 
 ## ADDED Requirements
 
+### Requirement: Consultar mi plan vigente y mis planes anteriores
+
+La aplicación SHALL mostrar en «Mi plan» el plan vigente del alumno y una pestaña «Historial de planes» con sus planes finalizados, vigente y futuros. El alumno SHALL ver solo sus propios planes. MUST informar los estados de carga, vacío y error. Trazabilidad: HU 3 y HU 4.
+
+#### Scenario: Plan vigente
+
+- **GIVEN** un alumno con un plan vigente
+- **WHEN** abre «Mi plan»
+- **THEN** ve el detalle del plan vigente
+- **AND** puede cambiar a «Historial de planes»
+
+#### Scenario: Historial de planes
+
+- **GIVEN** un alumno con planes anteriores y futuros
+- **WHEN** abre «Historial de planes»
+- **THEN** ve sus planes del más reciente al más antiguo, con situación y profesor autor
+- **AND** puede abrir el detalle de cualquiera
+
+#### Scenario: Sin plan vigente
+
+- **GIVEN** un alumno sin plan vigente
+- **WHEN** abre «Mi plan»
+- **THEN** la pestaña «Vigente» informa «No hay un plan vigente»
+- **AND** el historial sigue disponible
+
+#### Scenario: Sin planes
+
+- **GIVEN** un alumno sin planes
+- **WHEN** abre «Historial de planes»
+- **THEN** la pantalla informa que todavía no tiene planes
+
 ### Requirement: Consultar el historial de un alumno asignado
 
 La aplicación SHALL mostrar, dentro de la ficha del alumno en «Mis alumnos», el historial de planes del alumno asignado, paginado de a 10, con los estados de carga, vacío y error. Trazabilidad: HU 4.

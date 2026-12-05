@@ -10,6 +10,8 @@ Ver `proposal.md`. El backend devuelve `GET /api/planes?alumnoId=` con `profesor
 
 ### D1. Composición
 
+`/mi-plan` (rol Alumno) monta `MiPlanPage`: la pestaña «Vigente» muestra `PlanDetalleSection` con el plan vigente y la pestaña «Historial de planes» usa `PlanHistorialSection` sin `alumnoId` ni `onCrear`. El detalle de cualquier plan se abre inline.
+
 `AlumnoFicha` concentra el flujo del profesor dentro de `Mis alumnos`. La pestaña Plan muestra `PlanHistorialSection`; «Ver plan» abre `PlanDetalleSection` en la misma ficha; «Registrar plan» abre `PlanBuilderForm`. No hay una ruta de historial de planes separada.
 
 `/historial` sigue siendo el historial de entrenamientos del alumno que ya existe en `develop`; no se reutiliza para planes.
@@ -33,6 +35,7 @@ No se copia la respuesta a `useState`: TanStack Query es la fuente.
 - `PlanHistorialSection.test.tsx`: historial con tarjetas, «Ver plan», «Registrar plan», vacío y paginación.
 - `PlanDetalleSection.test.tsx`: detalle, «Registrado:», 404 y vuelta.
 - `PlanHistorialCard.test.tsx`: situación, autor y acción.
+- `MiPlanPage.test.tsx`: plan vigente, historial, detalle y sin vigente.
 - `MisAlumnosPage.test.tsx`: filas de alumnos y apertura de la ficha.
 
 ## Risks / Trade-offs

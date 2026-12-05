@@ -35,4 +35,4 @@ Ninguna. El alta del plan ya está cubierta por `add-plan-builder`; este cambio 
 
 - Filtros de origen personalizado/copia: el modelo no los distingue.
 - Copia desde el listado: se resuelve en el constructor.
-- Pantalla «Mi plan» del alumno: queda para un cambio posterior.
+- Pantalla «Mi plan» del alumno: se cubre en `add-plan-history`.

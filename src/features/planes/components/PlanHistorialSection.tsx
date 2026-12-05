@@ -12,9 +12,9 @@ import { usePlanes } from '../hooks/usePlanes';
 import { PlanHistorialCard } from './PlanHistorialCard';
 
 interface PlanHistorialSectionProps {
-  alumnoId: number;
+  alumnoId?: number;
   onVerPlan: (planId: number) => void;
-  onCrear: () => void;
+  onCrear?: () => void;
 }
 
 export function PlanHistorialSection({
@@ -35,9 +35,11 @@ export function PlanHistorialSection({
         <h2 id="historial-planes-titulo" className="text-xl font-semibold">
           Historial de planes
         </h2>
-        <Button type="button" onClick={onCrear}>
-          Registrar plan
-        </Button>
+        {onCrear && (
+          <Button type="button" onClick={onCrear}>
+            Registrar plan
+          </Button>
+        )}
       </div>
 
       {isLoading && <output className="block">Cargando historial…</output>}
@@ -63,7 +65,11 @@ export function PlanHistorialSection({
       {!isLoading && !isError && data && data.items.length === 0 && (
         <EmptyState
           title="Sin planes"
-          description="El alumno todavía no tiene planes registrados."
+          description={
+            alumnoId === undefined
+              ? 'Todavía no tenés planes registrados.'
+              : 'El alumno todavía no tiene planes registrados.'
+          }
         />
       )}
 

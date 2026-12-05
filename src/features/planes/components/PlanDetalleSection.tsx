@@ -11,7 +11,7 @@ import { PlanDetalle } from './PlanDetalle';
 
 interface PlanDetalleSectionProps {
   planId: number;
-  onVolver: () => void;
+  onVolver?: () => void;
 }
 
 export function PlanDetalleSection({
@@ -35,9 +35,11 @@ export function PlanDetalleSection({
           title="Plan no disponible"
           description="El plan no existe o no tenés acceso para verlo."
           action={
-            <Button type="button" variant="outline" onClick={onVolver}>
-              Volver al historial
-            </Button>
+            onVolver ? (
+              <Button type="button" variant="outline" onClick={onVolver}>
+                Volver al historial
+              </Button>
+            ) : undefined
           }
         />
       );
@@ -64,11 +66,13 @@ export function PlanDetalleSection({
 
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
-      <div>
-        <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
-          Volver al historial
-        </Button>
-      </div>
+      {onVolver && (
+        <div>
+          <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
+            Volver al historial
+          </Button>
+        </div>
+      )}
       <PlanDetalle plan={data} />
     </section>
   );

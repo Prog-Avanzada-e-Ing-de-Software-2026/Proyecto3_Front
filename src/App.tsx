@@ -18,6 +18,7 @@ import {
   requestRestauracionPath,
 } from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
+import { MiPlanPage } from './features/planes/pages/MiPlanPage';
 import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
 
 function HomeRoute() {
@@ -67,7 +68,9 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    path === '/mis-alumnos' ? (
+                    path === '/mi-plan' ? (
+                      <MiPlanPage />
+                    ) : path === '/mis-alumnos' ? (
                       <MisAlumnosPage />
                     ) : path === '/historial' ? (
                       <HistorialAlumnoPage />
