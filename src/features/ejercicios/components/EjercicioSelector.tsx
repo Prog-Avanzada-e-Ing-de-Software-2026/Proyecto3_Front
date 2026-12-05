@@ -112,11 +112,7 @@ export function EjercicioSelector({
   return (
     <Dialog title="Elegir ejercicio" onClose={onClose}>
       <div className="grid gap-3">
-        <form
-          className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
-          onSubmit={handleSubmit(search)}
-          noValidate
-        >
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
           <Field data-invalid={Boolean(errors.nombre)}>
             <FieldLabel htmlFor={inputId}>Nombre</FieldLabel>
             <Input
@@ -125,15 +121,24 @@ export function EjercicioSelector({
               aria-invalid={Boolean(errors.nombre)}
               aria-describedby={errors.nombre ? `${inputId}-error` : undefined}
               {...register('nombre')}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                void handleSubmit(search)();
+              }}
             />
             <FieldError id={`${inputId}-error`}>
               {errors.nombre?.message}
             </FieldError>
           </Field>
-          <Button type="submit" className="justify-self-start sm:mt-7">
+          <Button
+            type="button"
+            className="justify-self-start sm:mt-7"
+            onClick={() => void handleSubmit(search)()}
+          >
             Buscar
           </Button>
-        </form>
+        </div>
         <p className="text-xs text-muted">
           Filtro por categoría no disponible.
         </p>

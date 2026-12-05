@@ -33,7 +33,6 @@ export const navigationByRole = [
   {
     role: 'Profesor',
     destinations: [
-      { path: '/planes', label: 'Planes', icon: ClipboardList },
       { path: '/mis-alumnos', label: 'Mis alumnos', icon: Users },
       {
         path: '/alumnos-sin-plan-o-por-vencer',
