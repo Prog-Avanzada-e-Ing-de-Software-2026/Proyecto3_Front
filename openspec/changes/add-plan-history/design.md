@@ -1,62 +1,41 @@
 # Design
 
+> **Implementación actual:** el flujo del profesor se renderiza dentro de `Mis alumnos`. No existen las rutas `/planes*` ni `/historial/:alumnoId`; las referencias a páginas y rutas de este documento describen el diseño original y quedaron reemplazadas por la ficha del alumno.
+
 ## Context
 
-Ver `proposal.md`. El backend devuelve `GET /api/planes?alumnoId=` con `profesor` y `situacion`, y `GET /api/planes/:planId` para el detalle. El frontend ya tiene `planes.service.ts`, `usePlanes`, la tarjeta P-04, el detalle y el listado de alumnos asignados.
-
-## Goals / Non-Goals
-
-**Objetivo:** entregar el historial del alumno y del profesor con situación, autor y detalle.
-
-**Fuera de alcance:** copia, edición, eliminación y filtros.
+Ver `proposal.md`. El backend devuelve `GET /api/planes?alumnoId=` con `profesor` y `situacion`, y `GET /api/planes/:planId` para el detalle. El frontend ya tiene `planes.service.ts`, `usePlanes`, `PlanHistorialCard` y `PlanDetalle`.
 
 ## Decisions
 
-### D1. Rutas y navegación
+### D1. Composición
 
-- `/historial` (rol Alumno) monta el historial propio; ya existe en `navigation.ts`.
-- `/historial/:alumnoId` (rol Profesor y `plan:consultar`) monta el historial del alumno; se llega desde «Ver historial» en «Mis alumnos».
-- Ambas rutas cuelgan de `RequireAuth` y `RequirePermission plan:consultar`. La ruta del profesor además de `RequireRole`.
-- `AlumnoList` suma el enlace «Ver historial» con `state: { alumno }`.
+`AlumnoFicha` concentra el flujo del profesor dentro de `Mis alumnos`. La pestaña Plan muestra `PlanHistorialSection`; «Ver plan» abre `PlanDetalleSection` en la misma ficha; «Registrar plan» abre `PlanBuilderForm`. No hay una ruta de historial de planes separada.
 
-### D2. Contrato y estado del servidor
+`/historial` sigue siendo el historial de entrenamientos del alumno que ya existe en `develop`; no se reutiliza para planes.
 
-`PlanListado` suma `profesor: { id, nombre }` y `situacion: 'finalizado' | 'vigente' | 'futuro'`. `planesService.getPlanes` acepta `alumnoId?`; `usePlanes` lo incluye en la clave `['planes', 'listado', { alumnoId, page, limit }]`. El detalle sigue usando `usePlanById`.
+### D2. Contrato y estado
+
+`PlanListado` incluye `profesor: { id, nombre }` y `situacion: 'finalizado' | 'vigente' | 'futuro'`. `planesService.getPlanes` acepta `alumnoId`; `usePlanes` lo incluye en la clave `['planes', 'listado', { alumnoId, page, limit }]`. El detalle usa `usePlanById`.
 
 No se copia la respuesta a `useState`: TanStack Query es la fuente.
 
 ### D3. Tarjeta de historial
 
-`PlanHistorialCard` reutiliza el formato de fechas de `plan-format.ts` y muestra:
-- «Plan #N · Objetivo» y un `Badge` con la situación (`Vigente` con el acento, `Futuro` secundario, `Finalizado` outline);
-- «Alumno: …», «Profesor: …», el período y «N semanas · M días»;
-- «Ver plan» hacia `/planes/:planId`.
+`PlanHistorialCard` muestra «Plan #N · Objetivo», el `Badge` de situación (`Vigente` con acento, `Futuro` secundario, `Finalizado` outline), «Alumno: …», «Profesor: …», el período y «N semanas · M días». «Ver plan» es un botón que abre el detalle inline; no navega a otra ruta.
 
-La tarjeta P-04 se conserva; el historial usa la suya para no mezclar la situación con el listado general.
+### D4. Detalle
 
-### D4. Página de historial
-
-`HistorialPlanesPage` lee `alumnoId` de la ruta. Si existe, el título usa `location.state.alumno.nombre` o el primer plan de la página; si no, muestra «Mi historial». Incluye encabezado con «Volver» (`/mis-alumnos` para profesor, `/` para alumno), grilla de tarjetas, paginación y estados de carga, vacío y error. El error `403/404` se presenta como «Historial no disponible» con vuelta.
+`PlanDetalleSection` consulta el plan por identificador y reutiliza `PlanDetalle`. Muestra objetivo, alumno, período, fecha de registro, comentario, movilidad, core, días y prescripciones; las fotos vienen firmadas por el backend. Los errores `403/404` se presentan como «Plan no disponible» con vuelta al historial.
 
 ### D5. Pruebas
 
-- Service: parámetro `alumnoId`.
-- Hook: clave y parámetro.
-- `PlanHistorialCard.test.tsx`: situación, autor, período y enlace.
-- `HistorialPlanesPage.test.tsx`: historial con tarjetas, vacío, error, paginación y título del profesor.
-- `MisAlumnosPage.test.tsx`: enlace «Ver historial».
-- Rutas: acceso permitido/denegado y teclado.
+- `PlanHistorialSection.test.tsx`: historial con tarjetas, «Ver plan», «Registrar plan», vacío y paginación.
+- `PlanDetalleSection.test.tsx`: detalle, «Registrado:», 404 y vuelta.
+- `PlanHistorialCard.test.tsx`: situación, autor y acción.
+- `MisAlumnosPage.test.tsx`: filas de alumnos y apertura de la ficha.
 
 ## Risks / Trade-offs
 
-- **Nombre del alumno en acceso directo:** si no llega por `state` y el historial está vacío, el título es genérico; no se inventa una lectura por identificador.
-- **Situación:** la calcula el backend; el front solo la rotula. No se recalcula con la hora del navegador.
-- **Copia:** queda fuera; el historial ya deja el origen disponible para el cambio siguiente.
-
-## Migration Plan
-
-Sin migración ni backend. Se verifica con `yarn typecheck`, `yarn lint`, `yarn test`, `yarn format:check` y `openspec validate add-plan-history --strict`.
-
-## Open Questions
-
-Ninguna que cambie el alcance.
+- **Nombre del alumno:** la ficha ya lo conoce; no se inventa una lectura por identificador.
+- **Situación:** la calcula el backend; el front solo la rotula.

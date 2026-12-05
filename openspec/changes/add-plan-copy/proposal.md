@@ -1,16 +1,16 @@
 # Proposal
 
+> **Implementación actual:** el flujo del profesor se renderiza dentro de `Mis alumnos`. No existen las rutas `/planes*` ni `/historial/:alumnoId`; las referencias a páginas y rutas de este documento describen el diseño original y quedaron reemplazadas por la ficha del alumno.
+
 ## Why
 
-El wireframe P-04 muestra «Copiar» en cada plan, pero el botón está deshabilitado. El listado de planes del profesor ya trae los planes que él creó y el detalle expone la estructura completa; con eso la copia puede ser un flujo del cliente sin endpoint nuevo.
+La HU 1 permite crear un plan desde cero o copiando un plan anterior propio. El backend no distingue el origen y no expone una copia en el servidor; el cliente puede reutilizar el detalle y el alta existentes.
 
 ## What Changes
 
-- Habilitar «Copiar» en cada plan del listado P-04 que el profesor pueda crear.
-- Abrir el constructor del mismo alumno con la estructura del plan de origen precargada: objetivo, movilidad, core, días, prescripciones y comentario.
-- Exigir una fecha de inicio nueva: la copia no reutiliza el período del origen.
-- Mostrar el plan de origen en «Copiar de» y permitir empezar desde cero si el origen no se puede cargar.
-- Mantener la copia en el cliente: se envía el alta normal con `POST /api/planes`; no se envía el identificador del origen.
+- Ofrecer «Copiar de» dentro del constructor con un select de planes propios.
+- Precargar objetivo, movilidad, core, días, prescripciones y comentario del origen; dejar la fecha de inicio vacía.
+- No enviar el identificador del origen: la copia es un alta normal.
 
 ## Capabilities
 
@@ -24,12 +24,11 @@ Ninguna. El alta y el listado conservan su contrato.
 
 ## Impact
 
-- **Frontend:** `PlanCard`, `PlanesPage`, `PlanBuilderPage`, `PlanBuilderForm`, `PlanBaseFields` y el estado de navegación del constructor.
+- **Frontend:** `CopiaOrigenField`, `PlanBuilderForm`, `PlanBaseFields`, `usePlanCopia` y `AlumnoFicha`.
 - **Backend:** sin cambios; se reutilizan `GET /api/planes/:planId` y `POST /api/planes`.
-- **RN-13:** la copia se ofrece solo desde el listado P-04, que el backend filtra por planes creados por el profesor autenticado. El servidor no recibe el origen y no puede validarlo por sí solo.
+- **RN-13:** el select usa el listado general del profesor, que el backend filtra por planes creados por el profesor autenticado. El servidor no recibe el origen.
 
 ## Fuera de alcance
 
-- Copia desde el historial por alumno: requeriría exponer el id del perfil del profesor para filtrar el autor.
-- Copia en el servidor, edición del plan de origen y reutilización de fechas.
-- Cambios de backend, migraciones o permisos.
+- Copia en el servidor.
+- Comparar perfiles en el frontend: el backend ya filtra el listado por autor.

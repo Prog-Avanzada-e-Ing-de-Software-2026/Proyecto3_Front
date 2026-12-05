@@ -72,7 +72,6 @@ export function DiasFuerzaEditor({
 
       {diaActivo && (
         <BloqueEjercicios
-          idPrefix={`dia-${indiceActivo}`}
           titulo={`Fuerza · Día ${indiceActivo + 1}`}
           badge="Solo este día"
           ejercicios={diaActivo.fuerza}

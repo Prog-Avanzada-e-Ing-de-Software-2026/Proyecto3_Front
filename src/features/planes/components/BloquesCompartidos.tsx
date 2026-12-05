@@ -40,7 +40,6 @@ export function BloquesCompartidos({
   return (
     <div className="grid gap-4">
       <BloqueEjercicios
-        idPrefix="movilidad"
         titulo="Movilidad"
         badge="Compartido"
         descripcion="Igual para todos los días."
@@ -52,7 +51,6 @@ export function BloquesCompartidos({
         error={duplicado?.clave === 'movilidad' ? duplicado.mensaje : undefined}
       />
       <BloqueEjercicios
-        idPrefix="core"
         titulo="Core"
         badge="Compartido"
         descripcion="Igual para todos los días."

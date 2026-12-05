@@ -2,55 +2,47 @@
 
 ## ADDED Requirements
 
-### Requirement: Listar los planes del profesor
+### Requirement: Mostrar los planes del alumno en su ficha
 
-La aplicación SHALL mostrar en `/planes` los planes que el backend devuelve para la sesión, con una tarjeta por plan que incluya número, objetivo, alumno, período, cantidad de semanas y cantidad de días. El listado SHALL estar paginado y MUST informar los estados de carga, vacío y error. Trazabilidad: HU 4.
+La aplicación SHALL mostrar, dentro de la ficha del alumno en «Mis alumnos», el historial de planes que el backend devuelve para ese alumno, con una tarjeta por plan que incluya número, objetivo, período, cantidad de semanas, cantidad de días y situación. El historial SHALL estar paginado y MUST informar los estados de carga, vacío y error. Trazabilidad: HU 4.
 
-#### Scenario: Listado con planes
+#### Scenario: Historial con planes
 
-- **GIVEN** un profesor con planes registrados
-- **WHEN** abre «Planes»
-- **THEN** ve una tarjeta por plan con «Plan #N · Objetivo», el alumno, el período, las semanas y los días
-- **AND** cada tarjeta ofrece «Ver plan» y «Copiar»
+- **GIVEN** un profesor con un alumno asignado que tiene planes
+- **WHEN** abre la ficha del alumno
+- **THEN** ve una tarjeta por plan con «Plan #N · Objetivo», el período, las semanas, los días y la situación
+- **AND** cada tarjeta ofrece «Ver plan»
 
-#### Scenario: Listado vacío
+#### Scenario: Historial vacío
 
-- **GIVEN** un profesor sin planes
-- **WHEN** abre «Planes»
-- **THEN** la pantalla informa que no hay planes y ofrece crear uno
+- **GIVEN** un alumno sin planes
+- **WHEN** el profesor abre su ficha
+- **THEN** la sección informa que el alumno todavía no tiene planes
+- **AND** ofrece «Registrar plan»
 
 #### Scenario: Carga y error
 
-- **GIVEN** que el listado está pendiente o falla
-- **WHEN** la pantalla se monta
-- **THEN** muestra un estado de carga y, si falla, un mensaje de error con la opción de reintentar
+- **GIVEN** que el historial está pendiente o falla
+- **WHEN** se abre la ficha
+- **THEN** muestra un estado de carga y, si falla, un mensaje con la opción de reintentar
 - **AND** no presenta una lista vacía como si no hubiera planes
 
 #### Scenario: Paginación
 
-- **GIVEN** un profesor con más planes que el límite de la página
-- **WHEN** navega a la página siguiente
+- **GIVEN** un alumno con más planes que el límite de la página
+- **WHEN** el profesor navega a la página siguiente
 - **THEN** los planes cambian sin repetir filas y se conserva el orden del backend
 
-### Requirement: Distinguir los filtros disponibles
+### Requirement: Consultar el detalle de un plan en la ficha
 
-La aplicación SHALL mostrar «Todos», «Personalizados» y «Copias» como filtros, con «Todos» seleccionado. Como el backend no distingue el origen del plan, los otros dos MUST quedar deshabilitados y explicar que requieren esa información. Trazabilidad: HU 4.
-
-#### Scenario: Filtros no disponibles
-
-- **GIVEN** que la persona abre «Planes»
-- **WHEN** observa los filtros
-- **THEN** «Todos» está activo y «Personalizados» y «Copias» están deshabilitados con una explicación
-
-### Requirement: Consultar el detalle de un plan
-
-La aplicación SHALL abrir `/planes/:planId` al elegir «Ver plan» y mostrar el objetivo, el alumno, el período, la fecha de registro, el comentario, los bloques de movilidad y core, los días con sus ejercicios y las prescripciones semanales. Si el plan no existe o no es visible, MUST informar el error y ofrecer volver al listado. Trazabilidad: HU 3 y HU 4.
+La aplicación SHALL mostrar el detalle del plan dentro de la ficha del alumno al elegir «Ver plan», con objetivo, alumno, período, fecha de registro, comentario, bloques de movilidad y core, días con ejercicios y prescripciones semanales. Si el plan no existe o no es visible, MUST informar el error y ofrecer volver al historial. Trazabilidad: HU 3 y HU 4.
 
 #### Scenario: Detalle de un plan
 
 - **GIVEN** un plan visible para la sesión
-- **WHEN** la persona elige «Ver plan»
-- **THEN** llega al detalle con la estructura del plan ordenada por día, ejercicio y semana
+- **WHEN** el profesor elige «Ver plan»
+- **THEN** ve el detalle con la estructura ordenada por día, ejercicio y semana
+- **AND** puede volver al historial de la ficha
 
 #### Scenario: Fecha de registro
 
@@ -60,42 +52,27 @@ La aplicación SHALL abrir `/planes/:planId` al elegir «Ver plan» y mostrar el
 
 #### Scenario: Plan no disponible
 
-- **GIVEN** un identificador de plan inexistente o ajeno
-- **WHEN** la persona abre la URL del detalle
-- **THEN** la pantalla informa que el plan no está disponible y ofrece volver al listado
+- **GIVEN** un plan inexistente o ajeno
+- **WHEN** el profesor elige «Ver plan»
+- **THEN** la pantalla informa que el plan no está disponible y ofrece volver al historial
 
-### Requirement: Crear un plan desde el listado
+### Requirement: Registrar un plan desde la ficha
 
-La aplicación SHALL ofrecer «Crear plan» en el encabezado de `/planes` y llevar a la selección de alumno existente, sin duplicar el constructor. Trazabilidad: HU 1.
+La aplicación SHALL ofrecer «Registrar plan» en la ficha del alumno y abrir el constructor dentro de la misma ficha, sin una ruta separada. Trazabilidad: HU 1.
 
 #### Scenario: Acción de alta
 
-- **GIVEN** un profesor en «Planes»
-- **WHEN** elige «Crear plan»
-- **THEN** llega a la selección de alumnos asignados para continuar el alta
+- **GIVEN** un profesor en la ficha de un alumno asignado
+- **WHEN** elige «Registrar plan»
+- **THEN** se muestra el constructor con el alumno preseleccionado
+- **AND** puede cancelar y volver al historial de la ficha
 
-### Requirement: Respetar permisos de consulta
+### Requirement: Respetar el acceso por rol
 
-La aplicación SHALL mostrar «Planes» y sus rutas solo a una sesión con `plan:consultar`; mientras los permisos se cargan MUST NOT presentar el listado como disponible. La autorización real sigue en el backend. Trazabilidad: HU 4.
+La aplicación SHALL mostrar la ficha del alumno y sus acciones solo a una sesión con rol Profesor; la autorización real sigue en el backend. Trazabilidad: HU 4.
 
-#### Scenario: Sin permiso de consulta
+#### Scenario: Sin rol de profesor
 
-- **GIVEN** una sesión sin `plan:consultar`
-- **WHEN** intenta abrir `/planes` por URL
-- **THEN** la pantalla no muestra el listado y ofrece volver a un destino permitido
-
-### Requirement: Operar el listado y el detalle con accesibilidad y en ambos tamaños
-
-La aplicación SHALL usar tarjetas y enlaces accesibles, mantener el foco visible y permitir recorrer el listado y el detalle por teclado. El listado y el detalle MUST ser legibles y utilizables en móvil y escritorio. Trazabilidad: HU 4.
-
-#### Scenario: Navegación por teclado
-
-- **GIVEN** una persona que usa solo el teclado
-- **WHEN** recorre «Planes» y el detalle
-- **THEN** puede llegar a «Crear plan», a cada tarjeta y a «Ver plan», y volver al listado
-
-#### Scenario: Vista móvil y de escritorio
-
-- **GIVEN** una persona en un teléfono o en un escritorio
-- **WHEN** recorre el listado y el detalle
-- **THEN** las tarjetas y los bloques se leen y se accionan sin superposiciones
+- **GIVEN** una sesión que no es de profesor
+- **WHEN** intenta acceder a la ficha de un alumno
+- **THEN** la aplicación no muestra el historial de planes

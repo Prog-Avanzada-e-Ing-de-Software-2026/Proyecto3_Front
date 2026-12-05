@@ -23,12 +23,15 @@ import { EjercicioResultRow } from './EjercicioResultRow';
 interface EjercicioSelectorProps {
   onSelect: (ejercicio: Ejercicio) => void;
   onClose: () => void;
+  excluidos?: readonly number[];
 }
 
 export function EjercicioSelector({
   onSelect,
   onClose,
+  excluidos = [],
 }: EjercicioSelectorProps) {
+  const excluidosSet = new Set(excluidos);
   const inputId = useId();
   const [nombre, setNombre] = useState('');
   const { page, limit, resetPagination, goToPage, changeLimit } =
@@ -91,6 +94,7 @@ export function EjercicioSelector({
               key={ejercicio.id}
               ejercicio={ejercicio}
               onSelect={onSelect}
+              disabled={excluidosSet.has(ejercicio.id)}
             />
           ))}
         </ul>

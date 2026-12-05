@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
+import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useCreatePlan } from '../hooks/useCreatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
@@ -54,6 +55,8 @@ let mutateAsync: ReturnType<
   typeof vi.fn<(body: CrearPlanRequest) => Promise<{ numeroPlan: number }>>
 >;
 
+mockNativeDialog();
+
 beforeEach(() => {
   vi.mocked(useObjetivosPlan).mockReturnValue({
     data: {
@@ -95,6 +98,23 @@ function renderizar(copiaPlanId?: number) {
   );
 }
 
+async function agregarEjercicio(
+  user: ReturnType<typeof userEvent.setup>,
+  grupo: HTMLElement,
+  busqueda: string,
+  nombre: string,
+) {
+  await user.click(within(grupo).getByRole('button', { name: '+ Ejercicio' }));
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
+  );
+  await user.type(dialog.getByRole('searchbox', { name: 'Nombre' }), busqueda);
+  await user.click(dialog.getByRole('button', { name: 'Buscar' }));
+  await user.click(
+    await dialog.findByRole('button', { name: `Seleccionar ${nombre}` }),
+  );
+}
+
 async function completarFormulario(user: ReturnType<typeof userEvent.setup>) {
   fireEvent.change(screen.getByLabelText('Fecha desde'), {
     target: { value: '2026-01-05' },
@@ -103,21 +123,13 @@ async function completarFormulario(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('option', { name: 'Fuerza' }));
 
   const movilidad = screen.getByRole('group', { name: /Movilidad/ });
-  await user.click(
-    within(movilidad).getByRole('button', { name: '+ Ejercicio' }),
-  );
-  await user.type(within(movilidad).getByLabelText('Buscar ejercicio'), 'sent');
-  await user.click(within(movilidad).getByRole('button', { name: 'Agregar' }));
+  await agregarEjercicio(user, movilidad, 'sent', 'Sentadilla');
 
   const core = screen.getByRole('group', { name: /Core/ });
-  await user.click(within(core).getByRole('button', { name: '+ Ejercicio' }));
-  await user.type(within(core).getByLabelText('Buscar ejercicio'), 'plan');
-  await user.click(within(core).getByRole('button', { name: 'Agregar' }));
+  await agregarEjercicio(user, core, 'plan', 'Plancha');
 
   const dia = screen.getByRole('group', { name: /Fuerza · Día 1/ });
-  await user.click(within(dia).getByRole('button', { name: '+ Ejercicio' }));
-  await user.type(within(dia).getByLabelText('Buscar ejercicio'), 'peso');
-  await user.click(within(dia).getByRole('button', { name: 'Agregar' }));
+  await agregarEjercicio(user, dia, 'peso', 'Peso muerto');
 }
 
 describe('PlanBuilderForm', () => {
@@ -216,23 +228,18 @@ describe('PlanBuilderForm', () => {
     renderizar();
 
     const movilidad = screen.getByRole('group', { name: /Movilidad/ });
-    await user.click(
-      within(movilidad).getByRole('button', { name: '+ Ejercicio' }),
-    );
-    await user.type(
-      within(movilidad).getByLabelText('Buscar ejercicio'),
-      'sent',
-    );
-    await user.click(
-      within(movilidad).getByRole('button', { name: 'Agregar' }),
-    );
+    await agregarEjercicio(user, movilidad, 'sent', 'Sentadilla');
 
     const core = screen.getByRole('group', { name: /Core/ });
     await user.click(within(core).getByRole('button', { name: '+ Ejercicio' }));
-    await user.type(within(core).getByLabelText('Buscar ejercicio'), 'sent');
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
+    );
+    await user.type(dialog.getByRole('searchbox', { name: 'Nombre' }), 'sent');
+    await user.click(dialog.getByRole('button', { name: 'Buscar' }));
 
     expect(
-      within(core).getByRole('button', { name: 'Ya incluido' }),
+      await dialog.findByRole('button', { name: 'Ya incluido Sentadilla' }),
     ).toBeDisabled();
   });
 

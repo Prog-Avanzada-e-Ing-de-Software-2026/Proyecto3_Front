@@ -1,35 +1,29 @@
 # Tasks
 
-## 1. Contrato y estado del servidor
+## 1. Contrato y estado
 
 - [x] 1.1 Agregar `PlanListado` y `PlanDetalle` a `features/planes/types.ts` y `getPlanes`/`getPlanById` a `planes.service.ts`; probar rutas, parámetros y propagación de errores en `planes.service.test.ts`.
-- [x] 1.2 Implementar `usePlanes` y `usePlanById` con sus claves de TanStack Query; probar la consulta y el error con un `QueryClientProvider` de test.
+- [x] 1.2 Implementar `usePlanes` con `alumnoId` y `usePlanById` con claves estables de TanStack Query; probar consulta, paginación y error.
 
-## 2. Listado P-04
+## 2. Historial dentro de la ficha
 
-- [x] 2.1 Implementar `PlanCard` con número, objetivo, alumno, período, semanas, días y acciones «Ver plan»/«Copiar» deshabilitada; probar el contenido y los enlaces.
-- [x] 2.2 Implementar `PlanesPage` con encabezado, «Crear plan», filtros «Todos/Personalizados/Copias», grilla, paginación y estados de carga, vacío y error; probar cada estado y la navegación.
-- [x] 2.3 Montar `/planes` en `App.tsx` con `RequireRole` y `RequirePermission plan:consultar`, y agregar «Planes» a la navegación del Profesor; probar acceso permitido y denegado.
+- [x] 2.1 Implementar `PlanHistorialCard` con número, objetivo, período, semanas, días, situación, profesor y acción «Ver plan»; probar el contenido y la acción.
+- [x] 2.2 Implementar `PlanHistorialSection` dentro de `AlumnoFicha` con «Registrar plan», grilla, paginación y estados de carga, vacío y error; sin filtros de origen.
+- [x] 2.3 Componer `MisAlumnosPage` con `AlumnoRows` y `AlumnoFicha`; no hay rutas `/planes*` ni `RequirePermission`.
 
 ## 3. Detalle
 
-- [x] 3.1 Implementar `PlanDetalle` con objetivo, alumno, período, comentario, movilidad, core, días y prescripciones en orden; probar la estructura y los ejercicios.
-- [x] 3.2 Implementar `PlanDetallePage` en `/planes/:planId` con `plan:consultar`, estados de carga, error y «Plan no disponible» con vuelta al listado; probar el detalle y el 404.
-- [x] 3.3 Verificar que «Ver plan» navega al detalle y que «Crear plan» lleva a la selección de alumnos.
-- [x] 3.4 Mostrar la fecha de registro del plan en el detalle, formateada en `America/Argentina/Buenos_Aires`; probar el texto en el detalle. Trazabilidad: HU 3.
+- [x] 3.1 Implementar `PlanDetalle` con objetivo, alumno, período, fecha de registro, comentario, movilidad, core, días y prescripciones en orden.
+- [x] 3.2 Implementar `PlanDetalleSection` dentro de la ficha con carga, error, 404 y «Plan no disponible» con vuelta al historial.
+- [x] 3.3 Verificar que «Ver plan» abre el detalle en la ficha y que «Registrar plan» abre el constructor.
 
-## 4. Cierre
+## 4. Verificación
 
-- [x] 4.1 Revisar etiquetas, foco y navegación por teclado del listado y del detalle; comprobar la grilla en móvil y escritorio.
-- [x] 4.2 Ejecutar `yarn typecheck`, `yarn lint`, `yarn test`, `yarn format:check` y `openspec validate add-plan-list --strict`; registrar la evidencia.
+- [x] 4.1 Ejecutar `yarn typecheck`, `yarn lint`, `yarn test`, `yarn build`, `yarn format:check` y `openspec validate add-plan-list --strict`.
 
 ## Evidencia
 
-- 1.1-1.2: `planes.service.test.ts` y `usePlanes.test.tsx`/`usePlanById.test.tsx`.
-- 2.1-2.2: `PlanCard.test.tsx` y `PlanesPage.test.tsx` (7 casos).
-- 2.3: rutas y navegación en `App.tsx`/`navigation.ts`; `RequirePermission` ya probado.
-- 3.1-3.3: `PlanDetallePage.test.tsx` (6 casos) con detalle, carga, 404 e identificador inválido.
-- 4.1: pruebas de foco por teclado en listado y detalle; grilla y detalle usan clases responsive.
-- 4.2: `yarn typecheck`, `yarn lint`, `yarn test` (22 archivos, 76 tests), `yarn format:check`, `yarn build` y `openspec validate add-plan-list --strict` en verde.
-
-- 3.4: `PlanDetallePage.test.tsx` verifica «Registrado:» y la fecha formateada en `America/Argentina/Buenos_Aires`.
+- 1.1-1.2: `planes.service.test.ts`, `usePlanes.test.tsx` y `usePlanById.test.tsx`.
+- 2.1-2.3: `PlanHistorialCard.test.tsx`, `PlanHistorialSection.test.tsx` y `MisAlumnosPage.test.tsx`.
+- 3.1-3.3: `PlanDetalleSection.test.tsx` y `PlanDetalle` en la ficha.
+- 4.1: typecheck, lint, tests, build, formato y OpenSpec en verde.

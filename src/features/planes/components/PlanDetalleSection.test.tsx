@@ -51,6 +51,7 @@ describe('PlanDetalleSection', () => {
     expect(
       screen.getByRole('heading', { name: 'Plan #3 · Fuerza' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Registrado:/)).toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: 'Volver al historial' }),
     );

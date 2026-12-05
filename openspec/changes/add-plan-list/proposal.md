@@ -1,39 +1,38 @@
 # Proposal
 
+> **Implementación actual:** el flujo del profesor se renderiza dentro de `Mis alumnos`. No existen las rutas `/planes*` ni `/historial/:alumnoId`; las referencias a páginas y rutas de este documento describen el diseño original y quedaron reemplazadas por la ficha del alumno.
+
 ## Why
 
-El wireframe P-04 muestra la pantalla «Planes de entrenamiento» del profesor. El backend ya expone `GET /api/planes` y `GET /api/planes/:planId`, pero el frontend no tiene la pantalla ni el detalle. Hoy el profesor solo puede entrar al constructor desde el listado de alumnos.
+El wireframe del profesor muestra el historial de planes del alumno dentro de su ficha. El backend ya expone `GET /api/planes?alumnoId=` y `GET /api/planes/:planId`, pero el frontend todavía no muestra ese historial ni el detalle dentro de `Mis alumnos`.
 
 ## What Changes
 
-- Agregar la pantalla `/planes` con el listado paginado de planes, tarjetas con número, objetivo, alumno, período, semanas y días, y los estados de carga, vacío y error.
-- Agregar `/planes/:planId` para ver el detalle de un plan con sus bloques, días y prescripciones.
-- Agregar «Crear plan» en el encabezado, que lleva a la selección de alumno existente.
-- Agregar «Planes» a la navegación del profesor y proteger las rutas con `plan:consultar`.
-- Mostrar «Todos» como único filtro disponible; «Personalizados» y «Copias» quedan deshabilitados porque el backend no distingue el origen de un plan.
-- Mostrar «Copiar» deshabilitado: la copia sigue siendo un flujo del cliente sobre el alta y no forma parte de este cambio.
+- Mostrar, dentro de la ficha del alumno, el historial de planes con tarjetas que incluyan número, objetivo, período, semanas, días y situación.
+- Mostrar el detalle del plan dentro de la misma ficha, con bloques, días y prescripciones.
+- Ofrecer «Registrar plan» desde la ficha y abrir el constructor inline.
+- Cubrir carga, vacío, error y paginación.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `planes-listado`: listado y detalle de planes del profesor o del alumno titular, con permisos, paginación y estados de interfaz.
+- `planes-listado`: historial y detalle de planes del alumno dentro de la ficha del profesor, con paginación y estados de interfaz.
 
 ### Modified Capabilities
 
-Ninguna. El alta del plan ya está cubierta por `add-plan-builder`; este cambio solo agrega lecturas.
+Ninguna. El alta del plan ya está cubierta por `add-plan-builder`; este cambio agrega lecturas.
 
 ## Impact
 
-- **Rutas:** `/planes` y `/planes/:planId`; `/planes/nuevo/:alumnoId` se conserva.
-- **Feature `planes`:** tipos del listado y del detalle, métodos de servicio, hooks de lectura, páginas y componentes de tarjeta/detalle.
-- **Endpoints consumidos:** `GET /api/planes?page&limit` y `GET /api/planes/:planId`, ambos con `plan:consultar`.
-- **Navegación:** «Planes» para el rol Profesor. El backend también permite al alumno listar sus propios planes; la pantalla de alumno queda para un cambio posterior.
+- **Rutas:** el flujo vive dentro de `/mis-alumnos`; no hay rutas `/planes*`.
+- **Feature `planes`:** tipos del listado y del detalle, métodos de servicio, hooks de lectura, `AlumnoFicha`, `PlanHistorialSection`, `PlanDetalleSection` y `PlanHistorialCard`.
+- **Endpoints consumidos:** `GET /api/planes?alumnoId=` y `GET /api/planes/:planId`.
+- **Navegación:** no se agrega «Planes» al menú; el profesor llega desde «Mis alumnos».
 - **Sin backend, migraciones ni dependencias nuevas.**
 
 ## Fuera de alcance
 
-- Filtros «Personalizados» y «Copias»: requieren que el plan guarde su origen.
-- Copia de plan en el servidor o en el cliente.
-- Edición, eliminación, historial por rango de fechas y plan vigente (ya existe su propia lectura).
-- Pantalla de planes del alumno; el endpoint la habilita, pero la experiencia mobile-first del alumno pertenece a otro cambio.
+- Filtros de origen personalizado/copia: el modelo no los distingue.
+- Copia desde el listado: se resuelve en el constructor.
+- Pantalla «Mi plan» del alumno: queda para un cambio posterior.

@@ -21,7 +21,6 @@ function renderizar(
 ) {
   return render(
     <BloqueEjercicios
-      idPrefix="bloque"
       titulo="Movilidad"
       ejercicios={[ejercicio(1), ejercicio(2), ejercicio(3)]}
       excluidos={[]}
@@ -81,7 +80,6 @@ describe('BloqueEjercicios', () => {
     render(
       <>
         <BloqueEjercicios
-          idPrefix="movilidad"
           titulo="Movilidad"
           ejercicios={[ejercicio(1)]}
           excluidos={[]}
@@ -90,7 +88,6 @@ describe('BloqueEjercicios', () => {
           onMover={onMoverA}
         />
         <BloqueEjercicios
-          idPrefix="core"
           titulo="Core"
           ejercicios={[ejercicio(2)]}
           excluidos={[]}

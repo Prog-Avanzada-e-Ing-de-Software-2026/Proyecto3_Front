@@ -2,13 +2,12 @@ import { GripVertical, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { EjercicioSelector } from '../../ejercicios';
 import type { Ejercicio } from '../types';
-import { EjercicioPicker } from './EjercicioPicker';
 
 const BLOQUE_DATA_KEY = 'application/x-plan-block';
 
 interface BloqueEjerciciosProps {
-  idPrefix: string;
   titulo: string;
   descripcion?: string;
   badge?: string;
@@ -21,7 +20,6 @@ interface BloqueEjerciciosProps {
 }
 
 export function BloqueEjercicios({
-  idPrefix,
   titulo,
   descripcion,
   badge,
@@ -68,13 +66,13 @@ export function BloqueEjercicios({
                 event.dataTransfer.effectAllowed = 'move';
                 // El bloque viaja en el payload para que un drop cruzado no
                 // reordene el bloque equivocado.
-                event.dataTransfer.setData(BLOQUE_DATA_KEY, idPrefix);
+                event.dataTransfer.setData(BLOQUE_DATA_KEY, titulo);
                 event.dataTransfer.setData('text/plain', String(indice));
               }}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
-                if (event.dataTransfer.getData(BLOQUE_DATA_KEY) !== idPrefix) {
+                if (event.dataTransfer.getData(BLOQUE_DATA_KEY) !== titulo) {
                   return;
                 }
                 const desde = Number(event.dataTransfer.getData('text/plain'));
@@ -120,15 +118,13 @@ export function BloqueEjercicios({
       )}
 
       {abierto && (
-        <EjercicioPicker
-          idPrefix={idPrefix}
-          etiqueta="Buscar ejercicio"
+        <EjercicioSelector
           excluidos={excluidos}
-          onAgregar={(ejercicio) => {
+          onSelect={(ejercicio) => {
             onAgregar(ejercicio);
             setAbierto(false);
           }}
-          error={error}
+          onClose={() => setAbierto(false)}
         />
       )}
       {!abierto && error && <p className="text-sm text-red-300">{error}</p>}
