@@ -8,9 +8,15 @@ import {
   navigationByRole,
 } from './app/routes/navigation';
 import { useAuth } from './features/auth/hooks/useAuth';
+import { ConfirmRestauracionPage } from './features/auth/pages/ConfirmRestauracionPage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
 import { HistorialAlumnoPage } from './features/entrenamientos/pages/HistorialAlumnoPage';
+import { RequestRestauracionPage } from './features/auth/pages/RequestRestauracionPage';
+import {
+  confirmRestauracionPath,
+  requestRestauracionPath,
+} from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
 
 function HomeRoute() {
@@ -25,9 +31,17 @@ function HomeRoute() {
 export default function App() {
   return (
     <Routes>
-      {/* El inicio de sesión usa su propio layout y queda fuera de RequireAuth. */}
+      {/* Las pantallas de autenticación públicas quedan fuera de RequireAuth. */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route
+          path={requestRestauracionPath}
+          element={<RequestRestauracionPage />}
+        />
+        <Route
+          path={confirmRestauracionPath}
+          element={<ConfirmRestauracionPage />}
+        />
       </Route>
       {/* RequireAuth comprueba la sesión antes de montar el layout principal. */}
       <Route element={<RequireAuth />}>
