@@ -1,19 +1,11 @@
 import type { Page } from '../../components/pagination/pagination.types';
 
+export type { Ejercicio } from '../ejercicios/types';
+
 export interface AlumnoAsignado {
   id: number;
   nombre: string;
   activo: boolean;
-}
-
-export interface Ejercicio {
-  id: number;
-  nombre: string;
-  categoria: string;
-  material: string | null;
-  unidad: string;
-  descripcion: string | null;
-  foto: string | null;
 }
 
 export type AlumnosAsignadosPage = Page<AlumnoAsignado>;
