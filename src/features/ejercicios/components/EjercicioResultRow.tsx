@@ -5,11 +5,13 @@ import { FotoEjercicio } from './FotoEjercicio';
 interface EjercicioResultRowProps {
   ejercicio: Ejercicio;
   onSelect: (ejercicio: Ejercicio) => void;
+  disabled?: boolean;
 }
 
 export function EjercicioResultRow({
   ejercicio,
   onSelect,
+  disabled = false,
 }: EjercicioResultRowProps) {
   const { id, nombre, categoria, unidad, material, descripcion, foto } =
     ejercicio;
@@ -26,10 +28,13 @@ export function EjercicioResultRow({
         <Button
           variant="outline"
           size="sm"
-          aria-label={`Seleccionar ${nombre}`}
+          disabled={disabled}
+          aria-label={
+            disabled ? `Ya incluido ${nombre}` : `Seleccionar ${nombre}`
+          }
           onClick={() => onSelect(ejercicio)}
         >
-          Seleccionar
+          {disabled ? 'Ya incluido' : 'Seleccionar'}
         </Button>
       </div>
       {(material || descripcion || foto) && (
