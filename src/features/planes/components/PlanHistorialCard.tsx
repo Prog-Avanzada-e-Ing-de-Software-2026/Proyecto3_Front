@@ -1,7 +1,7 @@
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
-import { formatearPeriodo } from '../lib/plan-format';
+import { formatearPeriodo } from './plan-format';
 import type { PlanListado, SituacionPlan } from '../types';
 
 const SITUACION: Record<

@@ -18,7 +18,7 @@ import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import type { AlumnoAsignado, PlanListado } from '../types';
 
-import { CLASE_SELECT } from '../lib/plan-styles';
+import { CLASE_SELECT } from './plan-styles';
 import { ComentarioField } from './ComentarioField';
 import { CopiaOrigenField } from './CopiaOrigenField';
 

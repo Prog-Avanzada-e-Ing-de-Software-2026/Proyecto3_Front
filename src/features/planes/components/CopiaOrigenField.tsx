@@ -3,7 +3,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from '../../../components/ui/forms/Field';
-import { CLASE_SELECT } from '../lib/plan-styles';
+import { CLASE_SELECT } from './plan-styles';
 import type { PlanListado } from '../types';
 
 interface CopiaOrigenFieldProps {

@@ -6,7 +6,7 @@ import {
   useForm,
   useWatch,
 } from 'react-hook-form';
-import { valoresIniciales } from '../lib/plan-copy';
+import { valoresIniciales } from './plan-copy';
 import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
