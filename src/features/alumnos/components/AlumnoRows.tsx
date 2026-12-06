@@ -26,20 +26,9 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
                   </span>
                 )}
               </span>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>
-                  Ver planes
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled
-                  title="El seguimiento todavía no está implementado."
-                >
-                  Seguimiento
-                </Button>
-              </div>
+              <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>
+                Ver ficha
+              </Button>
             </CardContent>
           </Card>
         </li>

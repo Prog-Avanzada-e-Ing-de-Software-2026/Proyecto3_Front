@@ -63,10 +63,7 @@ describe('MisAlumnosPage', () => {
 
     expect(screen.getByText('Sofía Pérez')).toBeInTheDocument();
     expect(screen.getByText('Martín Gómez')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Ver planes' })).toHaveLength(
-      2,
-    );
-    expect(screen.getAllByRole('button', { name: 'Seguimiento' })).toHaveLength(
+    expect(screen.getAllByRole('button', { name: 'Ver ficha' })).toHaveLength(
       2,
     );
   });
