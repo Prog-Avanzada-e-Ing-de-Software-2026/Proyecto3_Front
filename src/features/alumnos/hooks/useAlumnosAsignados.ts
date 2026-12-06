@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { planesService } from '../api/planes.service';
+import { getAlumnosAsignados } from '../api/alumnos.service';
 import type { ListAlumnosAsignadosParams } from '../types';
 
 export function useAlumnosAsignados(
@@ -10,8 +10,8 @@ export function useAlumnosAsignados(
 
   return useQuery({
     queryKey: [
-      'planes',
-      'alumnos-asignados',
+      'alumnos',
+      'asignados',
       {
         nombre,
         incluirInactivos: params.incluirInactivos,
@@ -19,8 +19,7 @@ export function useAlumnosAsignados(
         limit: params.limit,
       },
     ],
-    queryFn: ({ signal }) =>
-      planesService.getAlumnosAsignados({ ...params, nombre }, signal),
+    queryFn: ({ signal }) => getAlumnosAsignados({ ...params, nombre }, signal),
     placeholderData: keepPreviousData,
     enabled: opciones.enabled ?? true,
   });

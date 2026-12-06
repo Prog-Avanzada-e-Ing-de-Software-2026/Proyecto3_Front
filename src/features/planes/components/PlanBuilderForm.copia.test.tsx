@@ -106,7 +106,7 @@ function renderizar(copiaPlanId: number) {
   return render(
     <MemoryRouter>
       <PlanBuilderForm
-        alumno={{ id: 20, nombre: 'Alumno Uno', activo: true }}
+        alumno={{ id: 20, nombre: 'Alumno Uno' }}
         copiaPlanId={copiaPlanId}
       />
     </MemoryRouter>,
@@ -120,7 +120,7 @@ function renderizarConOrigenes(
   return render(
     <MemoryRouter>
       <PlanBuilderForm
-        alumno={{ id: 20, nombre: 'Alumno Uno', activo: true }}
+        alumno={{ id: 20, nombre: 'Alumno Uno' }}
         planes={planes}
         copiaPlanId={copiaPlanId}
       />

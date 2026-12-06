@@ -1,24 +1,8 @@
 import { api } from '../../../lib/api';
 import type { Page } from '../../../components/pagination/pagination.types';
-import type {
-  PlanDetalle,
-  AlumnosAsignadosPage,
-  CrearPlanRequest,
-  ListAlumnosAsignadosParams,
-  PlanListado,
-} from '../types';
+import type { PlanDetalle, CrearPlanRequest, PlanListado } from '../types';
 
 export const planesService = {
-  getAlumnosAsignados(
-    params: ListAlumnosAsignadosParams,
-    signal?: AbortSignal,
-  ): Promise<AlumnosAsignadosPage> {
-    return api.get<AlumnosAsignadosPage>('/alumnos/asignados', {
-      params,
-      signal,
-    });
-  },
-
   createPlan(body: CrearPlanRequest): Promise<PlanDetalle> {
     return api.post<PlanDetalle>('/planes', body);
   },

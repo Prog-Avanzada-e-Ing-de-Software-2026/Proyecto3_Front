@@ -19,7 +19,7 @@ import {
 } from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MiPlanPage } from './features/planes/pages/MiPlanPage';
-import { MisAlumnosPage } from './features/planes/pages/MisAlumnosPage';
+import { MisAlumnosPage } from './features/alumnos';
 
 function HomeRoute() {
   const { user } = useAuth();

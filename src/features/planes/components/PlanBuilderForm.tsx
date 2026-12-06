@@ -15,7 +15,7 @@ import {
   prescripcionPorDefecto,
   type PlanFormValues,
 } from '../schemas/plan.schema';
-import type { AlumnoAsignado, PlanListado } from '../types';
+import type { AlumnoSeleccionable, PlanListado } from '../types';
 import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
 import { PlanBuilderHeader } from './PlanBuilderHeader';
@@ -24,8 +24,8 @@ import { PlanBaseFields } from './PlanBaseFields';
 import { PrescripcionesEditor } from './PrescripcionesEditor';
 
 interface PlanBuilderFormProps {
-  alumno: AlumnoAsignado;
-  alumnos?: readonly AlumnoAsignado[];
+  alumno: AlumnoSeleccionable;
+  alumnos?: readonly AlumnoSeleccionable[];
   planes?: readonly PlanListado[];
   copiaPlanId?: number;
   onCancel?: () => void;

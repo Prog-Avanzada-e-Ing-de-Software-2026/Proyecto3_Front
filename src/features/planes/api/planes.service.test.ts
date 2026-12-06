@@ -7,24 +7,6 @@ afterEach(() => {
 });
 
 describe('planesService', () => {
-  it('consulta los alumnos asignados con búsqueda y paginación', async () => {
-    const page = {
-      items: [{ id: 2, nombre: 'Sofía' }],
-      page: 1,
-      limit: 10,
-      totalPages: 1,
-    };
-    const get = vi.spyOn(api, 'get').mockResolvedValue(page);
-
-    await expect(
-      planesService.getAlumnosAsignados({ nombre: 'so', page: 1, limit: 10 }),
-    ).resolves.toBe(page);
-    expect(get).toHaveBeenCalledWith('/alumnos/asignados', {
-      params: { nombre: 'so', page: 1, limit: 10 },
-      signal: undefined,
-    });
-  });
-
   it('consulta el listado paginado y el detalle por identificador', async () => {
     const get = vi
       .spyOn(api, 'get')

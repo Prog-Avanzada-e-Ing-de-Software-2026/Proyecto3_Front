@@ -1,20 +1,8 @@
-import type { Page } from '../../components/pagination/pagination.types';
-
 export type { Ejercicio } from '../ejercicios/types';
 
-export interface AlumnoAsignado {
+export interface AlumnoSeleccionable {
   id: number;
   nombre: string;
-  activo: boolean;
-}
-
-export type AlumnosAsignadosPage = Page<AlumnoAsignado>;
-
-export interface ListAlumnosAsignadosParams {
-  nombre?: string;
-  incluirInactivos?: boolean;
-  page: number;
-  limit: number;
 }
 
 export interface CrearPlanPrescripcion {

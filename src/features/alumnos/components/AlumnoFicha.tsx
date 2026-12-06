@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
-import { usePlanes } from '../hooks/usePlanes';
 import type { AlumnoAsignado } from '../types';
-import { PlanBuilderForm } from './PlanBuilderForm';
-import { PlanDetalleSection } from './PlanDetalleSection';
-import { PlanHistorialSection } from './PlanHistorialSection';
+import {
+  PlanBuilderForm,
+  PlanDetalleSection,
+  PlanHistorialSection,
+  usePlanes,
+} from '../../planes';
 
 type Tab = 'plan' | 'entrenamientos' | 'seguimiento';
 type VistaPlan = 'historial' | 'detalle' | 'crear';
