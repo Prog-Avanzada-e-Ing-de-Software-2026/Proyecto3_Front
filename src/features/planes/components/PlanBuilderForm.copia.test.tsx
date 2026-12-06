@@ -6,7 +6,7 @@ import { useCreatePlan } from '../hooks/useCreatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { usePlanById } from '../hooks/usePlanById';
-import type { CrearPlanRequest, PlanDetalle } from '../types';
+import type { CrearPlanRequest, PlanDetalle, PlanListado } from '../types';
 import { PlanBuilderForm } from './PlanBuilderForm';
 
 vi.mock('../../objetivos-plan/hooks/useObjetivosPlan', () => ({
@@ -112,6 +112,34 @@ function renderizar(copiaPlanId: number) {
     </MemoryRouter>,
   );
 }
+
+function renderizarConOrigenes(
+  copiaPlanId: number,
+  planes: readonly PlanListado[],
+) {
+  return render(
+    <MemoryRouter>
+      <PlanBuilderForm
+        alumno={{ id: 20, nombre: 'Alumno Uno', activo: true }}
+        planes={planes}
+        copiaPlanId={copiaPlanId}
+      />
+    </MemoryRouter>,
+  );
+}
+
+const origenListado: PlanListado = {
+  id: 9,
+  numeroPlan: 3,
+  objetivo: { id: 3, nombre: 'Fuerza' },
+  alumno: { id: 20, nombre: 'Alumno Uno' },
+  profesor: { id: 10, nombre: 'Profesor' },
+  fechaDesde: '2026-10-15',
+  fechaHasta: '2026-11-12',
+  cantidadSemanas: 4,
+  cantidadDias: 1,
+  situacion: 'vigente',
+};
 
 describe('PlanBuilderForm con copia', () => {
   it('precarga la estructura del plan de origen y no envía el origen', async () => {
@@ -240,5 +268,27 @@ describe('PlanBuilderForm con copia', () => {
     expect(
       screen.getByRole('option', { name: '— desde cero —' }),
     ).toBeInTheDocument();
+  });
+
+  it('permite volver a copiar después de pasar por «desde cero»', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: detalleCopia,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    renderizarConOrigenes(9, [origenListado]);
+
+    expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Copiar de'), {
+      target: { value: '' },
+    });
+    expect(screen.queryByText('Movilidad de cadera')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Copiar de'), {
+      target: { value: '9' },
+    });
+    expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
   });
 });

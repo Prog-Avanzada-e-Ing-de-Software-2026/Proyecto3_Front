@@ -158,7 +158,7 @@ export function PlanBuilderForm({
         <PlanBuilderMessages
           cargandoCopia={cargandoCopia}
           errorCopia={errorCopia}
-          onEmpezarDesdeCero={empezarDesdeCero}
+          onEmpezarDesdeCero={() => cambiarCopia(undefined)}
           errorRoot={errors.root?.message}
           registrado={registrado}
           alumnoNombre={alumnoSeleccionado.nombre}
