@@ -2,21 +2,22 @@
 
 ## ADDED Requirements
 
-### Requirement: Copiar un plan desde el listado
+### Requirement: Elegir el plan de origen en el constructor
 
-La aplicación SHALL ofrecer «Copiar» en cada plan del listado P-04 cuando la sesión pueda crear planes, y MUST abrir el constructor del mismo alumno con el plan de origen seleccionado. Trazabilidad: HU 1 y RN-13.
+La aplicación SHALL ofrecer la copia desde el control «Copiar de» dentro del constructor de plan, no como una acción en el listado. El origen SHALL ser un plan propio del profesor autenticado (RN-13); el listado general no muestra planes de otro autor. Trazabilidad: HU 1 y RN-13.
 
-#### Scenario: Acción de copia disponible
+#### Scenario: Elegir el origen en el constructor
 
-- **GIVEN** un profesor con `plan:crear` y un plan propio en el listado
-- **WHEN** elige «Copiar»
-- **THEN** llega al constructor del mismo alumno con el plan de origen indicado
+- **GIVEN** un profesor en el constructor de un alumno asignado
+- **WHEN** abre «Copiar de»
+- **THEN** ve sus planes propios como orígenes posibles
+- **AND** al elegir uno, el formulario precarga su estructura
 
-#### Scenario: Sin permiso de alta
+#### Scenario: Planes de otro autor fuera del origen
 
-- **GIVEN** una sesión sin `plan:crear`
-- **WHEN** observa el listado
-- **THEN** «Copiar» no está disponible como acción
+- **GIVEN** un plan de un alumno asignado creado por otro profesor
+- **WHEN** el profesor abre «Copiar de»
+- **THEN** ese plan no aparece como origen
 
 ### Requirement: Precargar la estructura del plan de origen
 
