@@ -4,19 +4,15 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Button } from '../../../components/ui/Button';
-import { EmptyState } from '../../../components/ui/EmptyState';
-import { ApiError } from '../../../lib/apiError';
-import { PlanDetalle } from '../components/PlanDetalle';
 import { PlanDetalleSection } from '../components/PlanDetalleSection';
 import { PlanHistorialSection } from '../components/PlanHistorialSection';
-import { usePlanVigente } from '../hooks/usePlanVigente';
+import { PlanVigenteSection } from '../components/PlanVigenteSection';
 
 type Tab = 'vigente' | 'historial';
 
-function PlanVigenteSection() {
+function PlanVigenteTab() {
   const { user } = useAuth();
   const perfil = usePerfilAlumno(user?.id);
-  const vigente = usePlanVigente(perfil.data?.id);
 
   if (perfil.isError) {
     return (
@@ -27,47 +23,11 @@ function PlanVigenteSection() {
     );
   }
 
-  if (perfil.isPending || vigente.isPending) {
+  if (perfil.isPending) {
     return <LoadingCard message="Cargando plan…" />;
   }
 
-  const sinPlan =
-    vigente.isError &&
-    vigente.error instanceof ApiError &&
-    vigente.error.status === 404;
-
-  if (sinPlan) {
-    return (
-      <EmptyState
-        title="No hay un plan vigente"
-        description="Cuando tu profesor registre un plan vigente, lo vas a ver acá."
-      />
-    );
-  }
-
-  if (vigente.isError) {
-    return (
-      <QueryFailure
-        message="No se pudo cargar tu plan."
-        onRetry={() => void vigente.refetch()}
-      />
-    );
-  }
-
-  if (!vigente.data) {
-    return (
-      <EmptyState
-        title="No hay un plan vigente"
-        description="Cuando tu profesor registre un plan vigente, lo vas a ver acá."
-      />
-    );
-  }
-
-  return (
-    <section className="grid gap-4" aria-label="Detalle del plan">
-      <PlanDetalle plan={vigente.data} />
-    </section>
-  );
+  return <PlanVigenteSection alumnoId={perfil.data.id} />;
 }
 
 export function MiPlanPage() {
@@ -119,7 +79,7 @@ export function MiPlanPage() {
         </Button>
       </div>
 
-      {tab === 'vigente' && <PlanVigenteSection />}
+      {tab === 'vigente' && <PlanVigenteTab />}
 
       {tab === 'historial' && (
         <PlanHistorialSection onVerPlan={setPlanSeleccionado} />

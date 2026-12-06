@@ -7,6 +7,7 @@ import {
   PlanBuilderForm,
   PlanDetalleSection,
   PlanHistorialSection,
+  PlanVigenteSection,
   usePlanes,
 } from '../../planes';
 
@@ -94,14 +95,17 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
         ) : vista === 'detalle' && planId !== undefined ? (
           <PlanDetalleSection planId={planId} onVolver={volverAlHistorial} />
         ) : (
-          <PlanHistorialSection
-            alumnoId={alumno.id}
-            onVerPlan={(id) => {
-              setPlanId(id);
-              setVista('detalle');
-            }}
-            onCrear={alumno.activo ? () => setVista('crear') : undefined}
-          />
+          <>
+            <PlanVigenteSection alumnoId={alumno.id} />
+            <PlanHistorialSection
+              alumnoId={alumno.id}
+              onVerPlan={(id) => {
+                setPlanId(id);
+                setVista('detalle');
+              }}
+              onCrear={alumno.activo ? () => setVista('crear') : undefined}
+            />
+          </>
         ))}
 
       {tab === 'entrenamientos' && (
