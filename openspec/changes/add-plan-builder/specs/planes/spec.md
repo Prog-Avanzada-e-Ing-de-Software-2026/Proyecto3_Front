@@ -92,6 +92,12 @@ El sistema SHALL permitir completar fecha de inicio, cantidad de semanas, objeti
 - **WHEN** cambia la cantidad
 - **THEN** la pantalla muestra exactamente una prescripción por semana y conserva los valores ya cargados para las semanas que siguen existiendo
 
+#### Scenario: Prescripción semanal editable
+
+- **GIVEN** una prescripción semanal
+- **WHEN** el profesor edita series, cantidad objetivo, RIR y descanso
+- **THEN** la pantalla conserva esos valores y los envía en el alta
+
 ### Requirement: Seleccionar ejercicios por bloque
 
 El sistema SHALL permitir buscar ejercicios del catálogo y agregarlos a movilidad, a core o a la fuerza de un día, conservando el orden en que se agregan. La interfaz MUST impedir agregar un ejercicio repetido dentro del mismo día considerando movilidad, core y fuerza, y MAY permitir el mismo ejercicio en días distintos. Trazabilidad: HU 1, RN-02, RN-05 y RN-39.

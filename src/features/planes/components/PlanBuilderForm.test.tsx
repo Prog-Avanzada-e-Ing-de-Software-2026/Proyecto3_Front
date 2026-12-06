@@ -311,4 +311,23 @@ describe('PlanBuilderForm', () => {
       ),
     ).not.toBeInTheDocument();
   });
+
+  it('permite editar el descanso semanal y lo envía', async () => {
+    const user = userEvent.setup();
+    renderizar();
+    await completarFormulario(user);
+
+    const descanso = screen.getByLabelText('Descanso de la semana 1');
+    await user.clear(descanso);
+    await user.type(descanso, '60');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prescripcionesSemanales: expect.arrayContaining([
+          expect.objectContaining({ segundosDeDescanso: 60 }),
+        ]),
+      }),
+    );
+  });
 });
