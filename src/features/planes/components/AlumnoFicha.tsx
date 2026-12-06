@@ -26,6 +26,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [tab, setTab] = useState<Tab>('plan');
   const [vista, setVista] = useState<VistaPlan>('historial');
   const [planId, setPlanId] = useState<number | undefined>();
+  // Alcance del MVP: los selectores de la ficha cargan sólo la primera página
+  // (100 registros), así que los alumnos u objetivos posteriores no son
+  // seleccionables. Deuda técnica: migrar a selectores con búsqueda/paginación
+  // y diferir las consultas hasta abrir el constructor.
   const alumnosQuery = useAlumnosAsignados({ page: 1, limit: 100 });
   const planesQuery = usePlanes({ page: 1, limit: 100 });
   const alumnos = alumnosQuery.data?.items ?? [alumno];
