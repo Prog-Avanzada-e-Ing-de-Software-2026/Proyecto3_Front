@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Alert, AlertDescription } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
@@ -29,6 +30,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [tab, setTab] = useState<Tab>('plan');
   const [vista, setVista] = useState<VistaPlan>('historial');
   const [planId, setPlanId] = useState<number | undefined>();
+  const [mensaje, setMensaje] = useState<string | null>(null);
   // Alcance del MVP: los selectores de la ficha cargan sólo la primera página
   // (100 registros), así que los alumnos u objetivos posteriores no son
   // seleccionables. Deuda técnica: migrar a selectores con búsqueda/paginación
@@ -41,6 +43,22 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   function volverAlHistorial() {
     setPlanId(undefined);
     setVista('historial');
+  }
+
+  function abrirPlan(id: number) {
+    setMensaje(null);
+    setPlanId(id);
+    setVista('detalle');
+  }
+
+  function crearPlan() {
+    setMensaje(null);
+    setVista('crear');
+  }
+
+  function eliminarPlan() {
+    volverAlHistorial();
+    setMensaje('El plan fue eliminado correctamente');
   }
 
   return (
@@ -93,17 +111,23 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             onCancel={volverAlHistorial}
           />
         ) : vista === 'detalle' && planId !== undefined ? (
-          <PlanDetalleSection planId={planId} onVolver={volverAlHistorial} />
+          <PlanDetalleSection
+            planId={planId}
+            onVolver={volverAlHistorial}
+            onEliminado={alumno.activo ? eliminarPlan : undefined}
+          />
         ) : (
           <>
+            {mensaje && (
+              <Alert>
+                <AlertDescription>{mensaje}</AlertDescription>
+              </Alert>
+            )}
             <PlanVigenteSection alumnoId={alumno.id} />
             <PlanHistorialSection
               alumnoId={alumno.id}
-              onVerPlan={(id) => {
-                setPlanId(id);
-                setVista('detalle');
-              }}
-              onCrear={alumno.activo ? () => setVista('crear') : undefined}
+              onVerPlan={abrirPlan}
+              onCrear={alumno.activo ? crearPlan : undefined}
             />
           </>
         ))}

@@ -4,21 +4,28 @@ import {
   AlertTitle,
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
+import { ConfirmationDialog } from '../../../components/ui/dialogs/ConfirmationDialog';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { useCan } from '../../auth/hooks/useCan';
 import { ApiError } from '../../../lib/apiError';
+import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
 import { PlanDetalle } from './PlanDetalle';
 
 interface PlanDetalleSectionProps {
   planId: number;
   onVolver?: () => void;
+  onEliminado?: () => void;
 }
 
 export function PlanDetalleSection({
   planId,
   onVolver,
+  onEliminado,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
+  const puedeEliminar = useCan('plan:eliminar') && onEliminado !== undefined;
+  const eliminar = useDeletePlan();
 
   if (isLoading) {
     return <output className="block">Cargando plan…</output>;
@@ -66,11 +73,40 @@ export function PlanDetalleSection({
 
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
-      {onVolver && (
-        <div>
-          <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
-            Volver al historial
-          </Button>
+      {(onVolver || puedeEliminar) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {onVolver ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
+              Volver al historial
+            </Button>
+          ) : (
+            <span />
+          )}
+          {puedeEliminar && (
+            <ConfirmationDialog
+              trigger={
+                <Button type="button" variant="outline" size="sm">
+                  Eliminar
+                </Button>
+              }
+              title="Eliminar plan"
+              description="¿Eliminar el plan seleccionado? Si tiene entrenamientos asociados, el sistema impedirá la eliminación."
+              confirmLabel="Confirmar eliminación"
+              cancelLabel="Volver"
+              pendingLabel="Eliminando…"
+              errorMessage="No se pudo eliminar el plan."
+              getErrorMessage={(fallo) =>
+                fallo instanceof ApiError &&
+                fallo.code === 'PLAN_CON_ENTRENAMIENTOS'
+                  ? 'No se pudo eliminar. El plan tiene entrenamientos asociados.'
+                  : 'No se pudo eliminar el plan.'
+              }
+              onConfirm={async () => {
+                await eliminar.mutateAsync(planId);
+                onEliminado?.();
+              }}
+            />
+          )}
         </div>
       )}
       <PlanDetalle plan={data} />

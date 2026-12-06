@@ -21,6 +21,8 @@ interface ConfirmationDialogProps {
   cancelLabel?: string;
   pendingLabel?: string;
   errorMessage?: string;
+  /** Deriva el mensaje mostrado a partir del error de `onConfirm`. */
+  getErrorMessage?: (error: unknown) => string;
 }
 
 /**
@@ -49,10 +51,12 @@ export function ConfirmationDialog({
   cancelLabel = 'Cancelar',
   pendingLabel = 'Procesando…',
   errorMessage = 'No se pudo completar la acción.',
+  getErrorMessage,
 }: ConfirmationDialogProps) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [mensajeError, setMensajeError] = useState<string | null>(null);
   // La referencia cambia en el acto y evita ejecutar `onConfirm` dos veces.
   const confirming = useRef(false);
 
@@ -63,6 +67,7 @@ export function ConfirmationDialog({
   function handleOpenChange(nextOpen: boolean) {
     if (confirming.current) return;
     setHasError(false);
+    setMensajeError(null);
     setOpen(nextOpen);
   }
 
@@ -71,11 +76,13 @@ export function ConfirmationDialog({
     confirming.current = true;
     setIsPending(true);
     setHasError(false);
+    setMensajeError(null);
 
     try {
       await onConfirm();
       setOpen(false);
-    } catch {
+    } catch (error) {
+      setMensajeError(getErrorMessage ? getErrorMessage(error) : null);
       setHasError(true);
     } finally {
       confirming.current = false;
@@ -93,7 +100,7 @@ export function ConfirmationDialog({
         </AlertDialogHeader>
         {hasError && (
           <Alert variant="destructive">
-            <AlertDescription>{errorMessage}</AlertDescription>
+            <AlertDescription>{mensajeError ?? errorMessage}</AlertDescription>
           </Alert>
         )}
         <AlertDialogFooter>

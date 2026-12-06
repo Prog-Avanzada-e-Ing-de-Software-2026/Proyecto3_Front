@@ -53,4 +53,12 @@ describe('planesService', () => {
     await expect(planesService.createPlan(body)).resolves.toBe(plan);
     expect(post).toHaveBeenCalledWith('/planes', body);
   });
+
+  it('elimina el plan por identificador', async () => {
+    const del = vi.spyOn(api, 'delete').mockResolvedValue(undefined);
+
+    await planesService.deletePlan(7);
+
+    expect(del).toHaveBeenCalledWith('/planes/7');
+  });
 });

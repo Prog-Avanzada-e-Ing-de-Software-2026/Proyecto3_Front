@@ -1,0 +1,26 @@
+# Tasks
+
+## 1. Contrato y mutación
+
+- [x] 1.1 Agregar `deletePlan` a `planes.service.ts` y `plan:eliminar` a `PERMISSIONS`; verificado en `planes.service.test.ts`.
+- [x] 1.2 Implementar `useDeletePlan` con invalidación de `['planes']`; verificado en `useDeletePlan.test.tsx`.
+
+## 2. UI de eliminación
+
+- [x] 2.1 Extender `ConfirmationDialog` con `getErrorMessage`; verificado en `ConfirmationDialog.test.tsx` (mensaje derivado y comportamiento previo).
+- [x] 2.2 Agregar la acción «Eliminar» a `PlanDetalleSection` con confirmación, éxito y `409`; verificado en `PlanDetalleSection.test.tsx` (visible/oculta, éxito y conflicto).
+- [x] 2.3 Integrar `onEliminado` en `AlumnoFicha` (solo alumno activo) y volver al historial; el build y la suite cubren la integración.
+
+## 3. Verificación
+
+- [x] 3.1 Ejecutar `yarn typecheck`, `yarn lint`, los tests con Node 24, `yarn build`, `prettier --check` de los archivos tocados y `openspec validate delete-plan --strict`.
+
+## Evidencia
+
+- `yarn typecheck`: pasa.
+- `yarn lint`: 0 errores; 4 warnings preexistentes (`max-lines` en archivos del constructor de plan).
+- Tests: `npx node@24 node_modules/vitest/vitest.mjs run` → **37 archivos, 138 tests** en verde.
+- `yarn build`: pasa (Vite 8; warning de tamaño de chunk preexistente).
+- Formato: los archivos tocados pasan `prettier --check`. El `yarn format:check` global marca 165 archivos por fin de línea del checkout en Windows, incluidos archivos no tocados; no es una regresión de este cambio.
+- `openspec validate delete-plan --strict`: válido.
+- Runtime: el entorno tiene Node 22.14; la suite del front no inicia workers con esa versión, así que se ejecutó con `npx node@24` (Node 24.23.0), que es el `engines.node` del proyecto.
