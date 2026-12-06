@@ -42,6 +42,16 @@ describe('planesService', () => {
     });
   });
 
+  it('consulta el plan vigente por alumno', async () => {
+    const plan = { id: 9 };
+    const get = vi.spyOn(api, 'get').mockResolvedValue(plan);
+
+    await expect(planesService.getPlanVigente(2)).resolves.toBe(plan);
+    expect(get).toHaveBeenCalledWith('/planes/vigente/2', {
+      signal: undefined,
+    });
+  });
+
   it('envía el cuerpo del alta a /planes', async () => {
     const plan = { id: 9, numeroPlan: 1 };
     const post = vi.spyOn(api, 'post').mockResolvedValue(plan);

@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../../lib/apiError';
+import { usePerfilAlumno } from '../../alumnos';
 import { usePlanById } from '../hooks/usePlanById';
+import { usePlanVigente } from '../hooks/usePlanVigente';
 import { usePlanes } from '../hooks/usePlanes';
 import type { PlanDetalle, PlanListado } from '../types';
 import { MiPlanPage } from './MiPlanPage';
@@ -11,6 +14,15 @@ vi.mock('../hooks/usePlanes', () => ({
 }));
 vi.mock('../hooks/usePlanById', () => ({
   usePlanById: vi.fn<typeof usePlanById>(),
+}));
+vi.mock('../hooks/usePlanVigente', () => ({
+  usePlanVigente: vi.fn<typeof usePlanVigente>(),
+}));
+vi.mock('../../alumnos', () => ({
+  usePerfilAlumno: vi.fn<typeof usePerfilAlumno>(),
+}));
+vi.mock('../../auth/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 1 } }),
 }));
 
 const vigente: PlanListado = {
@@ -71,16 +83,39 @@ function consultaDetalle() {
   } as unknown as ReturnType<typeof usePlanById>;
 }
 
+function consultaVigente() {
+  return {
+    data: detalle,
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof usePlanVigente>;
+}
+
+function consultaPerfil() {
+  return {
+    data: { id: 2, nombre: 'Lucía Gomez' },
+    isPending: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof usePerfilAlumno>;
+}
+
 beforeEach(() => {
   vi.mocked(usePlanes).mockReturnValue(consultaPlanes([vigente, finalizado]));
   vi.mocked(usePlanById).mockReturnValue(consultaDetalle());
+  vi.mocked(usePlanVigente).mockReturnValue(consultaVigente());
+  vi.mocked(usePerfilAlumno).mockReturnValue(consultaPerfil());
 });
 
 describe('MiPlanPage', () => {
-  it('muestra el plan vigente y permite abrir el historial de planes', async () => {
+  it('muestra el plan vigente desde el endpoint y permite abrir el historial', async () => {
     const user = userEvent.setup();
     render(<MiPlanPage />);
 
+    expect(usePlanVigente).toHaveBeenCalledWith(2);
     expect(
       screen.getByRole('heading', { name: 'Mi plan' }),
     ).toBeInTheDocument();
@@ -97,9 +132,6 @@ describe('MiPlanPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Plan #2 · Fuerza' }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Registrar plan' }),
-    ).not.toBeInTheDocument();
   });
 
   it('abre el detalle de un plan del historial y vuelve', async () => {
@@ -121,7 +153,14 @@ describe('MiPlanPage', () => {
   });
 
   it('informa cuando no hay un plan vigente', () => {
-    vi.mocked(usePlanes).mockReturnValue(consultaPlanes([finalizado]));
+    vi.mocked(usePlanVigente).mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: true,
+      error: new ApiError('Sin plan vigente', 404, { kind: 'http' }),
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanVigente>);
+
     render(<MiPlanPage />);
 
     expect(

@@ -1,28 +1,80 @@
 import { useState } from 'react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from '../../../components/ui/Alert';
+import { usePerfilAlumno } from '../../alumnos';
+import { useAuth } from '../../auth/hooks/useAuth';
+import { LoadingCard } from '../../../components/feedback/LoadingCard';
+import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { ApiError } from '../../../lib/apiError';
+import { PlanDetalle } from '../components/PlanDetalle';
 import { PlanDetalleSection } from '../components/PlanDetalleSection';
 import { PlanHistorialSection } from '../components/PlanHistorialSection';
-import { usePlanes } from '../hooks/usePlanes';
+import { usePlanVigente } from '../hooks/usePlanVigente';
 
 type Tab = 'vigente' | 'historial';
+
+function PlanVigenteSection() {
+  const { user } = useAuth();
+  const perfil = usePerfilAlumno(user?.id);
+  const vigente = usePlanVigente(perfil.data?.id);
+
+  if (perfil.isError) {
+    return (
+      <QueryFailure
+        message="No se pudo cargar tu perfil."
+        onRetry={() => void perfil.refetch()}
+      />
+    );
+  }
+
+  if (perfil.isPending || vigente.isPending) {
+    return <LoadingCard message="Cargando plan…" />;
+  }
+
+  const sinPlan =
+    vigente.isError &&
+    vigente.error instanceof ApiError &&
+    vigente.error.status === 404;
+
+  if (sinPlan) {
+    return (
+      <EmptyState
+        title="No hay un plan vigente"
+        description="Cuando tu profesor registre un plan vigente, lo vas a ver acá."
+      />
+    );
+  }
+
+  if (vigente.isError) {
+    return (
+      <QueryFailure
+        message="No se pudo cargar tu plan."
+        onRetry={() => void vigente.refetch()}
+      />
+    );
+  }
+
+  if (!vigente.data) {
+    return (
+      <EmptyState
+        title="No hay un plan vigente"
+        description="Cuando tu profesor registre un plan vigente, lo vas a ver acá."
+      />
+    );
+  }
+
+  return (
+    <section className="grid gap-4" aria-label="Detalle del plan">
+      <PlanDetalle plan={vigente.data} />
+    </section>
+  );
+}
 
 export function MiPlanPage() {
   const [tab, setTab] = useState<Tab>('vigente');
   const [planSeleccionado, setPlanSeleccionado] = useState<
     number | undefined
   >();
-  const { data, isLoading, isError, error, refetch } = usePlanes({
-    page: 1,
-    limit: 10,
-    alumnoId: undefined,
-  });
-  const vigente = data?.items.find((plan) => plan.situacion === 'vigente');
 
   if (planSeleccionado !== undefined) {
     return (
@@ -67,35 +119,7 @@ export function MiPlanPage() {
         </Button>
       </div>
 
-      {tab === 'vigente' &&
-        (isLoading ? (
-          <output className="block">Cargando plan…</output>
-        ) : isError ? (
-          <Alert variant="destructive">
-            <AlertTitle>No se pudo cargar tu plan</AlertTitle>
-            <AlertDescription className="grid gap-2">
-              <span>
-                {error instanceof Error
-                  ? error.message
-                  : 'Volvé a intentar en unos segundos.'}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void refetch()}
-              >
-                Reintentar
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : vigente ? (
-          <PlanDetalleSection planId={vigente.id} />
-        ) : (
-          <EmptyState
-            title="No hay un plan vigente"
-            description="Cuando tu profesor registre un plan vigente, lo vas a ver acá."
-          />
-        ))}
+      {tab === 'vigente' && <PlanVigenteSection />}
 
       {tab === 'historial' && (
         <PlanHistorialSection onVerPlan={setPlanSeleccionado} />
