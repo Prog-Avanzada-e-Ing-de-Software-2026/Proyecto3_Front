@@ -44,8 +44,13 @@ describe('MisAlumnosPage', () => {
       consulta({
         data: {
           items: [
-            { id: 2, nombre: 'Sofía Pérez', activo: true },
-            { id: 3, nombre: 'Martín Gómez', activo: true },
+            { id: 2, nombre: 'Sofía Pérez', observaciones: null, activo: true },
+            {
+              id: 3,
+              nombre: 'Martín Gómez',
+              observaciones: null,
+              activo: true,
+            },
           ],
           page: 1,
           limit: 10,
@@ -70,7 +75,14 @@ describe('MisAlumnosPage', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
-          items: [{ id: 2, nombre: 'Sofía Pérez', activo: false }],
+          items: [
+            {
+              id: 2,
+              nombre: 'Sofía Pérez',
+              observaciones: null,
+              activo: false,
+            },
+          ],
           page: 1,
           limit: 10,
           totalPages: 1,
@@ -131,7 +143,9 @@ describe('MisAlumnosPage', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
-          items: [{ id: 2, nombre: 'Sofía Pérez', activo: true }],
+          items: [
+            { id: 2, nombre: 'Sofía Pérez', observaciones: null, activo: true },
+          ],
           page: 1,
           limit: 10,
           totalPages: 2,
@@ -152,5 +166,29 @@ describe('MisAlumnosPage', () => {
       nombre: 'so',
       page: 1,
     });
+  });
+
+  it('muestra las observaciones de cada alumno', () => {
+    vi.mocked(useAlumnosAsignados).mockReturnValue(
+      consulta({
+        data: {
+          items: [
+            {
+              id: 2,
+              nombre: 'Sofía Pérez',
+              observaciones: 'Lesión de rodilla',
+              activo: true,
+            },
+          ],
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+        },
+      }),
+    );
+
+    renderizar();
+
+    expect(screen.getByText('Lesión de rodilla')).toBeInTheDocument();
   });
 });

@@ -3,6 +3,7 @@ import type { Page } from '../../components/pagination/pagination.types';
 export interface AlumnoAsignado {
   id: number;
   nombre: string;
+  observaciones: string | null;
   activo: boolean;
 }
 

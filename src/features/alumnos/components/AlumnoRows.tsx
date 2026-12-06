@@ -15,9 +15,16 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
         <li key={alumno.id}>
           <Card className="p-0">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <span className="flex items-center gap-2">
-                <span className="font-medium">{alumno.nombre}</span>
-                {!alumno.activo && <Badge variant="outline">Inactivo</Badge>}
+              <span className="flex flex-col gap-1">
+                <span className="flex items-center gap-2">
+                  <span className="font-medium">{alumno.nombre}</span>
+                  {!alumno.activo && <Badge variant="outline">Inactivo</Badge>}
+                </span>
+                {alumno.observaciones && (
+                  <span className="text-sm text-muted">
+                    {alumno.observaciones}
+                  </span>
+                )}
               </span>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>

@@ -53,6 +53,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
         </div>
       </div>
 
+      {alumno.observaciones && (
+        <p className="text-sm text-muted">{alumno.observaciones}</p>
+      )}
+
       {!alumno.activo && (
         <p className="text-sm text-amber-300">
           Alumno inactivo: la ficha es solo lectura.

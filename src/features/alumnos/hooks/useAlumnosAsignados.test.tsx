@@ -25,7 +25,7 @@ function wrapper({ children }: { children: ReactNode }) {
 describe('useAlumnosAsignados', () => {
   it('consulta los alumnos con los parámetros recibidos', async () => {
     const pagina = {
-      items: [{ id: 2, nombre: 'Sofía', activo: true }],
+      items: [{ id: 2, nombre: 'Sofía', observaciones: null, activo: true }],
       page: 1,
       limit: 10,
       totalPages: 1,
