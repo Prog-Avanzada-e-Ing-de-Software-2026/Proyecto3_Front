@@ -154,7 +154,7 @@ describe('PlanBuilderForm con copia', () => {
 
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
     expect(screen.getByLabelText('Fecha desde')).toHaveValue('');
-    expect(screen.getByText('Plan #3 · Fuerza')).toBeInTheDocument();
+    expect(screen.getAllByText(/Plan #3 · Fuerza/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText('Comentario (opcional)')).toHaveValue(
       'Plan base',
     );
@@ -266,7 +266,7 @@ describe('PlanBuilderForm con copia', () => {
       screen.queryByText('No se pudo cargar el plan de origen'),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('option', { name: '— desde cero —' }),
+      screen.getByRole('combobox', { name: 'Copiar de' }),
     ).toBeInTheDocument();
   });
 
@@ -279,16 +279,17 @@ describe('PlanBuilderForm con copia', () => {
     } as unknown as ReturnType<typeof usePlanById>);
     renderizarConOrigenes(9, [origenListado]);
 
+    const user = userEvent.setup();
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Copiar de'), {
-      target: { value: '' },
-    });
+    await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
+    await user.click(
+      await screen.findByRole('option', { name: '— desde cero —' }),
+    );
     expect(screen.queryByText('Movilidad de cadera')).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Copiar de'), {
-      target: { value: '9' },
-    });
+    await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
+    await user.click(await screen.findByRole('option', { name: /Plan #3/ }));
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
   });
 });

@@ -18,7 +18,6 @@ import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import type { AlumnoSeleccionable, PlanListado } from '../types';
 
-import { CLASE_SELECT } from './plan-styles';
 import { ComentarioField } from './ComentarioField';
 import { CopiaOrigenField } from './CopiaOrigenField';
 
@@ -159,20 +158,35 @@ export function PlanBaseFields({
 
         <Field data-invalid={Boolean(errors.cantidadSemanas)}>
           <FieldLabel htmlFor="plan-semanas">Duración</FieldLabel>
-          <select
-            id="plan-semanas"
-            className={CLASE_SELECT}
-            aria-invalid={Boolean(errors.cantidadSemanas)}
-            {...register('cantidadSemanas', { valueAsNumber: true })}
-          >
-            {Array.from({ length: 9 }, (_, indice) => indice + 4).map(
-              (semanas) => (
-                <option key={semanas} value={semanas}>
-                  {semanas} semanas
-                </option>
-              ),
+          <Controller
+            control={control}
+            name="cantidadSemanas"
+            render={({ field }) => (
+              <Select
+                name={field.name}
+                value={String(field.value)}
+                onValueChange={(valor) => field.onChange(Number(valor))}
+              >
+                <SelectTrigger
+                  id="plan-semanas"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={Boolean(errors.cantidadSemanas)}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 9 }, (_, indice) => indice + 4).map(
+                    (semanas) => (
+                      <SelectItem key={semanas} value={String(semanas)}>
+                        {semanas} semanas
+                      </SelectItem>
+                    ),
+                  )}
+                </SelectContent>
+              </Select>
             )}
-          </select>
+          />
           <FieldError id="plan-semanas-error">
             {errors.cantidadSemanas?.message}
           </FieldError>
@@ -180,18 +194,21 @@ export function PlanBaseFields({
 
         <Field>
           <FieldLabel htmlFor="plan-dias">Días</FieldLabel>
-          <select
-            id="plan-dias"
-            className={CLASE_SELECT}
-            value={diasCount}
-            onChange={(event) => onDiasChange(Number(event.target.value))}
+          <Select
+            value={String(diasCount)}
+            onValueChange={(valor) => onDiasChange(Number(valor))}
           >
-            {[1, 2, 3, 4, 5].map((dias) => (
-              <option key={dias} value={dias}>
-                {dias} {dias === 1 ? 'día' : 'días'}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="plan-dias">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 4, 5].map((dias) => (
+                <SelectItem key={dias} value={String(dias)}>
+                  {dias} {dias === 1 ? 'día' : 'días'}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
 
         <ComentarioField />

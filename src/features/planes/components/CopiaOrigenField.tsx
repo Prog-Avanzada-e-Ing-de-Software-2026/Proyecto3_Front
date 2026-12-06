@@ -3,8 +3,16 @@ import {
   FieldDescription,
   FieldLabel,
 } from '../../../components/ui/forms/Field';
-import { CLASE_SELECT } from './plan-styles';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../../components/ui/forms/Select';
 import type { PlanListado } from '../types';
+
+const SIN_ORIGEN = 'sin-origen';
 
 interface CopiaOrigenFieldProps {
   planes: readonly PlanListado[];
@@ -24,28 +32,30 @@ export function CopiaOrigenField({
   return (
     <Field>
       <FieldLabel htmlFor="plan-copiar">Copiar de</FieldLabel>
-      <select
-        id="plan-copiar"
-        className={CLASE_SELECT}
-        value={copiaPlanId ?? ''}
-        onChange={(event) =>
-          onChange(event.target.value ? Number(event.target.value) : undefined)
+      <Select
+        value={copiaPlanId !== undefined ? String(copiaPlanId) : SIN_ORIGEN}
+        onValueChange={(valor) =>
+          onChange(valor === SIN_ORIGEN ? undefined : Number(valor))
         }
-        aria-describedby="plan-copiar-ayuda"
       >
-        <option value="">— desde cero —</option>
-        {!seleccionadoEnLista && copia && copiaPlanId !== undefined && (
-          <option value={copiaPlanId}>
-            Plan #{copia.numeroPlan} · {copia.objetivo}
-          </option>
-        )}
-        {planes.map((plan) => (
-          <option key={plan.id} value={plan.id}>
-            Plan #{plan.numeroPlan} · {plan.objetivo.nombre} ·{' '}
-            {plan.alumno.nombre}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger id="plan-copiar" aria-describedby="plan-copiar-ayuda">
+          <SelectValue placeholder="— desde cero —" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={SIN_ORIGEN}>— desde cero —</SelectItem>
+          {!seleccionadoEnLista && copia && copiaPlanId !== undefined && (
+            <SelectItem value={String(copiaPlanId)}>
+              Plan #{copia.numeroPlan} · {copia.objetivo}
+            </SelectItem>
+          )}
+          {planes.map((plan) => (
+            <SelectItem key={plan.id} value={String(plan.id)}>
+              Plan #{plan.numeroPlan} · {plan.objetivo.nombre} ·{' '}
+              {plan.alumno.nombre}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <FieldDescription id="plan-copiar-ayuda">
         Elegí un plan propio para copiar su estructura y prescripciones. La
         fecha de inicio queda vacía.

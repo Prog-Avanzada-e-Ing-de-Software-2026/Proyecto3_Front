@@ -247,7 +247,8 @@ describe('PlanBuilderForm', () => {
     const user = userEvent.setup();
     renderizar();
 
-    await user.selectOptions(screen.getByLabelText('Duración'), '6');
+    await user.click(screen.getByRole('combobox', { name: 'Duración' }));
+    await user.click(await screen.findByRole('option', { name: '6 semanas' }));
 
     expect(await screen.findByText('Sem 6')).toBeInTheDocument();
   });
