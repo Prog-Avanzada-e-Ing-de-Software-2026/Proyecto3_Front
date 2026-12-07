@@ -38,18 +38,29 @@ function renderMisAlumnos({
 } = {}) {
   const get = vi
     .spyOn(api, 'get')
-    .mockImplementation(async <T,>(url: string) => {
-      const responses: Record<string, unknown> = {
-        '/alumnos/asignados': page(alumnos),
-        '/planes': page([]),
-        '/entrenamientos/historial/42': historial,
-        '/entrenamientos/historial/43': page([]),
-        '/entrenamientos/81': detalle,
-      };
-      const response = responses[url] ?? new ApiError('Sin plan vigente', 404);
-      if (response instanceof Error) throw response;
-      return response as T;
-    });
+    .mockImplementation(
+      async <T,>(
+        url: string,
+        options?: { params?: { incluirInactivos?: boolean } },
+      ) => {
+        const responses: Record<string, unknown> = {
+          '/alumnos/asignados': page(
+            options?.params?.incluirInactivos
+              ? alumnos
+              : alumnos.filter(({ activo }) => activo),
+          ),
+          '/planes': page([]),
+          '/entrenamientos/historial/42': historial,
+          '/entrenamientos/historial/43': page([]),
+          '/entrenamientos/historial/44': page([resumen]),
+          '/entrenamientos/81': detalle,
+        };
+        const response =
+          responses[url] ?? new ApiError('Sin plan vigente', 404);
+        if (response instanceof Error) throw response;
+        return response as T;
+      },
+    );
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -144,27 +155,37 @@ describe('HU 9 · Historial en la ficha del Profesor', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it.each([
-    {
-      nombre: 'Sofía Pérez',
-      canConsult: false,
-      message: /permiso para consultar entrenamientos/,
-    },
-    { nombre: 'Laura Paz', canConsult: true, message: /dado de baja/ },
-  ])(
-    'explica por qué no se puede consultar la ficha de $nombre',
-    async ({ nombre, canConsult, message }) => {
-      const get = renderMisAlumnos({ canConsult });
-      const user = userEvent.setup();
-      await openFicha(user, nombre);
-      await user.click(entrenamientosTab());
+  it('consulta el historial aunque la sesión no liste el permiso', async () => {
+    const get = renderMisAlumnos({ canConsult: false });
+    const user = userEvent.setup();
+    await openFicha(user, 'Sofía Pérez');
+    await user.click(entrenamientosTab());
+    expect(await screen.findByRole('cell', { name: 'Plan 12' })).toBeVisible();
+    expect(get).toHaveBeenCalledWith(
+      '/entrenamientos/historial/42',
+      expect.anything(),
+    );
+  });
 
-      expect(screen.getByRole('alert')).toHaveTextContent(message);
-      expect(
-        get.mock.calls.some(([url]) => url.startsWith('/entrenamientos')),
-      ).toBe(false);
-    },
-  );
+  it('[RN-35] muestra el historial y el detalle de un Alumno asignado dado de baja', async () => {
+    const get = renderMisAlumnos();
+    const user = userEvent.setup();
+    await screen.findByText('Sofía Pérez');
+    expect(screen.queryByText('Laura Paz')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Mostrar inactivos' }),
+    );
+    await openFicha(user, 'Laura Paz');
+    await user.click(entrenamientosTab());
+
+    expect(await screen.findByRole('cell', { name: 'Plan 12' })).toBeVisible();
+    expect(get).toHaveBeenCalledWith('/entrenamientos/historial/44', {
+      params: { page: 1, limit: 10 },
+      signal: expect.any(AbortSignal),
+    });
+    await user.click(screen.getByRole('button', { name: 'Ver detalle' }));
+    expect(await screen.findByText('Completó las series.')).toBeVisible();
+  });
 
   it('informa un 403 del listado', async () => {
     renderMisAlumnos({ historial: forbidden });

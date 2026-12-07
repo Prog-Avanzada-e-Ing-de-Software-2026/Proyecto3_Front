@@ -6,9 +6,9 @@ La ficha de Mis alumnos ya permite seleccionar a un Alumno asignado y muestra un
 
 ## What Changes
 
-- Mostrar el historial del Alumno activo seleccionado desde «Ver ficha» → «Entrenamientos» al Profesor que tenga el permiso de consulta (HU 9, RN-34 y RN-35).
+- Permitir al Profesor con permiso de consulta abrir «Ver ficha» → «Entrenamientos» para cualquier Alumno asignado, incluso si está dado de baja (HU 9, RN-34 y RN-35).
 - Reutilizar el listado con fecha y plan, paginación inicial de 10, filtro de fechas y detalle con comentario, ejercicios, series y fotos disponibles (HU 9, RN-35 y RN-39).
-- Informar los estados de carga, vacío, error y acceso denegado. Una ficha de Alumno dado de baja informa que su historial está bloqueado (HU 9, RN-34 y RN-35).
+- Informar los estados de carga, vacío, error y acceso denegado (HU 9, RN-34 y RN-35).
 
 ## Capabilities
 

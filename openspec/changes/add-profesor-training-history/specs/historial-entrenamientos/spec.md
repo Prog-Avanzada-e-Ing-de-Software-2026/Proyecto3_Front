@@ -4,7 +4,7 @@
 
 ### Requirement: Acceso del Profesor al historial en la ficha
 
-La ficha en Mis alumnos SHALL permitir que el Profesor con permiso de consulta abra el historial de un Alumno activo que tenga asignado. La pestaña MUST indicar si el historial está bloqueado por falta de permiso o por la baja del Alumno. Si el backend deniega el acceso, la interfaz MUST informar el rechazo (HU 9, RN-34 y RN-35).
+La ficha en Mis alumnos SHALL permitir que el Profesor con permiso de consulta abra el historial de un Alumno que tenga asignado, incluso si está dado de baja. Si el backend deniega el acceso, la interfaz MUST informar el rechazo (HU 9, RN-34 y RN-35).
 
 #### Scenario: Abrir el historial de un Alumno asignado
 
@@ -12,11 +12,11 @@ La ficha en Mis alumnos SHALL permitir que el Profesor con permiso de consulta a
 - **WHEN** abre «Ver ficha» y selecciona «Entrenamientos»
 - **THEN** ve el historial de ese Alumno dentro de la ficha.
 
-#### Scenario: Alumno dado de baja o Profesor sin permiso
+#### Scenario: Consultar a un Alumno dado de baja
 
-- **GIVEN** una ficha del Profesor y un Alumno dado de baja o un Profesor sin permiso de consulta
-- **WHEN** abre «Entrenamientos»
-- **THEN** ve un aviso con el motivo y el historial queda inaccesible.
+- **GIVEN** un Profesor con permiso de consulta y un Alumno asignado dado de baja con entrenamientos
+- **WHEN** activa «Mostrar inactivos», abre la ficha y selecciona «Entrenamientos»
+- **THEN** puede ver el historial y abrir el detalle de un entrenamiento.
 
 #### Scenario: Pérdida de acceso
 

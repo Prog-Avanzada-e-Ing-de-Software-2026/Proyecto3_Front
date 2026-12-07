@@ -11,7 +11,7 @@ Completar la consulta de entrenamientos del Profesor dentro de la ficha. El camb
 ## Decisions
 
 - Montar `HistorialEntrenamientosTable` en `AlumnoFicha` al activar «Entrenamientos», usando `alumno.id` del Alumno seleccionado en `MisAlumnosPage`. Usar la ficha existente evita duplicar la navegación y la selección. Exponer solo la tabla desde la API pública de Entrenamientos para que Alumnos la consuma.
-- Usar `useCan('entrenamiento:consultar')` y el estado `alumno.activo` para orientar al Profesor antes de consultar. Para ambos casos de bloqueo, mantener la pestaña y explicar el motivo dentro de ella. El servidor sigue verificando sesión, permiso, estado y asignación también al abrir el detalle.
+- Consultar al abrir la pestaña. La RN-35 permite consultar el historial del Alumno dado de baja. El servidor verifica el acceso del Profesor y la asignación en el listado y el detalle.
 - Reutilizar los hooks de Entrenamientos y la clave de historial por `alumnoId`, junto con el reinicio de filtros, paginación y detalle al cambiar de titular. El historial reutiliza su diálogo para conservar el mismo flujo de teclado y la devolución de foco al cerrar.
 
 | Operación | Contrato existente                                                                    |
@@ -21,6 +21,6 @@ Completar la consulta de entrenamientos del Profesor dentro de la ficha. El camb
 
 ## Risks / Trade-offs
 
-- La consulta requiere que el Profesor tenga `entrenamiento:consultar` en la sesión. La interfaz explica la falta de permiso. Un cambio de asignación posterior a la apertura puede producir un `403`; en ese caso se muestra el rechazo del listado o detalle.
-- Verificar desde la ruta real de Mis alumnos, con mocks en el cliente HTTP. Demostrar que el filtro es independiente para cada Alumno y que una ficha bloqueada carece de consultas de historial. Reutilizar las pruebas existentes de la tabla para fechas, paginación, vacío, error, fotos y detalle.
+- Si el servidor responde con un `403`, mostrar el rechazo del listado o detalle.
+- Verificar desde la ruta real de Mis alumnos, con mocks en el cliente HTTP. Demostrar que el filtro es independiente para cada Alumno y que el Profesor asignado puede consultar el historial y detalle de un Alumno dado de baja. Reutilizar las pruebas existentes de la tabla para fechas, paginación, vacío, error, fotos y detalle.
 - Comprobar en móvil y escritorio la apertura de la ficha y el detalle por teclado. Al cerrar el diálogo, verificar que el foco vuelva a «Ver detalle».
