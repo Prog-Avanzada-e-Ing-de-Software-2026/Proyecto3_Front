@@ -1,11 +1,16 @@
 import type { Page } from '../../../components/pagination/pagination.types';
 import { api } from '../../../lib/api';
 import type {
+  CrearEntrenamientoRequest,
   EntrenamientoDetalle,
   EntrenamientoResumen,
   HistorialParams,
   UltimaCargaResponse,
 } from '../types';
+
+export function createEntrenamiento(request: CrearEntrenamientoRequest) {
+  return api.post<EntrenamientoResumen>('/entrenamientos', request);
+}
 
 export function getHistorialEntrenamientos(
   alumnoId: number,

@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
+import { useCan } from '../../auth/hooks/useCan';
+import { HistorialEntrenamientosTable } from '../../entrenamientos';
 import {
   PlanBuilderForm,
   PlanDetalleSection,
@@ -26,6 +29,7 @@ interface AlumnoFichaProps {
 }
 
 export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
+  const canConsultEntrenamientos = useCan('entrenamiento:consultar');
   const [tab, setTab] = useState<Tab>('plan');
   const [vista, setVista] = useState<VistaPlan>('historial');
   const [planId, setPlanId] = useState<number | undefined>();
@@ -108,12 +112,14 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
           </>
         ))}
 
-      {tab === 'entrenamientos' && (
-        <EmptyState
-          title="Entrenamientos"
-          description="La consulta de entrenamientos del alumno todavía no está implementada."
-        />
-      )}
+      {tab === 'entrenamientos' &&
+        (!alumno.activo ? (
+          <QueryFailure message="El historial no está disponible mientras el alumno esté dado de baja." />
+        ) : !canConsultEntrenamientos ? (
+          <QueryFailure message="No tenés permiso para consultar entrenamientos." />
+        ) : (
+          <HistorialEntrenamientosTable alumnoId={alumno.id} />
+        ))}
 
       {tab === 'seguimiento' && (
         <EmptyState
