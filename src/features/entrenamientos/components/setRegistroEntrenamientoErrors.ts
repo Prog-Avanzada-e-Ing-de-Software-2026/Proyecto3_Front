@@ -3,9 +3,30 @@ import { ApiError } from '../../../lib/apiError';
 import type { RegistroEntrenamientoInput } from '../schemas/registro-entrenamiento.schema';
 import type { CrearEntrenamientoRequest } from '../types';
 
+const semanticMessages = new Map([
+  [
+    'PESO_SERIE_INVALIDO',
+    'Revisá el peso de las series. Debe estar entre 0 y 9999,99 y tener hasta dos decimales.',
+  ],
+  [
+    'CANTIDAD_SERIE_INVALIDA',
+    'Revisá la cantidad de las series. Debe ser un entero entre 1 y 2147483647.',
+  ],
+  [
+    'EJERCICIO_REPETIDO',
+    'Quitá el ejercicio repetido antes de registrar el entrenamiento.',
+  ],
+]);
+
 function saveErrorMessage(error: unknown) {
   if (error instanceof ApiError) {
-    if (error.status === 400) return 'Revisá los datos del entrenamiento.';
+    if (error.status === 400) {
+      const message =
+        error.details.length === 0 && error.code
+          ? semanticMessages.get(error.code)
+          : undefined;
+      return message ?? 'Revisá los datos del entrenamiento.';
+    }
     if (error.status === 401) return 'Tu sesión ya no está disponible.';
     if (error.status === 403)
       return 'No tenés acceso al registro de entrenamientos.';

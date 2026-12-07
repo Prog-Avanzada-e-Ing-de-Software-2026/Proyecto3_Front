@@ -78,11 +78,11 @@ La interfaz SHALL mostrar la fecha y todas las series de la última carga dispon
 
 ### Requirement: Edición y validación antes de finalizar
 
-La interfaz SHALL permitir agregar, corregir y quitar series de cada ejercicio, y escribir un comentario opcional. Antes de finalizar exige al menos un ejercicio, al menos una serie por ejercicio, cantidad entera mayor o igual a 1 y peso ausente o mayor o igual a 0. La fecha del entrenamiento es la asignada por el servidor y permanece fuera de la edición (HU 8, RN-18, RN-21, RN-22 y RN-23).
+La interfaz SHALL permitir agregar, corregir y quitar series de cada ejercicio, y escribir un comentario opcional. Antes de finalizar exige al menos un ejercicio, al menos una serie por ejercicio, cantidad entera entre 1 y 2147483647, y peso ausente o entre 0 y 9999,99 con hasta dos decimales. La fecha del entrenamiento es la asignada por el servidor y permanece fuera de la edición (HU 8, RN-18, RN-21, RN-22 y RN-23).
 
 #### Scenario: Corregir un entrenamiento incompleto
 
-- **GIVEN** un formulario vacío, un ejercicio sin series o una serie con cantidad inválida o peso negativo
+- **GIVEN** un formulario vacío, un ejercicio sin series o una serie con cantidad o peso fuera del rango admitido, o peso con más de dos decimales
 - **WHEN** el Alumno intenta finalizar
 - **THEN** la interfaz indica qué debe corregir y el entrenamiento sigue en curso.
 
@@ -112,4 +112,4 @@ La interfaz SHALL impedir envíos repetidos mientras finaliza el entrenamiento y
 
 - **GIVEN** un formulario válido
 - **WHEN** el servidor rechaza la operación por falta de plan, un ejercicio que dejó de estar disponible o datos inválidos, o falla el servicio
-- **THEN** la interfaz informa el motivo, conserva lo cargado y permite corregir o reintentar según el error.
+- **THEN** la interfaz informa el motivo, conserva lo cargado y permite corregir o reintentar según el error. Si el rechazo identifica un campo, muestra el mensaje en ese campo. Si identifica un error semántico conocido sin campo, explica qué se debe corregir.

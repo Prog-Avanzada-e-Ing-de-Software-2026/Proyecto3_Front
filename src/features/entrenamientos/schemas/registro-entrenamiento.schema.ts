@@ -9,7 +9,8 @@ const cantidad = z
     z
       .number()
       .int('Ingresá una cantidad entera mayor o igual a 1.')
-      .min(1, 'Ingresá una cantidad entera mayor o igual a 1.'),
+      .min(1, 'Ingresá una cantidad entera mayor o igual a 1.')
+      .max(2_147_483_647, 'La cantidad admite hasta 2147483647.'),
   );
 
 // Un peso vacío se convierte en undefined. El cero se conserva como valor válido.
@@ -17,7 +18,17 @@ const peso = z
   .string()
   .trim()
   .transform((value) => (value === '' ? undefined : Number(value)))
-  .pipe(z.number().min(0, 'Ingresá un peso mayor o igual a 0.').optional());
+  .pipe(
+    z
+      .number()
+      .min(0, 'Ingresá un peso mayor o igual a 0.')
+      .max(9999.99, 'El peso admite hasta 9999,99.')
+      // Misma comprobación de precisión que usa el backend para guardar una serie.
+      .refine((value) => Number(value.toFixed(2)) === value, {
+        message: 'El peso admite hasta dos decimales.',
+      })
+      .optional(),
+  );
 
 /**
  * Describe los datos que guarda el formulario de registro.
