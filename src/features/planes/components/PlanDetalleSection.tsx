@@ -6,7 +6,7 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { ConfirmationDialog } from '../../../components/ui/dialogs/ConfirmationDialog';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { useCan } from '../../auth/hooks/useCan';
+import { useCan } from '../../auth';
 import { ApiError } from '../../../lib/apiError';
 import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
@@ -16,6 +16,28 @@ interface PlanDetalleSectionProps {
   planId: number;
   onVolver?: () => void;
   onEliminado?: () => void;
+}
+
+function getDeleteErrorMessage(fallo: unknown, errorMessage: string): string {
+  if (!(fallo instanceof ApiError)) return errorMessage;
+
+  if (fallo.code === 'PLAN_CON_ENTRENAMIENTOS') {
+    return 'No se pudo eliminar. El plan tiene entrenamientos asociados.';
+  }
+  if (fallo.status === 403) {
+    return 'No tenés permiso para eliminar este plan.';
+  }
+  if (fallo.status === 404) {
+    return 'El plan ya no existe o fue eliminado. Volvé al historial para ver la lista actualizada.';
+  }
+  if (fallo.kind === 'timeout') {
+    return 'No pudimos confirmar si el plan se eliminó. Volvé al historial para verificarlo o reintentá.';
+  }
+  if (fallo.kind === 'network') {
+    return 'No se pudo conectar con el servidor. Revisá tu conexión y reintentá.';
+  }
+
+  return errorMessage;
 }
 
 export function PlanDetalleSection({
@@ -96,10 +118,7 @@ export function PlanDetalleSection({
               pendingLabel="Eliminando…"
               errorMessage="No se pudo eliminar el plan."
               getErrorMessage={(fallo) =>
-                fallo instanceof ApiError &&
-                fallo.code === 'PLAN_CON_ENTRENAMIENTOS'
-                  ? 'No se pudo eliminar. El plan tiene entrenamientos asociados.'
-                  : 'No se pudo eliminar el plan.'
+                getDeleteErrorMessage(fallo, 'No se pudo eliminar el plan.')
               }
               onConfirm={async () => {
                 await eliminar.mutateAsync(planId);

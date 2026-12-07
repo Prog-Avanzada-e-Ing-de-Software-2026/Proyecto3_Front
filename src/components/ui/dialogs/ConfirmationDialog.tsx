@@ -55,7 +55,6 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const [hasError, setHasError] = useState(false);
   const [mensajeError, setMensajeError] = useState<string | null>(null);
   // La referencia cambia en el acto y evita ejecutar `onConfirm` dos veces.
   const confirming = useRef(false);
@@ -66,7 +65,6 @@ export function ConfirmationDialog({
   // una confirmación en curso.
   function handleOpenChange(nextOpen: boolean) {
     if (confirming.current) return;
-    setHasError(false);
     setMensajeError(null);
     setOpen(nextOpen);
   }
@@ -75,15 +73,13 @@ export function ConfirmationDialog({
     if (confirming.current) return;
     confirming.current = true;
     setIsPending(true);
-    setHasError(false);
     setMensajeError(null);
 
     try {
       await onConfirm();
       setOpen(false);
     } catch (error) {
-      setMensajeError(getErrorMessage ? getErrorMessage(error) : null);
-      setHasError(true);
+      setMensajeError(getErrorMessage?.(error) ?? errorMessage);
     } finally {
       confirming.current = false;
       setIsPending(false);
@@ -98,9 +94,9 @@ export function ConfirmationDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        {hasError && (
+        {mensajeError !== null && (
           <Alert variant="destructive">
-            <AlertDescription>{mensajeError ?? errorMessage}</AlertDescription>
+            <AlertDescription>{mensajeError}</AlertDescription>
           </Alert>
         )}
         <AlertDialogFooter>

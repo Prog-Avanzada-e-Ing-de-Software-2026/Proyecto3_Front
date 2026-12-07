@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
-import { useCan } from '../../auth/hooks/useCan';
+import { useCan } from '../../auth';
 import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
 import type { PlanDetalle } from '../types';
@@ -14,8 +14,8 @@ vi.mock('../hooks/usePlanById', () => ({
 vi.mock('../hooks/useDeletePlan', () => ({
   useDeletePlan: vi.fn<typeof import('../hooks/useDeletePlan').useDeletePlan>(),
 }));
-vi.mock('../../auth/hooks/useCan', () => ({
-  useCan: vi.fn<typeof import('../../auth/hooks/useCan').useCan>(),
+vi.mock('../../auth', () => ({
+  useCan: vi.fn<typeof import('../../auth').useCan>(),
 }));
 
 const detalle: PlanDetalle = {
