@@ -30,7 +30,12 @@ export const navigationByRole: readonly {
   {
     role: 'Alumno',
     destinations: [
-      { path: '/entrenar', label: 'Entrenar', icon: Dumbbell },
+      {
+        path: '/entrenar',
+        label: 'Entrenar',
+        icon: Dumbbell,
+        permission: 'entrenamiento:crear',
+      },
       { path: '/mi-plan', label: 'Mi plan', icon: ClipboardList },
       { path: '/historial', label: 'Historial', icon: History },
       { path: '/seguimiento', label: 'Seguimiento', icon: ChartNoAxesCombined },
@@ -64,9 +69,11 @@ export function getVisibleDestinations(
   if (!user) return [];
 
   const navigation = navigationByRole.find(({ role }) => role === user.rol);
-  const destinations = (navigation?.destinations ?? []).filter(
-    (destination) =>
-      !destination.permission || hasPermission(user, destination.permission),
-  );
-  return [home, ...destinations];
+  const destinations: readonly Destination[] = navigation?.destinations ?? [];
+  return [
+    home,
+    ...destinations.filter(
+      ({ permission }) => !permission || hasPermission(user, permission),
+    ),
+  ];
 }
