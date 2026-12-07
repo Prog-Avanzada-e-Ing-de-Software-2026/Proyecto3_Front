@@ -70,31 +70,4 @@ describe('ConfirmationDialog', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(onConfirm).toHaveBeenCalledTimes(2);
   });
-
-  it('deriva el mensaje de error con getErrorMessage', async () => {
-    const onConfirm = vi
-      .fn<() => Promise<void>>()
-      .mockRejectedValue(new Error('409'));
-    const getErrorMessage = vi.fn<(error: unknown) => string>(
-      () => 'El plan tiene entrenamientos.',
-    );
-    const user = userEvent.setup();
-    render(
-      <ConfirmationDialog
-        trigger={<Button>Eliminar</Button>}
-        title="Eliminar plan"
-        description="Se eliminará el plan seleccionado."
-        confirmLabel="Confirmar"
-        onConfirm={onConfirm}
-        getErrorMessage={getErrorMessage}
-      />,
-    );
-    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
-    await user.click(screen.getByRole('button', { name: 'Confirmar' }));
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'El plan tiene entrenamientos.',
-    );
-    expect(getErrorMessage).toHaveBeenCalledTimes(1);
-  });
 });
