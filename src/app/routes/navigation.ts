@@ -11,11 +11,14 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { NombreRol, SesionOtorgada } from '../../features/auth/auth.types';
+import { hasPermission } from '../../permissions/hasPermission';
+import type { Permission } from '../../permissions/permissions';
 
 interface Destination {
   path: string;
   label: string;
   icon: LucideIcon;
+  permission?: Permission;
 }
 
 const home: Destination = { path: '/', label: 'Inicio', icon: House };
@@ -24,7 +27,12 @@ export const navigationByRole = [
   {
     role: 'Alumno',
     destinations: [
-      { path: '/entrenar', label: 'Entrenar', icon: Dumbbell },
+      {
+        path: '/entrenar',
+        label: 'Entrenar',
+        icon: Dumbbell,
+        permission: 'entrenamiento:crear',
+      },
       { path: '/mi-plan', label: 'Mi plan', icon: ClipboardList },
       { path: '/historial', label: 'Historial', icon: History },
       { path: '/seguimiento', label: 'Seguimiento', icon: ChartNoAxesCombined },
@@ -60,5 +68,11 @@ export function getVisibleDestinations(
   if (!user) return [];
 
   const navigation = navigationByRole.find(({ role }) => role === user.rol);
-  return [home, ...(navigation?.destinations ?? [])];
+  const destinations: readonly Destination[] = navigation?.destinations ?? [];
+  return [
+    home,
+    ...destinations.filter(
+      ({ permission }) => !permission || hasPermission(user, permission),
+    ),
+  ];
 }

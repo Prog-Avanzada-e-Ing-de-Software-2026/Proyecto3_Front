@@ -13,7 +13,7 @@ function renderLayout(path: string) {
           id: 1,
           email: 'alumno@example.test',
           rol: 'Alumno',
-          permisos: [],
+          permisos: ['entrenamiento:crear'],
         },
         isLoading: false,
         error: null,

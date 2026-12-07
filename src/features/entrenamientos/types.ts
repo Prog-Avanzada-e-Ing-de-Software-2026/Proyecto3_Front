@@ -34,3 +34,16 @@ export interface EntrenamientoDetalle extends EntrenamientoResumen {
 export interface UltimaCargaResponse {
   ultimaCarga: { fecha: string; series: SerieRealizada[] } | null;
 }
+
+/**
+ * Cuerpo que recibe el backend en POST /api/entrenamientos.
+ * El caso mínimo lleva un ejercicio y una serie con cantidad.
+ * Ejemplo: { ejercicios: [{ ejercicioId: 9, series: [{ cantidad: 8 }] }] }
+ */
+export interface CrearEntrenamientoRequest {
+  ejercicios: {
+    ejercicioId: number;
+    series: { cantidad: number; peso?: number }[];
+  }[];
+  comentario?: string;
+}

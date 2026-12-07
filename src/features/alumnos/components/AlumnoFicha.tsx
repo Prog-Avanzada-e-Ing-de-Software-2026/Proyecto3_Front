@@ -4,6 +4,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
+import { HistorialEntrenamientosTable } from '../../entrenamientos';
 import {
   PlanBuilderForm,
   PlanDetalleSection,
@@ -133,10 +134,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
         ))}
 
       {tab === 'entrenamientos' && (
-        <EmptyState
-          title="Entrenamientos"
-          description="La consulta de entrenamientos del alumno todavía no está implementada."
-        />
+        <HistorialEntrenamientosTable alumnoId={alumno.id} />
       )}
 
       {tab === 'seguimiento' && (
