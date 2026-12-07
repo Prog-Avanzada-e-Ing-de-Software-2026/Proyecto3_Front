@@ -185,14 +185,12 @@ describe('application navigation', () => {
     );
   });
 
-  it('opens a pending destination for the matching role', async () => {
+  it('HU 8 blocks direct access and hides Entrenar without permission', async () => {
     renderApp('/entrenar');
-    expect(
-      await screen.findByRole('heading', { name: 'Entrenar' }),
-    ).toBeVisible();
-    expect(
-      screen.getByText('Esta sección estará disponible próximamente.'),
-    ).toBeVisible();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No tenés permiso para registrar entrenamientos.',
+    );
+    expect(screen.queryByRole('link', { name: 'Entrenar' })).toBeNull();
   });
 
   it('does not grant Profesor access to the Catálogo route', async () => {
