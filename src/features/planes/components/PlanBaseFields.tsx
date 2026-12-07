@@ -30,6 +30,7 @@ interface PlanBaseFieldsProps {
   copiaPlanId?: number;
   onCopiaChange: (id?: number) => void;
   copia?: { numeroPlan: number; objetivo: string };
+  modoEdicion?: boolean;
 }
 
 export function PlanBaseFields({
@@ -41,6 +42,7 @@ export function PlanBaseFields({
   copiaPlanId,
   onCopiaChange,
   copia,
+  modoEdicion = false,
 }: PlanBaseFieldsProps) {
   const {
     register,
@@ -64,6 +66,7 @@ export function PlanBaseFields({
                 name={field.name}
                 value={field.value ? String(field.value) : undefined}
                 onValueChange={(valor) => field.onChange(Number(valor))}
+                disabled={modoEdicion}
               >
                 <SelectTrigger
                   id="plan-alumno"
@@ -213,12 +216,14 @@ export function PlanBaseFields({
 
         <ComentarioField />
 
-        <CopiaOrigenField
-          planes={planes}
-          copiaPlanId={copiaPlanId}
-          copia={copia}
-          onChange={onCopiaChange}
-        />
+        {!modoEdicion && (
+          <CopiaOrigenField
+            planes={planes}
+            copiaPlanId={copiaPlanId}
+            copia={copia}
+            onChange={onCopiaChange}
+          />
+        )}
       </div>
     </Card>
   );

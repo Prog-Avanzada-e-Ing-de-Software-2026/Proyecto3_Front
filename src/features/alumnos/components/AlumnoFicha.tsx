@@ -4,6 +4,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
 import { HistorialEntrenamientosTable } from '../../entrenamientos';
+import type { PlanDetalle } from '../../planes';
 import {
   PlanBuilderForm,
   PlanDetalleSection,
@@ -13,7 +14,7 @@ import {
 } from '../../planes';
 
 type Tab = 'plan' | 'entrenamientos' | 'seguimiento';
-type VistaPlan = 'historial' | 'detalle' | 'crear';
+type VistaPlan = 'historial' | 'detalle' | 'crear' | 'editar';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'plan', label: 'Plan' },
@@ -30,6 +31,8 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [tab, setTab] = useState<Tab>('plan');
   const [vista, setVista] = useState<VistaPlan>('historial');
   const [planId, setPlanId] = useState<number | undefined>();
+  const [planAEditar, setPlanAEditar] = useState<PlanDetalle | undefined>();
+  const [mensajeExito, setMensajeExito] = useState<string | undefined>();
   // Alcance del MVP: los selectores de la ficha cargan sólo la primera página
   // (100 registros), así que los alumnos u objetivos posteriores no son
   // seleccionables. Deuda técnica: migrar a selectores con búsqueda/paginación
@@ -41,7 +44,28 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
 
   function volverAlHistorial() {
     setPlanId(undefined);
+    setPlanAEditar(undefined);
+    setMensajeExito(undefined);
     setVista('historial');
+  }
+
+  function cancelarEdicion() {
+    setPlanAEditar(undefined);
+    setMensajeExito(undefined);
+    setVista('detalle');
+  }
+
+  function guardarEdicion() {
+    setPlanAEditar(undefined);
+    setMensajeExito('Plan modificado correctamente');
+    setVista('detalle');
+  }
+
+  function abrirEdicion(plan: PlanDetalle) {
+    setPlanAEditar(plan);
+    setPlanId(plan.id);
+    setMensajeExito(undefined);
+    setVista('editar');
   }
 
   return (
@@ -93,8 +117,22 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             planes={planes}
             onCancel={volverAlHistorial}
           />
+        ) : vista === 'editar' && planAEditar !== undefined ? (
+          <PlanBuilderForm
+            alumno={alumno}
+            alumnos={alumnos}
+            planes={planes}
+            initialPlan={planAEditar}
+            onCancel={cancelarEdicion}
+            onGuardado={guardarEdicion}
+          />
         ) : vista === 'detalle' && planId !== undefined ? (
-          <PlanDetalleSection planId={planId} onVolver={volverAlHistorial} />
+          <PlanDetalleSection
+            planId={planId}
+            onVolver={volverAlHistorial}
+            onModificar={alumno.activo ? abrirEdicion : undefined}
+            mensajeExito={mensajeExito}
+          />
         ) : (
           <>
             <PlanVigenteSection alumnoId={alumno.id} />
@@ -102,9 +140,17 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
               alumnoId={alumno.id}
               onVerPlan={(id) => {
                 setPlanId(id);
+                setMensajeExito(undefined);
                 setVista('detalle');
               }}
-              onCrear={alumno.activo ? () => setVista('crear') : undefined}
+              onCrear={
+                alumno.activo
+                  ? () => {
+                      setMensajeExito(undefined);
+                      setVista('crear');
+                    }
+                  : undefined
+              }
             />
           </>
         ))}

@@ -50,6 +50,22 @@ export interface EjercicioDelPlanDetalle {
   foto: string | null;
 }
 
+export interface ModificarPlanDia {
+  id?: number;
+  fuerza: number[];
+}
+
+export interface ModificarPlanRequest {
+  fechaDesde: string;
+  cantidadSemanas: number;
+  objetivoId: number;
+  comentario?: string;
+  movilidad: number[];
+  core: number[];
+  dias: ModificarPlanDia[];
+  prescripcionesSemanales: CrearPlanPrescripcion[];
+}
+
 export interface PlanDetalle {
   id: number;
   numeroPlan: number;
@@ -62,7 +78,7 @@ export interface PlanDetalle {
   objetivo: { id: number; nombre: string };
   movilidad: EjercicioDelPlanDetalle[];
   core: EjercicioDelPlanDetalle[];
-  dias: { orden: number; ejercicios: EjercicioDelPlanDetalle[] }[];
+  dias: { id: number; orden: number; ejercicios: EjercicioDelPlanDetalle[] }[];
   prescripcionesSemanales: {
     nroSemana: number;
     series: number;
@@ -70,4 +86,5 @@ export interface PlanDetalle {
     rir: number | null;
     segundosDeDescanso: number | null;
   }[];
+  situacion: SituacionPlan;
 }

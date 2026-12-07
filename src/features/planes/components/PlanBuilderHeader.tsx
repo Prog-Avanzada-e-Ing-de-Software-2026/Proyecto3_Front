@@ -6,12 +6,14 @@ interface PlanBuilderHeaderProps {
   isPending: boolean;
   cargandoCopia: boolean;
   onCancel?: () => void;
+  titulo?: string;
 }
 
 export function PlanBuilderHeader({
   isPending,
   cargandoCopia,
   onCancel,
+  titulo = 'Nuevo plan',
 }: PlanBuilderHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -33,7 +35,7 @@ export function PlanBuilderHeader({
             </Link>
           </Button>
         )}
-        <h1 className="text-2xl font-bold">Nuevo plan</h1>
+        <h1 className="text-2xl font-bold">{titulo}</h1>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isPending || cargandoCopia}>

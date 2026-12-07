@@ -9,6 +9,12 @@ import { PlanDetalleSection } from './PlanDetalleSection';
 vi.mock('../hooks/usePlanById', () => ({
   usePlanById: vi.fn<typeof usePlanById>(),
 }));
+vi.mock('../../auth/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 1, permisos: ['plan:editar'] },
+    isLoading: false,
+  }),
+}));
 
 const detalle: PlanDetalle = {
   id: 9,
@@ -24,6 +30,7 @@ const detalle: PlanDetalle = {
   core: [],
   dias: [],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
 
 function consulta(overrides: Record<string, unknown> = {}) {

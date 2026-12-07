@@ -32,7 +32,10 @@ function aEjercicio(detalle: EjercicioDelPlanDetalle): Ejercicio {
   };
 }
 
-export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
+export function valoresDesdePlan(
+  plan: PlanDetalle,
+  opciones: { modoEdicion?: boolean } = {},
+): PlanFormValues {
   const prescripciones = plan.prescripcionesSemanales.map((prescripcion) => ({
     series: prescripcion.series,
     cantidadObjetivo: prescripcion.cantidadObjetivo,
@@ -43,7 +46,7 @@ export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
   }));
 
   return {
-    fechaDesde: '',
+    fechaDesde: opciones.modoEdicion ? plan.fechaDesde : '',
     cantidadSemanas: prescripciones.length || 4,
     alumnoId: plan.alumno.id,
     objetivoId: plan.objetivo.id,
@@ -52,6 +55,7 @@ export function valoresDesdePlan(plan: PlanDetalle): PlanFormValues {
     core: plan.core.map(aEjercicio),
     dias: plan.dias.length
       ? plan.dias.map((dia) => ({
+          diaId: dia.id,
           fuerza: dia.ejercicios.map(aEjercicio),
         }))
       : [{ fuerza: [] }],

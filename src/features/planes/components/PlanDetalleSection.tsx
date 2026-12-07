@@ -5,20 +5,27 @@ import {
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
+import { useCan } from '../../auth/hooks/useCan';
 import { ApiError } from '../../../lib/apiError';
 import { usePlanById } from '../hooks/usePlanById';
 import { PlanDetalle } from './PlanDetalle';
+import type { PlanDetalle as PlanDetalleModel } from '../types';
 
 interface PlanDetalleSectionProps {
   planId: number;
   onVolver?: () => void;
+  onModificar?: (plan: PlanDetalleModel) => void;
+  mensajeExito?: string;
 }
 
 export function PlanDetalleSection({
   planId,
   onVolver,
+  onModificar,
+  mensajeExito,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
+  const canEditar = useCan('plan:editar');
 
   if (isLoading) {
     return <output className="block">Cargando plan…</output>;
@@ -64,8 +71,16 @@ export function PlanDetalleSection({
 
   if (!data) return null;
 
+  const mostrarModificar =
+    onModificar !== undefined && data.situacion !== 'finalizado' && canEditar;
+
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
+      {mensajeExito && (
+        <Alert>
+          <AlertTitle>{mensajeExito}</AlertTitle>
+        </Alert>
+      )}
       {onVolver && (
         <div>
           <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
@@ -74,6 +89,17 @@ export function PlanDetalleSection({
         </div>
       )}
       <PlanDetalle plan={data} />
+      {mostrarModificar && (
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onModificar(data)}
+          >
+            Modificar
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

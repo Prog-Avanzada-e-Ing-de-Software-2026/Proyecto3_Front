@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FormProvider,
   useFieldArray,
   useForm,
   useWatch,
 } from 'react-hook-form';
-import { valoresIniciales } from './plan-copy';
+import { valoresIniciales, valoresDesdePlan } from './plan-copy';
 import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
@@ -15,7 +15,7 @@ import {
   prescripcionPorDefecto,
   type PlanFormValues,
 } from '../schemas/plan.schema';
-import type { AlumnoSeleccionable, PlanListado } from '../types';
+import type { AlumnoSeleccionable, PlanDetalle, PlanListado } from '../types';
 import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
 import { PlanBuilderHeader } from './PlanBuilderHeader';
@@ -29,6 +29,8 @@ interface PlanBuilderFormProps {
   planes?: readonly PlanListado[];
   copiaPlanId?: number;
   onCancel?: () => void;
+  initialPlan?: PlanDetalle;
+  onGuardado?: () => void;
 }
 
 export function PlanBuilderForm({
@@ -37,13 +39,18 @@ export function PlanBuilderForm({
   planes = [],
   copiaPlanId: copiaPlanIdInicial,
   onCancel,
+  initialPlan,
+  onGuardado,
 }: PlanBuilderFormProps) {
+  const modoEdicion = initialPlan !== undefined;
   const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
     copiaPlanIdInicial,
   );
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: valoresIniciales(alumno.id),
+    defaultValues: modoEdicion
+      ? valoresDesdePlan(initialPlan, { modoEdicion: true })
+      : valoresIniciales(alumno.id),
   });
   const {
     control,
@@ -138,9 +145,19 @@ export function PlanBuilderForm({
     core,
     setValue,
   });
-  const { submit, isPending, registrado } = usePlanSubmit(setError);
+  const { submit, isPending, registrado } = usePlanSubmit(setError, {
+    planId: initialPlan?.id,
+  });
   const alumnoSeleccionado =
     alumnos.find((item) => item.id === alumnoIdSeleccionado) ?? alumno;
+
+  const notificado = useRef(false);
+  useEffect(() => {
+    if (registrado && onGuardado && !notificado.current) {
+      notificado.current = true;
+      onGuardado();
+    }
+  }, [registrado, onGuardado]);
 
   return (
     <FormProvider {...form}>
@@ -153,6 +170,7 @@ export function PlanBuilderForm({
           isPending={isPending}
           cargandoCopia={cargandoCopia}
           onCancel={onCancel}
+          titulo={modoEdicion ? 'Modificar plan' : 'Nuevo plan'}
         />
 
         <PlanBuilderMessages
@@ -162,6 +180,7 @@ export function PlanBuilderForm({
           errorRoot={errors.root?.message}
           registrado={registrado}
           alumnoNombre={alumnoSeleccionado.nombre}
+          modoEdicion={modoEdicion}
         />
 
         <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
@@ -174,6 +193,7 @@ export function PlanBuilderForm({
             copiaPlanId={copiaPlanId}
             onCopiaChange={cambiarCopia}
             copia={copia}
+            modoEdicion={modoEdicion}
           />
 
           <div className="grid content-start gap-4">
@@ -198,8 +218,12 @@ export function PlanBuilderForm({
                 fuerza: dia.fuerza,
               }))}
               indiceActivo={diaActivo}
-              onActivar={setDiaActivo}
+              onActivar={(indice) => setDiaActivo(indice)}
               onAgregarDia={agregarDia}
+              onMoverDia={(desde, hasta) => {
+                dias.move(desde, hasta);
+                setDiaActivo(hasta);
+              }}
               movilidad={movilidadActual}
               core={coreActual}
               onAgregarEjercicio={agregarEjercicioAlDia}

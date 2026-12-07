@@ -73,6 +73,7 @@ export const planFormSchema = z
     dias: z
       .array(
         z.object({
+          diaId: z.number().int().positive().optional(),
           fuerza: z
             .array(ejerciciosSeleccionadosSchema)
             .min(1, 'Cada día necesita al menos un ejercicio de fuerza.'),

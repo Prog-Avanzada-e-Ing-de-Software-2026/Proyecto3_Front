@@ -22,7 +22,7 @@ vi.mock('../../alumnos', () => ({
   usePerfilAlumno: vi.fn<typeof usePerfilAlumno>(),
 }));
 vi.mock('../../auth/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { id: 1 } }),
+  useAuth: () => ({ user: { id: 1, permisos: [] }, isLoading: false }),
 }));
 
 const vigente: PlanListado = {
@@ -61,6 +61,7 @@ const detalle: PlanDetalle = {
   core: [],
   dias: [],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
 
 function consultaPlanes(items: PlanListado[]) {

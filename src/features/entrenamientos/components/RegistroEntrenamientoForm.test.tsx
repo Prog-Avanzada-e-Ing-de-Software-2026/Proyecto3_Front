@@ -6,49 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { ApiError } from '../../../lib/apiError';
 import { mockNativeDialog } from '../../../test/mockNativeDialog';
-import type { PlanDetalle } from '../../planes';
 import type { CrearEntrenamientoRequest } from '../types';
 import { RegistroEntrenamientoForm } from './RegistroEntrenamientoForm';
-
-const sentadilla = {
-  id: 9,
-  nombre: 'Sentadilla',
-  unidad: 'repeticiones',
-  categoria: 'Fuerza',
-};
-const ejercicio = {
-  ejercicioId: 9,
-  nombre: 'Sentadilla',
-  orden: 1,
-  foto: null,
-};
-const plan: PlanDetalle = {
-  id: 1,
-  numeroPlan: 2,
-  fechaDesde: '2026-12-01',
-  fechaHasta: '2026-12-28',
-  fechaRegistro: '2026-11-30T12:00:00Z',
-  comentario: null,
-  alumno: { id: 42, nombre: 'Alumno de prueba' },
-  profesorId: 1,
-  objetivo: { id: 1, nombre: 'Fuerza' },
-  movilidad: [],
-  core: [],
-  dias: [{ orden: 1, ejercicios: [ejercicio] }],
-  prescripcionesSemanales: [],
-};
-const estocada = {
-  ...sentadilla,
-  id: 11,
-  nombre: 'Estocada',
-  foto: '/foto-estocada.png',
-};
-const page = (items: unknown[]) => ({
-  items,
-  page: 1,
-  limit: 10,
-  totalPages: 1,
-});
+import {
+  estocada,
+  page,
+  plan,
+  sentadilla,
+} from './RegistroEntrenamientoForm.fixtures';
 
 function renderForm() {
   const client = new QueryClient({
