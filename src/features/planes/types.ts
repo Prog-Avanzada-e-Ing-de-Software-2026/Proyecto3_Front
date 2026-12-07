@@ -71,3 +71,15 @@ export interface PlanDetalle {
     segundosDeDescanso: number | null;
   }[];
 }
+
+export type SeguimientoEstado = 'sin_plan' | 'por_terminar';
+
+export interface SeguimientoAlumno {
+  alumno: { id: number; nombre: string };
+  estado: SeguimientoEstado;
+  fechaFin: string | null;
+}
+
+export interface SeguimientoResponse {
+  items: SeguimientoAlumno[];
+}

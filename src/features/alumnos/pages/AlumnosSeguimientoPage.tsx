@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '../../../components/ui/Alert';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { EmptyState } from '../../../components/ui/EmptyState';
+import { Input } from '../../../components/ui/Input';
+import { Field, FieldLabel } from '../../../components/ui/forms/Field';
+import { Table } from '../../../components/ui/Table';
+import { useCan } from '../../auth/hooks/useCan';
+import { useAlumnosSeguimiento } from '../../planes';
+import { ApiError } from '../../../lib/apiError';
+
+function formatFechaFin(fechaFin: string | null): string {
+  if (!fechaFin) return '—';
+  const iso = fechaFin.slice(0, 10);
+  const [year, month, day] = iso.split('-');
+  if (!year || !month || !day) return '—';
+  return `${day}/${month}/${year}`;
+}
+
+export function AlumnosSeguimientoPage() {
+  const can = useCan('plan:consultar');
+  const [dias, setDias] = useState(7);
+  const { data, isLoading, isError, error, refetch } =
+    useAlumnosSeguimiento(dias, can);
+
+  function handleDiasChange(rawValue: string) {
+    const parsed = Number.parseInt(rawValue, 10);
+    if (
+      Number.isInteger(parsed) &&
+      parsed >= 1 &&
+      String(parsed) === rawValue
+    ) {
+      setDias(parsed);
+    }
+  }
+
+  if (!can) {
+    return (
+      <>
+        <h1 className="mb-5 text-2xl font-bold">
+          Alumnos sin plan o por vencer
+        </h1>
+        <Alert variant="destructive">
+          <AlertTitle>Acceso denegado</AlertTitle>
+          <AlertDescription>
+            No tenés permisos para consultar esta sección.
+          </AlertDescription>
+        </Alert>
+      </>
+    );
+  }
+
+  const items = data?.items ?? [];
+  const isAccessError =
+    error instanceof ApiError && (error.status === 401 || error.status === 403);
+
+  return (
+    <>
+      <h1 className="mb-5 text-2xl font-bold">Alumnos sin plan o por vencer</h1>
+
+      <Field className="mb-5 w-full max-w-xs">
+        <FieldLabel htmlFor="seguimiento-dias">Horizonte de días</FieldLabel>
+        <Input
+          id="seguimiento-dias"
+          type="number"
+          min={1}
+          step={1}
+          value={dias}
+          onChange={(event) => handleDiasChange(event.target.value)}
+        />
+      </Field>
+
+      {isLoading && <output className="block">Cargando alumnos…</output>}
+
+      {isError && (
+        <Alert variant="destructive">
+          <AlertTitle>
+            {isAccessError
+              ? 'Acceso denegado o sesión expirada'
+              : 'No se pudieron cargar los alumnos'}
+          </AlertTitle>
+          <AlertDescription className="grid gap-2">
+            <span>
+              {isAccessError
+                ? 'Verificá tu sesión o permisos e intentá de nuevo.'
+                : (error instanceof Error && error.message) ||
+                  'Volvé a intentar en unos segundos.'}
+            </span>
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Reintentar
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {!isLoading && !isError && items.length === 0 && (
+        <EmptyState title="Sin alumnos en seguimiento" />
+      )}
+
+      {!isLoading && !isError && items.length > 0 && (
+        <Table
+          caption="Alumnos en seguimiento"
+          headers={['Alumno', 'Estado', 'Fecha de fin']}
+          rows={items.map((item) => ({
+            id: item.alumno.id,
+            cells: [
+              item.alumno.nombre,
+              item.estado === 'sin_plan' ? (
+                <Badge key="estado" variant="destructive">
+                  Sin plan
+                </Badge>
+              ) : (
+                <Badge key="estado" variant="secondary">
+                  Por terminar
+                </Badge>
+              ),
+              formatFechaFin(item.fechaFin),
+            ],
+          }))}
+        />
+      )}
+    </>
+  );
+}
