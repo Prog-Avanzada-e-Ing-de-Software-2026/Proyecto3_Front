@@ -3,7 +3,7 @@
 ## 1. Origen propio
 
 - [x] 1.1 Reemplazar la copia desde la página de planes por un select «Copiar de» dentro del constructor, alimentado por el listado general del profesor que el backend filtra por autor.
-- [x] 1.2 Pasar los planes propios desde `AlumnoFicha` a `PlanBuilderForm` y ofrecer «— desde cero —» como opción inicial; no se usa `useCan` ni una página de planes separada.
+- [x] 1.2 Pasar los planes visibles desde `AlumnoFicha` a `PlanBuilderForm` y ofrecer «— desde cero —» como opción inicial; no se usa `useCan` ni una página de planes separada.
 
 ## 2. Precarga del constructor
 
@@ -22,7 +22,7 @@
 
 ## Evidencia
 
-- 1.1-1.2: `CopiaOrigenField` y `PlanBuilderForm` con el select de planes propios.
+- 1.1-1.2: `CopiaOrigenField` y `PlanBuilderForm` con el select de planes visibles.
 - 2.1-2.4: `PlanBuilderForm.copia.test.tsx` (precarga, 6 semanas, origen fallido) y `plan-copy.test.ts` (nulos y comentario).
 - 3.1: `PlanBuilderForm.copia.test.tsx` verifica que el body no incluye `copiaPlanId`.
 - 4.1: typecheck, lint, tests, build, formato y OpenSpec en verde.

@@ -22,9 +22,9 @@ Ver `proposal.md`. El backend implementa `POST /api/planes` y las lecturas de ap
 
 ### D2. Constructor
 
-`PlanBuilderForm` recibe el alumno seleccionado, la lista de alumnos asignados para el selector, los planes propios para la copia y un `onCancel` que vuelve al historial de la ficha. El encabezado vive en `PlanBuilderHeader`.
+`PlanBuilderForm` recibe el alumno seleccionado, la lista de alumnos asignados para el selector, los planes visibles para la copia y un `onCancel` que vuelve al historial de la ficha. El encabezado vive en `PlanBuilderHeader`.
 
-`CopiaOrigenField` es un select de planes propios; al elegir uno, `usePlanCopia` carga el detalle y precarga el formulario. La fecha de inicio queda vacía. La copia no envía el id del origen.
+`CopiaOrigenField` es un select de planes visibles; al elegir uno, `usePlanCopia` carga el detalle y precarga el formulario. La fecha de inicio queda vacía. La copia no envía el id del origen.
 
 ### D3. Validación y contrato
 
@@ -45,5 +45,5 @@ El formulario conserva el ejercicio elegido con nombre y foto para mostrarlo; el
 
 ## Risks / Trade-offs
 
-- **Copiar un plan:** el select solo ofrece planes del profesor, que el backend filtra por autor; así se mantiene RN-13 sin comparar perfiles en el cliente.
+- **Copiar un plan:** el select ofrece los planes visibles de los alumnos asignados, sin filtrar por autor en el cliente.
 - **Formulario largo:** se mantiene en una sola vista con secciones; si crece, se parte por bloque.

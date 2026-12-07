@@ -57,7 +57,7 @@ export function CopiaOrigenField({
         </SelectContent>
       </Select>
       <FieldDescription id="plan-copiar-ayuda">
-        Elegí un plan propio para copiar su estructura y prescripciones. La
+        Elegí un plan visible para copiar su estructura y prescripciones. La
         fecha de inicio queda vacía.
       </FieldDescription>
     </Field>

@@ -10,9 +10,9 @@ Ver `proposal.md`. El backend expone `GET /api/planes/:planId` y `POST /api/plan
 
 ### D1. Origen seguro
 
-El constructor recibe los planes propios desde el listado general del profesor (`GET /api/planes`), que el backend filtra por autor y alumnos asignados. `CopiaOrigenField` los ofrece en un select «Copiar de»; «— desde cero —» es la opción inicial. El origen nunca se envía al backend.
+El constructor recibe los planes visibles desde el listado general del profesor (`GET /api/planes`), que el backend filtra por alumnos asignados, sin importar el autor. `CopiaOrigenField` los ofrece en un select «Copiar de»; «— desde cero —» es la opción inicial. El origen nunca se envía al backend.
 
-Así se mantiene RN-13 sin depender del id del perfil del profesor en la sesión.
+Así el origen no depende del id del perfil del profesor en la sesión.
 
 ### D2. Carga y precarga
 
@@ -39,4 +39,4 @@ El envío usa el alta normal y no incluye `copiaPlanId`. La fecha vacía la dete
 ## Risks / Trade-offs
 
 - **Origen nulo:** si el plan no se puede cargar, se ofrece empezar desde cero en lugar de bloquear el constructor.
-- **Lista de orígenes:** el select usa la primera página de planes propios (hasta 100); el origen elegido se conserva aunque no esté en esa página.
+- **Lista de orígenes:** el select usa la primera página de planes visibles (hasta 100); el origen elegido se conserva aunque no esté en esa página.

@@ -35,4 +35,4 @@ Ninguna. El alta y el listado general no cambian.
 ## Fuera de alcance
 
 - Historial de entrenamientos: sigue en `/historial` y no forma parte de este cambio.
-- Copia desde el historial: se resuelve en el constructor con un select de planes propios.
+- Copia desde el historial: se resuelve en el constructor con un select de planes visibles.

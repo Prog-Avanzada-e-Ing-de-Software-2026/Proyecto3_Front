@@ -20,7 +20,7 @@
 ## 4. Constructor dentro de la ficha
 
 - [x] 4.1 Renderizar el constructor dentro de `AlumnoFicha` para el alumno seleccionado, sin una ruta `/planes`; mostrar el estado «alumno no disponible» cuando no corresponda.
-- [x] 4.2 Implementar `PlanBaseFields` con alumno, objetivo, fecha desde, duración, días y «Copiar de» como select de planes propios; probar validación y estados del catálogo.
+- [x] 4.2 Implementar `PlanBaseFields` con alumno, objetivo, fecha desde, duración, días y «Copiar de» como select de planes visibles; probar validación y estados del catálogo.
 - [x] 4.3 Implementar `BloqueEjercicios` con `EjercicioSelector` («+ Ejercicio», búsqueda, paginación y selección), lista numerada y papelera; probar búsqueda, selección, orden y eliminación.
 - [x] 4.4 Implementar `DiasFuerzaEditor` con pestañas de día, cantidad de 1 a 5 y bloque de fuerza del día activo; probar los límites.
 - [x] 4.5 Prevenir ejercicios repetidos en el mismo día (movilidad + core + fuerza) y permitir el mismo ejercicio en días distintos; probar ambos casos.
@@ -28,7 +28,7 @@
 - [x] 4.7 Integrar «Guardar»/«Cancelar» en `PlanBuilderHeader`, estado pendiente sin doble envío, confirmación y mensajes por código (`PLAN_SOLAPADO`, `ALUMNO_NO_ACTIVO`, `403`, red).
 - [x] 4.8 Permitir cambiar el alumno entre los asignados y usar el `alumnoId` del formulario en el alta; probar el cambio sin perder la estructura.
 - [x] 4.9 Permitir reordenar arrastrando la fila y quitar con la papelera, sin cruzar bloques; probar el orden enviado y los extremos.
-- [x] 4.10 Elegir un plan propio como origen de copia desde el constructor; precargar estructura y prescripciones, dejar la fecha vacía y no enviar el id del origen.
+- [x] 4.10 Elegir un plan visible como origen de copia desde el constructor; precargar estructura y prescripciones, dejar la fecha vacía y no enviar el id del origen.
 
 ## 5. Verificación
 

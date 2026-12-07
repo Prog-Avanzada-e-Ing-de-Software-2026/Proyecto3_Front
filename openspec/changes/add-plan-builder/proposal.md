@@ -11,7 +11,7 @@ La HU 1 exige que un profesor registre un plan de entrenamiento para un alumno a
 - Mostrar los alumnos asignados en `Mis alumnos` y abrir la ficha del alumno.
 - Renderizar el constructor dentro de la ficha, con fecha de inicio, 4 a 12 semanas, objetivo, comentario, movilidad, core, 1 a 5 días de fuerza y una prescripción por semana.
 - Enviar el plan con `POST /api/planes`, informar el resultado y reflejar los errores de validación, autorización y conflicto.
-- Permitir copiar un plan propio desde el mismo constructor, sin una página de planes separada.
+- Permitir copiar un plan visible desde el mismo constructor, sin una página de planes separada.
 
 ## Capabilities
 
