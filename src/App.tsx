@@ -20,6 +20,7 @@ import {
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MiPlanPage } from './features/planes/pages/MiPlanPage';
 import { MisAlumnosPage } from './features/alumnos';
+import { ProfesoresPage } from './features/profesores/pages/ProfesoresPage';
 
 function HomeRoute() {
   const { user } = useAuth();
@@ -68,7 +69,9 @@ export default function App() {
                   key={path}
                   path={path}
                   element={
-                    path === '/mi-plan' ? (
+                    path === '/profesores' ? (
+                      <ProfesoresPage />
+                    ) : path === '/mi-plan' ? (
                       <MiPlanPage />
                     ) : path === '/mis-alumnos' ? (
                       <MisAlumnosPage />
