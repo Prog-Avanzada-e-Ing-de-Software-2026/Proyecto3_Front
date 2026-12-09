@@ -12,6 +12,7 @@ import { ConfirmRestauracionPage } from './features/auth/pages/ConfirmRestauraci
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { MiCuentaPage } from './features/auth/pages/MiCuentaPage';
 import { HistorialAlumnoPage } from './features/entrenamientos/pages/HistorialAlumnoPage';
+import { RegistrarEntrenamientoPage } from './features/entrenamientos/pages/RegistrarEntrenamientoPage';
 import { RequestRestauracionPage } from './features/auth/pages/RequestRestauracionPage';
 import {
   confirmRestauracionPath,
@@ -71,6 +72,9 @@ export default function App() {
                   element={
                     path === '/profesores' ? (
                       <ProfesoresPage />
+                    ) :
+                    path === '/entrenar' ? (
+                      <RegistrarEntrenamientoPage />
                     ) : path === '/mi-plan' ? (
                       <MiPlanPage />
                     ) : path === '/mis-alumnos' ? (
