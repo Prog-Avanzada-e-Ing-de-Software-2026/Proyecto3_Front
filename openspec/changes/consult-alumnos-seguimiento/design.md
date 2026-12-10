@@ -2,7 +2,7 @@
 
 ## Enfoque técnico
 
-Pantalla de solo consulta para Profesor que consume `GET /api/planes/seguimiento?dias=N` y lista alumnos con estado `sin_plan` o `por_terminar`. Sigue el flujo `Page → Hook → planesService → lib/api`. La autorización real la valida el backend; el frontend solo oculta.
+Pantalla de solo consulta para Profesor que consume `GET /api/planes/seguimiento?dias=N` y lista alumnos con estado `sin_plan` o `por_terminar`. Sigue el flujo `Page → Hook → planesService → lib/api`. La autorización real la valida el backend; el frontend limita la visibilidad por rol.
 
 ## Decisiones de arquitectura
 
@@ -57,15 +57,15 @@ Service: `getSeguimiento(dias, signal?): Promise<SeguimientoResponse>` → `api.
 
 La ruta **no está montada**: hoy cae en `PlaceholderPage`. `navigation.ts` ya declara el destino de Profesor (correcto). Se agrega el caso `path === '/alumnos-sin-plan-o-por-vencer'` → `<AlumnosSeguimientoPage />` dentro del mapa de `destinations`, junto a `mis-alumnos`.
 
-### Decisión 5 — Visibilidad por permiso `plan:consultar` (solo UI)
+### Decisión 5 — Visibilidad por rol (la autorización la valida el backend)
 
 | Opción | Tradeoff | Decisión |
 |---|---|---|
-| Gate en la página con `useCan('plan:consultar')`; si es `false`, no renderizar datos | Mínimo alcance; `useCan` ya existe | **Elegida** |
-| Confiar solo en `navigation.ts` (supuesto del proposal) | `navigation.ts` filtra **solo por rol**, no por permiso: un Profesor sin `plan:consultar` vería el enlace | Descartada (incorrecta hoy) |
-| Filtro de permiso en `getVisibleDestinations` | Oculta también el enlace; el spec lo exige | **Elegida** |
+| Mostrar la pantalla y el enlace a toda sesión con rol Profesor | Coherente con la navegación, que ya filtra por rol; el backend autoriza cada consulta | **Elegida** |
+| Gate en la página con `useCan('plan:consultar')` | Duplica en el frontend una autorización que el backend ya valida y puede dejar la query deshabilitada detrás de un gate eliminado | Descartada |
+| Filtro de permiso en `getVisibleDestinations` para este destino | Acopla la navegación a permisos que el backend ya decide; el rol Profesor alcanza para mostrar el enlace | Descartada |
 
-`useCan` devuelve `false` mientras carga (no habilita acciones antes de confirmar sesión). El backend valida en cada operación.
+La visibilidad es solo de interfaz. El backend valida `plan:consultar` en cada operación; si la sesión no está autorizada, la consulta responde 401/403 y la pantalla muestra el estado de acceso denegado con «Reintentar». El hook se monta siempre (sin `enabled` atado a un permiso), así que no queda una query deshabilitada detrás de un gate eliminado. `Destination.permission` y el filtro de `getVisibleDestinations` se conservan para el destino `/entrenar` del rol Alumno.
 
 ### Decisión 6 — Sin tests unitarios: verificación manual
 
@@ -111,6 +111,6 @@ No requiere migración. Rollback: revertir el mapeo en `App.tsx` (vuelve a `Plac
 ## Decisiones cerradas
 
 - **Nombrado**: se usan `useAlumnosSeguimiento` y `AlumnosSeguimientoPage`. Los nombres del proposal quedan superados por este design.
-- **Alcance del permiso**: se oculta también el enlace en `navigation.ts` filtrando por `plan:consultar` en `getVisibleDestinations`, además del gate en la página. El spec exige que el enlace no se muestre sin el permiso.
+- **Alcance del permiso**: la pantalla y el enlace son visibles para el rol Profesor; no se agrega un gate `useCan` en la página ni un filtro de permiso para este destino en `navigation.ts`. La autorización de `plan:consultar` la valida el backend en cada consulta y, si falla, se muestra el estado de error de acceso.
 - **Tests**: no se agregan tests unitarios de frontend en este cambio, por decisión explícita del equipo (confirmada por el usuario). La verificación es manual con el checklist de la Decisión 6. Se reconoce la tensión con AGENTS.md §10; la decisión del equipo prevalece.
 - **Formato de `fechaFin`**: `YYYY-MM-DD` según el contrato backend. Se formatea por split de string; si alguna vez llegara un timestamp, se recorta a los 10 primeros caracteres.

@@ -10,7 +10,6 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
 import { Field, FieldLabel } from '../../../components/ui/forms/Field';
 import { Table } from '../../../components/ui/Table';
-import { useCan } from '../../auth/hooks/useCan';
 import { useAlumnosSeguimiento } from '../../planes';
 import { ApiError } from '../../../lib/apiError';
 
@@ -23,10 +22,9 @@ function formatFechaFin(fechaFin: string | null): string {
 }
 
 export function AlumnosSeguimientoPage() {
-  const can = useCan('plan:consultar');
   const [dias, setDias] = useState(7);
   const { data, isLoading, isError, error, refetch } =
-    useAlumnosSeguimiento(dias, can);
+    useAlumnosSeguimiento(dias);
 
   function handleDiasChange(rawValue: string) {
     const parsed = Number.parseInt(rawValue, 10);
@@ -37,22 +35,6 @@ export function AlumnosSeguimientoPage() {
     ) {
       setDias(parsed);
     }
-  }
-
-  if (!can) {
-    return (
-      <>
-        <h1 className="mb-5 text-2xl font-bold">
-          Alumnos sin plan o por vencer
-        </h1>
-        <Alert variant="destructive">
-          <AlertTitle>Acceso denegado</AlertTitle>
-          <AlertDescription>
-            No tenés permisos para consultar esta sección.
-          </AlertDescription>
-        </Alert>
-      </>
-    );
   }
 
   const items = data?.items ?? [];

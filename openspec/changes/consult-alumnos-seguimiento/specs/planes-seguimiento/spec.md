@@ -78,15 +78,23 @@ La pantalla SHALL ser de solo consulta: MUST NOT ofrecer acciones para editar ni
 - **When** revisa las filas de la tabla
 - **Then** no encuentra acciones de editar ni eliminar
 
-### Requirement: Respetar la visibilidad por permiso (HU 5)
+### Requirement: Visibilidad por rol y autorización del backend (HU 5)
 
-La página y su enlace SHALL ser visibles y alcanzables solo con el permiso `plan:consultar`. Esta visibilidad es únicamente de interfaz; la autorización real la valida el backend.
+La pantalla y su enlace SHALL ser visibles y alcanzables para una sesión con rol Profesor, sin exigir un permiso de frontend adicional. La visibilidad es únicamente de interfaz y la autorización real de cada operación la valida el backend; si la consulta es rechazada, la pantalla MUST informarlo mediante el estado de error de acceso.
 
-#### Scenario: Sin permiso plan:consultar
+#### Scenario: Acceso por rol
 
-- **Given** una sesión sin el permiso `plan:consultar`
-- **When** intenta acceder a la pantalla
-- **Then** la aplicación no muestra ni permite alcanzar la pantalla
+- **Given** una sesión con rol Profesor
+- **When** abre la pantalla de seguimiento
+- **Then** la aplicación la muestra y consulta el endpoint
+- **And** el enlace aparece en la navegación del rol
+
+#### Scenario: Sesión sin autorización del backend
+
+- **Given** una consulta que el backend rechaza con 401 o 403
+- **When** se resuelve la consulta
+- **Then** la pantalla muestra el estado de acceso denegado con la acción «Reintentar»
+- **And** no renderiza datos de alumnos
 
 ### Requirement: Verificar de forma manual sin tests unitarios (HU 5)
 

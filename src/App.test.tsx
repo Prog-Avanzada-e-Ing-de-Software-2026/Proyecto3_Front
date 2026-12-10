@@ -195,7 +195,7 @@ describe('application navigation', () => {
 
   it('does not grant Profesor access to the Catálogo route', async () => {
     renderApp('/catalogo', {
-      user: { ...user, rol: 'Profesor', permisos: ['plan:consultar'] },
+      user: { ...user, rol: 'Profesor', permisos: [] },
     });
     expect(
       await screen.findByRole('heading', { name: 'Inicio' }),

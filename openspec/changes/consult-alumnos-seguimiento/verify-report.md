@@ -24,7 +24,7 @@ build_output_hash: sha256:06393012402dee282ea44342a5e0ee5299d1e9c574c40f9e26c6d9
 
 ## 1. Resumen
 
-Los 7 requisitos y los 11 escenarios del delta `specs/planes-seguimiento/spec.md` tienen implementación en el código aplicado, con evidencia `archivo:línea`. Los 4 comandos de verificación se ejecutaron y quedaron en verde: `typecheck` (exit 0, sin salida), `lint` (exit 0, 4 warnings preexistentes y ninguno del cambio), `build` (exit 0) y la suite completa de Vitest bajo Node 24 (36 archivos, 131 tests, 0 fallos). No hay hallazgos CRITICAL. Quedan 4 WARNING y 8 SUGGESTION, de los cuales dos afectan la experiencia observable y exigen confirmación manual en el navegador.
+Los 7 requisitos y los 11 escenarios del delta `specs/planes-seguimiento/spec.md` tienen implementación en el código aplicado, con evidencia `archivo:línea`. Los 4 comandos de verificación se ejecutaron y quedaron en verde: `typecheck` (exit 0, sin salida), `lint` (exit 0, 4 warnings preexistentes y ninguno del cambio), `build` (exit 0) y la suite completa de Vitest bajo Node 24 (36 archivos, 131 tests, 0 fallos). No hay hallazgos CRITICAL. Tras el ajuste de review (visibilidad por rol, sin gate de permiso), quedan 2 WARNING activos (W2 y W4) y las SUGGESTION; W1, W3 y S6 quedaron resueltos. Las secciones de comandos conservan el snapshot de la verificación original; la revisión posterior removió el gate de permiso y ajustó la documentación.
 
 ## 2. Completitud
 
@@ -119,10 +119,10 @@ Leyenda: **PROBADO POR CÓDIGO** = la rama de código que produce el comportamie
 | S7 | R4 | Error de acceso (401/403) | Distinción implementada: `error instanceof ApiError && (status===401\|\|403)` (`AlumnosSeguimientoPage.tsx:59-60`) → título «Acceso denegado o sesión expirada» (`:83-85`) + botón «Reintentar» (`:94-96`). El `Alert` es `variant="destructive"` (`:81`), como exige el spec (no el `QueryFailure` por defecto). **Riesgo W3**: el interceptor global de `src/lib/refreshInterceptor.ts:71-99` intercepta el 401 e intenta `POST /auth/refresh` antes de propagarlo; si el refresh falla, `AuthProvider.tsx:52-55` limpia la sesión y `RequireAuth.tsx:23` redirige a `/login`, con lo que el mensaje de la pantalla puede no llegar a verse. La rama 403 es limpia y alcanzable | PROBADO POR CÓDIGO (parcial en 401) · **MANUAL OBLIGATORIO (401)** |
 | S8 | R4 | Error genérico (500 / red) | Título «No se pudieron cargar los alumnos» + mensaje del error + «Reintentar» (`AlumnosSeguimientoPage.tsx:85-96`); la lista vacía no se presenta como ausencia de alumnos: el `EmptyState` está condicionado por `!isError` (`:101`) y la tabla por `!isError` (`:105`). 500 no se reintenta (el `retry` global solo reintenta errores de red: `AppProviders.tsx:13-16`) | PROBADO POR CÓDIGO · MANUAL |
 | S9 | R5 | Tabla de solo lectura | Encabezados `['Alumno','Estado','Fecha de fin']` (`AlumnosSeguimientoPage.tsx:108`); las celdas son nombre, `Badge` y fecha (`:111-123`); no hay columna de acciones, ni `Button`, ni enlaces, ni `DropdownMenu` en las filas ni en la página | PROBADO POR CÓDIGO · MANUAL (revisión visual) |
-| S10 | R6 | Sin permiso `plan:consultar` | Enlace: `Destination.permission?: Permission` (`navigation.ts:21`), destino marcado con `permission: 'plan:consultar'` (`:47`) y filtro en `getVisibleDestinations` (`:67-70`) → el enlace no aparece ni en Inicio (`App.tsx:27-29`) ni en la barra de navegación. Página: `useCan('plan:consultar')` (`AlumnosSeguimientoPage.tsx:26`) → aviso «Acceso denegado» sin renderizar tabla ni estados de datos (`:42-56`). `useCan` devuelve `false` mientras `isLoading` (`useCan.ts:8`), pero `RequireAuth.tsx:8-22` impide montar la pantalla hasta que la sesión está confirmada, así que no hay destello falso de denegación. **Riesgos W2/W4**: la consulta se dispara igual (`:28-29` se ejecuta antes del corte de `:42`) y la URL directa alcanza el shell de la pantalla | PROBADO POR CÓDIGO (parcial) · **MANUAL OBLIGATORIO (URL directa)** |
+| S10 | R6 | Visibilidad por rol (backend autoriza) | El destino `/alumnos-sin-plan-o-por-vencer` ya no lleva `permission` (`navigation.ts`), así que el enlace aparece para toda sesión Profesor; `Destination.permission` y el filtro de `getVisibleDestinations` se conservan para `/entrenar`. La página no tiene gate `useCan` ni `enabled`: monta la query siempre y, si el backend responde 401/403, muestra «Acceso denegado o sesión expirada» con «Reintentar» (`AlumnosSeguimientoPage.tsx`). La autorización real la valida el backend | PROBADO POR CÓDIGO · MANUAL (403) |
 | S11 | R7 | Verificación manual sin tests unitarios | Cero archivos `.test.*` nuevos: `git status` muestra solo `src/App.test.tsx` **modificado** (tarea 3.3) y dos fuentes nuevas. Checklist manual presente en `proposal.md:69-87` (8 casos + comandos) y `tasks.md:25` (10 puntos a–j); `design.md:72` (Decisión 6) | PROBADO POR CÓDIGO |
 
-**Resumen de cumplimiento**: 11/11 escenarios con evidencia de código; 9 de ellos requieren además la confirmación manual listada en la columna de estado; 2 (S7 y S10) tienen una rama parcialmente verifiable y dependen de la ejecución manual para cerrarse.
+**Resumen de cumplimiento**: 11/11 escenarios con evidencia de código; 9 de ellos requieren además la confirmación manual listada en la columna de estado; S7 tiene una rama parcialmente verificable (401) y S10 depende de la confirmación manual del 403.
 
 ## 5. Corrección (evidencia estática)
 
@@ -133,7 +133,7 @@ Leyenda: **PROBADO POR CÓDIGO** = la rama de código que produce el comportamie
 | R3 Estado vacío | ✅ Implementado | `AlumnosSeguimientoPage.tsx:101-103` |
 | R4 Carga y error con reintento | ✅ Implementado | `AlumnosSeguimientoPage.tsx:59-60,78,80-99` |
 | R5 Sin acciones de edición ni eliminación | ✅ Implementado | `AlumnosSeguimientoPage.tsx:105-126` (sin columna de acciones) |
-| R6 Visibilidad por `plan:consultar` | ✅ Implementado | `navigation.ts:21,47,67-70` + `AlumnosSeguimientoPage.tsx:26,42-56` |
+| R6 Visibilidad por rol (backend autoriza) | ✅ Implementado | Destino sin `permission` en `navigation.ts`; `AlumnosSeguimientoPage.tsx` sin gate `useCan`, con manejo de 401/403 y «Reintentar». `Destination.permission` + filtro se mantienen para `/entrenar` |
 | R7 Verificación manual sin tests unitarios | ✅ Implementado | 0 archivos de test nuevos; `proposal.md:69-87`, `tasks.md:25` |
 
 ## 6. Coherencia con el diseño
@@ -148,7 +148,7 @@ Leyenda: **PROBADO POR CÓDIGO** = la rama de código que produce el comportamie
 | D3 — fecha `dd/MM/yyyy` por split de string, `null` → «—», sin `new Date` | ✅ Sí | `AlumnosSeguimientoPage.tsx:17-23` |
 | D3 — carga con `<output>`, error con `Alert destructive` + «Reintentar», vacío con `EmptyState` | ✅ Sí | `AlumnosSeguimientoPage.tsx:78,80-99,101-103` |
 | D4 — ruta mapeada en `App.tsx` | ✅ Sí | `App.tsx:76-77` |
-| D5 — gate `useCan` en la página + filtro por permiso en `getVisibleDestinations` | ✅ Sí | `AlumnosSeguimientoPage.tsx:26,42-56`; `navigation.ts:61-72` |
+| D5 — visibilidad por rol; sin gate `useCan` ni filtro de permiso en el destino; el backend autoriza | ✅ Sí | `navigation.ts` destino sin `permission`; `AlumnosSeguimientoPage.tsx` sin `useCan`; error 401/403 con «Reintentar» |
 | D6 — sin tests nuevos, verificación manual | ✅ Sí | 0 archivos `.test.*` nuevos |
 | Import cruzado por barrel público de `planes` | ✅ Sí | `AlumnosSeguimientoPage.tsx:14` importa de `../../planes`; `planes/index.ts:6` exporta el hook |
 
@@ -162,14 +162,14 @@ Ninguno.
 
 ### WARNING
 
-**W1 — La consulta de seguimiento se dispara aunque la sesión no tenga `plan:consultar`.**
-`AlumnosSeguimientoPage.tsx:28-29` llama a `useAlumnosSeguimiento(dias)` antes del corte de permiso de `:42`. El hook monta la query y emite `GET /api/planes/seguimiento?dias=7`; el backend responde 403 (`planes.controller.ts` con `@RequierePermiso(NOMBRES_PERMISO.PLAN_CONSULTAR)`) y la respuesta se descarta sin renderizarse. No es una fuga de información (la tabla nunca se dibuja) y AGENTS.md §5.2 recuerda que la visibilidad por permisos es UX, no seguridad, pero genera una llamada y un error 403 garantizados por cada visita directa por URL de una sesión sin permiso. *Mitigación*: `enabled: can` en el hook o pasar el flag de permiso a `useAlumnosSeguimiento`.
+**W1 — (Resuelto en esta revisión) La consulta se dispara para toda sesión Profesor.**
+Se eliminó el gate `useCan('plan:consultar')` de la página y el `enabled` asociado del hook (`AlumnosSeguimientoPage.tsx`, `useAlumnosSeguimiento.ts`): la pantalla consulta siempre y la autorización real la valida el backend. Si la sesión no está autorizada, el backend responde 401/403 y la pantalla muestra el estado de acceso denegado con «Reintentar». Ya no queda una query deshabilitada detrás de un gate eliminado.
 
 **W2 — El escenario 401/403 requiere confirmación manual obligatoria.**
 `AlumnosSeguimientoPage.tsx:59-60` implementa la distinción, pero `src/lib/refreshInterceptor.ts:71-99` intercepta el 401 y reintenta tras `POST /auth/refresh`; si el refresh falla, `AuthProvider.tsx:52-55` → `updateSession(null)` → `RequireAuth.tsx:23` redirige a `/login` y la página se desmonta antes de mostrar «Acceso denegado o sesión expirada» + «Reintentar». La rama 403 es limpia. El checklist manual `tasks.md:25(h)` debe confirmar por separado el 403 (mensaje visible) y el 401 (redirección a login o mensaje en pantalla, según corresponda).
 
-**W3 — La URL directa alcanza el shell de la pantalla sin el permiso.**
-El escenario S10 dice «la aplicación no muestra ni permite alcanzar la pantalla». El enlace no se muestra (`navigation.ts:67-70`) y los datos no se renderizan (`AlumnosSeguimientoPage.tsx:42-56`), pero la ruta solo está protegida por rol (`App.tsx:65` → `RequireRole`), así que un Profesor sin `plan:consultar` que escriba la URL ve el encabezado de la pantalla más el aviso «Acceso denegado». El comportamiento está cubierto por `tasks.md:25(i)` («entrar por URL directa no muestra datos») y por `design.md:114`, es decir, es una decisión registrada; se señala para que el equipo confirme que la redacción del spec se considera satisfecha.
+**W3 — (Resuelto en esta revisión) La URL directa es alcanzable por el rol Profesor.**
+Con visibilidad por rol, un Profesor que entra por URL directa ve la pantalla y la consulta; el backend autoriza cada operación y, si rechaza, la pantalla muestra el estado de acceso denegado con «Reintentar». Ya no hay un gate de permiso de interfaz que prometa lo contrario ni un `enabled` que deje la query deshabilitada.
 
 **W4 — La tarea 4.1 está marcada como completada sin evidencia adjunta.**
 `tasks.md:25` da por ejecutado el checklist manual de 10 puntos contra `yarn dev` y el backend real. En el repositorio no hay evidencia de esa ejecución (ni capturas, ni notas, ni bitácora). Por eso los escenarios S1–S6, S8 y S9 quedan como **PROBADO POR CÓDIGO + MANUAL pendiente**, y no como verificados en runtime.
@@ -186,7 +186,7 @@ El escenario S10 dice «la aplicación no muestra ni permite alcanzar la pantall
 
 **S5 — `formatFechaFin` (`AlumnosSeguimientoPage.tsx:17-23`) es un helper local.** No reutiliza `src/lib/formatFechaArgentina.ts`, pero ese formateador convierte con zona horaria y `new Date`, exactamente lo que el diseño quiso evitar para una fecha sin hora; el helper local está justificado. Como mejora de ubicación, podría convivir en `src/lib/` junto al existente para facilitar el descubrimiento.
 
-**S6 — Cobertura automatizada del caso «enlace oculto sin permiso».** `src/App.test.tsx:198-211` solo comprueba el caso con `plan:consultar` presente. El caso inverso (enlace ausente) queda sin cubrir, coherente con la convención de no agregar tests de frontend, pero queda registrado como hueco consciente.
+**S6 — (Resuelto en esta revisión) Ya no hay enlace oculto por permiso que cubrir.** Con visibilidad por rol, el enlace se muestra a toda sesión Profesor y la cobertura automatizada del caso «enlace oculto sin permiso» deja de aplicar.
 
 **S7 — Los criterios de éxito del `proposal.md:107-111` siguen sin marcar.** Cuatro de los cinco se cumplen con la evidencia de este informe; el quinto (verificación manual completa) depende de la ejecución pendiente de W4.
 
@@ -196,4 +196,4 @@ El escenario S10 dice «la aplicación no muestra ni permite alcanzar la pantall
 
 **PASS WITH WARNINGS**
 
-Los 7 requisitos y los 11 escenarios del delta están implementados y con evidencia `archivo:línea`; `typecheck`, `lint`, `build`, la suite completa de Vitest (131 tests) y `openspec validate --strict` están en verde, y no se agregaron tests unitarios de frontend. Los 4 WARNING no contradicen ningún escenario: dos señalan ramas que solo la ejecución manual puede cerrar (401 y URL directa), uno es una llamada innecesaria con sesión sin permiso y uno recuerda que el checklist manual de la tarea 4.1 no tiene evidencia adjunta. Cierre condicionado a la ejecución del checklist manual `tasks.md:25` (ítems a–j) contra el backend real; sin ese paso, la verificación es de cumplimiento estático, no de comportamiento observado en el navegador.
+Los 7 requisitos y los 11 escenarios del delta están implementados y con evidencia `archivo:línea`; `typecheck`, `lint`, `build`, la suite completa de Vitest (131 tests) y `openspec validate --strict` están en verde, y no se agregaron tests unitarios de frontend. Quedan 2 WARNING activos: W2 señala la rama 401 que solo la ejecución manual puede cerrar y W4 recuerda que el checklist manual de la tarea 4.1 no tiene evidencia adjunta. W1, W3 y S6 quedaron resueltos al pasar a visibilidad por rol con autorización del backend. Cierre condicionado a la ejecución del checklist manual `tasks.md:25` (ítems a–j) contra el backend real; sin ese paso, la verificación es de cumplimiento estático, no de comportamiento observado en el navegador.
