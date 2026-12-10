@@ -12,7 +12,7 @@ Ver `proposal.md`. El backend expone `DELETE /api/planes/:planId` (cambio `delet
 
 ### D2. Acción en el detalle
 
-`PlanDetalleSection` acepta `onEliminado?: () => void`. Muestra «Eliminar» solo si `onEliminado` está presente y `useCan('plan:eliminar')` es verdadero. `AlumnoFicha` pasa `onEliminado={alumno.activo ? volverAlHistorial : undefined}`; el alumno en `MiPlanPage` no lo pasa. Alternativa descartada: duplicar el botón en la ficha o en cada tarjeta; el detalle ya es el punto de acción.
+`PlanDetalleSection` acepta `onEliminado?: () => void` y muestra «Eliminar» sólo si el handler está presente; el detalle compartido no evalúa permisos. La decisión de permisos y estado vive en el contenedor: `AlumnoFicha` calcula `puedeEliminar = useCan('plan:eliminar')` y pasa `onEliminado={alumno.activo && puedeEliminar ? volverAlHistorial : undefined}`; el alumno en `MiPlanPage` no lo pasa. Alternativa descartada: duplicar el botón en la ficha o en cada tarjeta; el detalle ya es el punto de acción.
 
 ### D3. Confirmación y error
 
@@ -20,7 +20,7 @@ La acción usa `ConfirmationDialog` con título y descripción. Se extiende `Con
 
 ### D4. Permisos y estado
 
-`plan:eliminar` se agrega a `PERMISSIONS`. La UI solo oculta la acción; el backend sigue siendo la autoridad. `useDeletePlan` invalida `['planes']` y el `onEliminado` vuelve al historial.
+`plan:eliminar` se agrega a `PERMISSIONS`. El gate de permiso se evalúa en el contenedor (`AlumnoFicha`), junto con el estado activo del alumno; el detalle compartido sólo reacciona a que le pasen el handler. La UI sólo oculta la acción; el backend sigue siendo la autoridad. `useDeletePlan` invalida `['planes']` y el `onEliminado` vuelve al historial.
 
 ### D5. Pruebas
 

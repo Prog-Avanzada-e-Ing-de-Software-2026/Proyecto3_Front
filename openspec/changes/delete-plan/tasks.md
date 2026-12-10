@@ -8,8 +8,8 @@
 ## 2. UI de eliminación
 
 - [x] 2.1 Extender `ConfirmationDialog` con `getErrorMessage`; verificado en `ConfirmationDialog.test.tsx` (mensaje derivado y comportamiento previo).
-- [x] 2.2 Agregar la acción «Eliminar» a `PlanDetalleSection` con confirmación, éxito y `409`; verificado en `PlanDetalleSection.test.tsx` (visible/oculta, éxito y conflicto).
-- [x] 2.3 Integrar `onEliminado` en `AlumnoFicha` (solo alumno activo) y volver al historial; el build y la suite cubren la integración.
+- [x] 2.2 Agregar la acción «Eliminar» a `PlanDetalleSection`, visible sólo cuando recibe `onEliminado`, con confirmación, éxito y `409`; verificado en `PlanDetalleSection.test.tsx` (visible/oculta, éxito y conflicto).
+- [x] 2.3 Integrar el gate de permiso `plan:eliminar` y `onEliminado` en `AlumnoFicha` (solo alumno activo); el detalle compartido sólo reacciona al handler. Volver al historial; el build y la suite cubren la integración.
 
 ## 3. Verificación
 
@@ -19,7 +19,7 @@
 
 - `yarn typecheck`: pasa.
 - `yarn lint`: 0 errores; 4 warnings preexistentes (`max-lines` en archivos del constructor de plan).
-- Tests: `npx node@24 node_modules/vitest/vitest.mjs run` → **37 archivos, 138 tests** en verde.
+- Tests: `npx node@24 node_modules/vitest/vitest.mjs run` → **43 archivos, 161 tests** en verde. Bajo carga, un test de restauración (`RequestRestauracionPage.test.tsx`) puede exceder el timeout de 5 s por lentitud del entorno; en aislamiento pasa.
 - `yarn build`: pasa (Vite 8; warning de tamaño de chunk preexistente).
 - Formato: los archivos tocados pasan `prettier --check`. El `yarn format:check` global marca 165 archivos por fin de línea del checkout en Windows, incluidos archivos no tocados; no es una regresión de este cambio.
 - `openspec validate delete-plan --strict`: válido.

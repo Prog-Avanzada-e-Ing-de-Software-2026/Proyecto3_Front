@@ -6,7 +6,6 @@ import {
 import { Button } from '../../../components/ui/Button';
 import { ConfirmationDialog } from '../../../components/ui/dialogs/ConfirmationDialog';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { useCan } from '../../auth';
 import { ApiError } from '../../../lib/apiError';
 import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
@@ -46,7 +45,10 @@ export function PlanDetalleSection({
   onEliminado,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
-  const puedeEliminar = useCan('plan:eliminar') && onEliminado !== undefined;
+  // El detalle compartido sólo reacciona a que el contenedor le pase el
+  // handler; la ficha decide permisos y estado del alumno antes de ofrecer
+  // "Eliminar".
+  const puedeEliminar = onEliminado !== undefined;
   const eliminar = useDeletePlan();
 
   if (isLoading) {

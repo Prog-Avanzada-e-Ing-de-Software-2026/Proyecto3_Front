@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
-import { useCan } from '../../auth';
 import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
 import type { PlanDetalle } from '../types';
@@ -13,9 +12,6 @@ vi.mock('../hooks/usePlanById', () => ({
 }));
 vi.mock('../hooks/useDeletePlan', () => ({
   useDeletePlan: vi.fn<typeof import('../hooks/useDeletePlan').useDeletePlan>(),
-}));
-vi.mock('../../auth', () => ({
-  useCan: vi.fn<typeof import('../../auth').useCan>(),
 }));
 
 const detalle: PlanDetalle = {
@@ -50,7 +46,6 @@ const mutateAsync = vi.fn<(planId: number) => Promise<void>>();
 beforeEach(() => {
   mutateAsync.mockReset();
   mutateAsync.mockResolvedValue(undefined);
-  vi.mocked(useCan).mockReturnValue(true);
   vi.mocked(useDeletePlan).mockReturnValue({
     mutateAsync,
   } as unknown as ReturnType<typeof useDeletePlan>);
