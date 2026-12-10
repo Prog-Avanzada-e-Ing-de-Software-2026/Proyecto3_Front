@@ -22,6 +22,7 @@ const activo: Profesor = {
   numeroDocumento: '00123456',
   numeroTelefono: '+54 9 11 1234 5678',
   fechaNacimiento: '1994-03-01',
+  fechaIngreso: '2026-12-08T01:00:00.000Z',
   email: 'ana@example.test',
   cantidadAlumnos: 3,
   estado: 'activo',
@@ -90,7 +91,7 @@ describe('Gestión de profesores', () => {
       totalPages: 2,
     });
     const user = renderCatalogo();
-    await screen.findByRole('table', { name: 'Nómina de profesores' });
+    await screen.findByRole('cell', { name: '7 dic 2026' });
     expect(
       screen.getByRole('button', { name: 'Nuevo profesor' }),
     ).toBeEnabled();
@@ -152,6 +153,7 @@ describe('Gestión de profesores', () => {
       id,
       cantidadAlumnos: _cantidadAlumnos,
       estado: _estado,
+      fechaIngreso: _fechaIngreso,
       ...datos
     } = baja;
     expect(put).toHaveBeenCalledWith('/profesores/' + id, datos);

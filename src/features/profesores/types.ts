@@ -13,6 +13,7 @@ export interface ProfesorInput {
 
 export interface Profesor extends Omit<ProfesorInput, 'fechaIngreso'> {
   id: number;
+  fechaIngreso: string;
   cantidadAlumnos: number;
   estado: EstadoProfesor;
 }
