@@ -1,6 +1,7 @@
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
+import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { Profesor } from '../types';
 import { ProfesorEstadoAction } from './ProfesorEstadoAction';
 
@@ -27,6 +28,7 @@ export function ProfesoresTable({
         'DNI',
         'Teléfono',
         'Fecha de nacimiento',
+        'Fecha de ingreso',
         'Email',
         'Alumnos activos asignados',
         'Estado',
@@ -43,6 +45,9 @@ export function ProfesoresTable({
               {profesor.numeroTelefono}
             </span>,
             profesor.fechaNacimiento.split('-').reverse().join('/'),
+            <time key="ingreso" dateTime={profesor.fechaIngreso}>
+              {formatFechaArgentina(profesor.fechaIngreso)}
+            </time>,
             profesor.email,
             profesor.cantidadAlumnos,
             <Badge key="estado" variant={isActivo ? 'default' : 'secondary'}>
