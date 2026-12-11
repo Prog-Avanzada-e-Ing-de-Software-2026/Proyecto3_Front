@@ -21,7 +21,7 @@ La aplicación SHALL montar una pantalla de seguimiento en la ruta `/alumnos-sin
 
 ### Requirement: Seleccionar el horizonte de días (HU 5)
 
-La aplicación SHALL ofrecer un selector de días (N) que MUST iniciar en 7, SHALL aceptar solo enteros mayores o iguales a 1 y MUST recargar la lista con el nuevo valor.
+La aplicación SHALL ofrecer un selector de días (N) que MUST iniciar en 7, SHALL aceptar solo enteros entre 1 y 365 inclusive —límite máximo coordinado con el backend— y MUST recargar la lista con el nuevo valor. Los valores fuera de ese rango MUST conservar el horizonte anterior sin emitir una consulta con el valor rechazado.
 
 #### Scenario: Valor por defecto
 
@@ -32,8 +32,15 @@ La aplicación SHALL ofrecer un selector de días (N) que MUST iniciar en 7, SHA
 #### Scenario: Cambio del horizonte
 
 - **Given** el selector en 7
-- **When** el profesor ingresa un entero distinto, mayor o igual a 1
+- **When** el profesor ingresa un entero distinto entre 1 y 365 inclusive
 - **Then** la lista se recarga con el nuevo valor de `dias`
+
+#### Scenario: Horizonte superior al máximo coordinado
+
+- **Given** el selector en 7
+- **When** el profesor ingresa un entero mayor que 365
+- **Then** el selector conserva 7
+- **And** no se consulta la lista con el valor rechazado
 
 ### Requirement: Mostrar el estado vacío (HU 5)
 

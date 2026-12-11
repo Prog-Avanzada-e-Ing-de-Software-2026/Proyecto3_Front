@@ -31,6 +31,7 @@ export function AlumnosSeguimientoPage() {
     if (
       Number.isInteger(parsed) &&
       parsed >= 1 &&
+      parsed <= 365 &&
       String(parsed) === rawValue
     ) {
       setDias(parsed);
@@ -51,6 +52,7 @@ export function AlumnosSeguimientoPage() {
           id="seguimiento-dias"
           type="number"
           min={1}
+          max={365}
           step={1}
           value={dias}
           onChange={(event) => handleDiasChange(event.target.value)}

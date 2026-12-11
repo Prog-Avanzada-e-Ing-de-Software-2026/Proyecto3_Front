@@ -197,3 +197,17 @@ Con visibilidad por rol, un Profesor que entra por URL directa ve la pantalla y 
 **PASS WITH WARNINGS**
 
 Los 7 requisitos y los 11 escenarios del delta están implementados y con evidencia `archivo:línea`; `typecheck`, `lint`, `build`, la suite completa de Vitest (131 tests) y `openspec validate --strict` están en verde, y no se agregaron tests unitarios de frontend. Quedan 2 WARNING activos: W2 señala la rama 401 que solo la ejecución manual puede cerrar y W4 recuerda que el checklist manual de la tarea 4.1 no tiene evidencia adjunta. W1, W3 y S6 quedaron resueltos al pasar a visibilidad por rol con autorización del backend. Cierre condicionado a la ejecución del checklist manual `tasks.md:25` (ítems a–j) contra el backend real; sin ese paso, la verificación es de cumplimiento estático, no de comportamiento observado en el navegador.
+
+## 9. Actualización por review 3.4.2 (2026-12-10)
+
+Las métricas, hashes y resultados de las secciones 1–8 corresponden al snapshot previo de verificación. Esta sección registra por separado el ajuste posterior; el delta conserva 7 requisitos y ahora incluye 12 escenarios.
+
+- Se coordinó con la PR #28 del backend un horizonte máximo de **365 días**. `AlumnosSeguimientoPage.tsx` declara `max={365}` y `handleDiasChange` exige `parsed <= 365`; por tanto, un valor superior conserva el estado anterior y no compone una nueva query con ese valor. La validación autoritativa sigue en el backend.
+- El escenario «Horizonte superior al máximo coordinado» queda **PROBADO POR CÓDIGO · MANUAL pendiente**: la guarda está presente y es alcanzable, pero no se agregó una prueba unitaria, conforme a la convención explícita del equipo. La comprobación en navegador debe confirmar que 366 no cambia el selector ni emite `dias=366`.
+- `corepack yarn typecheck`: exit 0, sin salida.
+- `corepack yarn lint`: exit 0; 4 warnings `max-lines` preexistentes y 0 errores, sin warnings nuevos en la página.
+- `corepack yarn build`: exit 0; 2651 módulos y el aviso preexistente de chunk mayor que 500 kB.
+- `npx --yes node@24 node_modules/vitest/vitest.mjs run`: exit 0; 45 archivos y 168 tests pasaron.
+- `npx --yes @fission-ai/openspec@2.3.0 validate consult-alumnos-seguimiento --strict`: exit 0; cambio válido.
+- `corepack yarn prettier --check src/features/alumnos/pages/AlumnosSeguimientoPage.tsx`: exit 0 tras formatear ese único archivo.
+- `corepack yarn format:check`: exit 1 por 177 archivos preexistentes del snapshot general; la página modificada ya no figura entre ellos. No se aplicó un formateo masivo fuera del alcance de esta revisión.

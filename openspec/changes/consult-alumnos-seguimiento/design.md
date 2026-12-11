@@ -34,7 +34,7 @@ Service: `getSeguimiento(dias, signal?): Promise<SeguimientoResponse>` → `api.
 |---|---|---|
 | `useQuery` con `queryKey: ['planes','seguimiento',{dias}]` | Consistente con `usePlanes` (`['planes','listado',…]`) | **Elegida** |
 | `staleTime`/`retry` por hook | Contradice AGENTS.md §5 (heredar global: 60 s, retry solo red) | Descartada |
-| `enabled: dias >= 1` | Defensivo innecesario: el selector garantiza `dias ≥ 1` | Descartada |
+| `enabled: dias >= 1 && dias <= 365` | Defensivo innecesario: el selector garantiza `1 ≤ dias ≤ 365` | Descartada |
 | `keepPreviousData` | No hay paginación | Descartada |
 
 `queryFn: ({ signal }) => planesService.getSeguimiento(dias, signal)`. El cambio de `dias` en la clave dispara el refetch automáticamente (no hace falta `refetch` manual).
@@ -43,8 +43,11 @@ Service: `getSeguimiento(dias, signal?): Promise<SeguimientoResponse>` → `api.
 
 | Opción | Tradeoff | Decisión |
 |---|---|---|
-| `useState<number>(7)` + `<Input type="number" min={1} step={1}>` controlado; `onChange` solo confirma enteros `≥ 1` | Selector siempre válido; el query nunca corre con `dias` inválido | **Elegida** |
+| `useState<number>(7)` + `<Input type="number" min={1} max={365} step={1}>` controlado; `onChange` solo confirma enteros entre 1 y 365 | Selector siempre válido; el query nunca corre con `dias` inválido | **Elegida** |
 | Estado como `string` y parseo al consultar | Duplica validación; deja pasar valores inválidos | Descartada |
+| Confiar solo en el atributo HTML `max` | No impide por sí solo actualizar el estado ni emitir una consulta fuera de rango | Descartada |
+
+El máximo de **365 días** se coordinó con el cambio backend PR #28 (hallazgo 6.4.1). El atributo `max` comunica la restricción al control y `handleDiasChange` la aplica también al estado: ante `N > 365` conserva el valor anterior y no dispara una consulta con el valor rechazado. La validación definitiva permanece en el backend.
 
 - Columnas `Table`: `['Alumno','Estado','Fecha de fin']`; fila `id: alumno.id`, celdas `[alumno.nombre, <Badge/>, fecha]`.
 - Badge: `sin_plan` → `destructive` + texto «Sin plan»; `por_terminar` → `secondary` + «Por terminar».
@@ -69,7 +72,7 @@ La visibilidad es solo de interfaz. El backend valida `plan:consultar` en cada o
 
 ### Decisión 6 — Sin tests unitarios: verificación manual
 
-El equipo declara no mantener tests unitarios frontend para este cambio (spec). Checklist manual: lista con alumnos; estado/fecha correctos; `sin_plan` sin fecha y Badge destructive; `por_terminar` con fecha y Badge secondary; vacío; carga; error 401/403 vs 500/red con Reintentar; selector default 7 y recarga; sin acciones editar/eliminar; responsive escritorio (prioridad Profesor). Comandos: `yarn typecheck && yarn lint`.
+El equipo declara no mantener tests unitarios frontend para este cambio (spec). Checklist manual: lista con alumnos; estado/fecha correctos; `sin_plan` sin fecha y Badge destructive; `por_terminar` con fecha y Badge secondary; vacío; carga; error 401/403 vs 500/red con Reintentar; selector default 7, recarga dentro de 1–365 y rechazo de valores mayores que 365 sin consulta; sin acciones editar/eliminar; responsive escritorio (prioridad Profesor). Comandos: `yarn typecheck && yarn lint`.
 
 > **Riesgo de coherencia:** el repo ya contiene tests (`MisAlumnosPage.test.tsx`, `planes.service.test.ts`, etc.), lo que contradice el supuesto del proposal y el baseline de AGENTS.md §8.1. Ver §7.
 
@@ -114,3 +117,4 @@ No requiere migración. Rollback: revertir el mapeo en `App.tsx` (vuelve a `Plac
 - **Alcance del permiso**: la pantalla y el enlace son visibles para el rol Profesor; no se agrega un gate `useCan` en la página ni un filtro de permiso para este destino en `navigation.ts`. La autorización de `plan:consultar` la valida el backend en cada consulta y, si falla, se muestra el estado de error de acceso.
 - **Tests**: no se agregan tests unitarios de frontend en este cambio, por decisión explícita del equipo (confirmada por el usuario). La verificación es manual con el checklist de la Decisión 6. Se reconoce la tensión con AGENTS.md §10; la decisión del equipo prevalece.
 - **Formato de `fechaFin`**: `YYYY-MM-DD` según el contrato backend. Se formatea por split de string; si alguna vez llegara un timestamp, se recorta a los 10 primeros caracteres.
+- **Horizonte máximo**: 365 días, coordinado con la PR #28 del backend. El input declara `max={365}` y `handleDiasChange` rechaza valores superiores; el backend conserva la validación autoritativa.
