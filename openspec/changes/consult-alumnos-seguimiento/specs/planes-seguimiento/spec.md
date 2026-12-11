@@ -32,14 +32,20 @@ La aplicación SHALL ofrecer un selector de días (N) que MUST iniciar en 7, SHA
 #### Scenario: Cambio del horizonte
 
 - **Given** el selector en 7
-- **When** el profesor ingresa un entero distinto entre 1 y 365 inclusive
+- **When** el profesor ingresa un entero distinto entre 1 y 365 inclusive y lo confirma con Enter o sale del campo
 - **Then** la lista se recarga con el nuevo valor de `dias`
+
+#### Scenario: Sin consultas intermedias mientras se edita
+
+- **Given** el selector muestra 7 y la lista se consultó con `dias=7`
+- **When** el profesor modifica el texto del selector sin confirmar con Enter ni salir del campo
+- **Then** la lista no se vuelve a consultar con valores intermedios
 
 #### Scenario: Horizonte superior al máximo coordinado
 
 - **Given** el selector en 7
-- **When** el profesor ingresa un entero mayor que 365
-- **Then** el selector conserva 7
+- **When** el profesor ingresa un entero mayor que 365 y lo confirma
+- **Then** el selector vuelve a mostrar 7
 - **And** no se consulta la lista con el valor rechazado
 
 ### Requirement: Mostrar el estado vacío (HU 5)

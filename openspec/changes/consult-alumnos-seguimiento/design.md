@@ -43,11 +43,14 @@ Service: `getSeguimiento(dias, signal?): Promise<SeguimientoResponse>` → `api.
 
 | Opción | Tradeoff | Decisión |
 |---|---|---|
-| `useState<number>(7)` + `<Input type="number" min={1} max={365} step={1}>` controlado; `onChange` solo confirma enteros entre 1 y 365 | Selector siempre válido; el query nunca corre con `dias` inválido | **Elegida** |
-| Estado como `string` y parseo al consultar | Duplica validación; deja pasar valores inválidos | Descartada |
+| `dias` (`number`, default 7) para el query + `diasTexto` (`string`) para el input; se aplica al salir del campo o con Enter | Separa el texto en edición del valor aplicado: tipear no dispara consultas intermedias y el query solo corre con un valor válido | **Elegida** |
+| `onChange` aplicando cada entero válido | Dispara una consulta por cada tecla válida y complica editar valores intermedios | Descartada |
+| Estado como `string` y parseo en el hook al consultar | Deja pasar valores inválidos al query | Descartada |
 | Confiar solo en el atributo HTML `max` | No impide por sí solo actualizar el estado ni emitir una consulta fuera de rango | Descartada |
 
-El máximo de **365 días** se coordinó con el cambio backend PR #28 (hallazgo 6.4.1). El atributo `max` comunica la restricción al control y `handleDiasChange` la aplica también al estado: ante `N > 365` conserva el valor anterior y no dispara una consulta con el valor rechazado. La validación definitiva permanece en el backend.
+`<Input type="number" min={1} max={365} step={1}>` es controlado por `diasTexto`. `onChange` solo actualiza el texto; `applyDias` se ejecuta en `onBlur` y en `onKeyDown` (Enter). Si el texto es un entero entre 1 y 365, aplica `dias` y normaliza `diasTexto`. Si no, restaura `diasTexto` a `String(dias)` y muestra un mensaje breve de validación (`FieldError` + `aria-invalid`). La clave de `useAlumnosSeguimiento` cambia solo cuando cambia `dias`, así que no se emiten consultas intermedias mientras se tipea.
+
+El máximo de **365 días** se coordinó con el cambio backend PR #28 (hallazgo 6.4.1). El atributo `max` comunica la restricción al control y `applyDias` la aplica también al estado: ante `N > 365` conserva el valor anterior y no dispara una consulta con el valor rechazado. La validación definitiva permanece en el backend.
 
 - Columnas `Table`: `['Alumno','Estado','Fecha de fin']`; fila `id: alumno.id`, celdas `[alumno.nombre, <Badge/>, fecha]`.
 - Badge: `sin_plan` → `destructive` + texto «Sin plan»; `por_terminar` → `secondary` + «Por terminar».
@@ -72,7 +75,7 @@ La visibilidad es solo de interfaz. El backend valida `plan:consultar` en cada o
 
 ### Decisión 6 — Sin tests unitarios: verificación manual
 
-El equipo declara no mantener tests unitarios frontend para este cambio (spec). Checklist manual: lista con alumnos; estado/fecha correctos; `sin_plan` sin fecha y Badge destructive; `por_terminar` con fecha y Badge secondary; vacío; carga; error 401/403 vs 500/red con Reintentar; selector default 7, recarga dentro de 1–365 y rechazo de valores mayores que 365 sin consulta; sin acciones editar/eliminar; responsive escritorio (prioridad Profesor). Comandos: `yarn typecheck && yarn lint`.
+El equipo declara no mantener tests unitarios frontend para este cambio (spec). Checklist manual: lista con alumnos; estado/fecha correctos; `sin_plan` sin fecha y Badge destructive; `por_terminar` con fecha y Badge secondary; vacío; carga; error 401/403 vs 500/red con Reintentar; selector default 7, texto editable sin consultas intermedias, recarga al confirmar con Enter o al salir del campo dentro de 1–365 y rechazo de valores fuera de rango (restaura el valor aplicado) sin consulta; sin acciones editar/eliminar; responsive escritorio (prioridad Profesor). Comandos: `yarn typecheck && yarn lint`.
 
 > **Riesgo de coherencia:** el repo ya contiene tests (`MisAlumnosPage.test.tsx`, `planes.service.test.ts`, etc.), lo que contradice el supuesto del proposal y el baseline de AGENTS.md §8.1. Ver §7.
 

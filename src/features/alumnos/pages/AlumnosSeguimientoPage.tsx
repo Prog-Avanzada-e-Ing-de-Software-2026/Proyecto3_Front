@@ -8,7 +8,11 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
-import { Field, FieldLabel } from '../../../components/ui/forms/Field';
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from '../../../components/ui/forms/Field';
 import { Table } from '../../../components/ui/Table';
 import { useAlumnosSeguimiento } from '../../planes';
 import { ApiError } from '../../../lib/apiError';
@@ -23,18 +27,27 @@ function formatFechaFin(fechaFin: string | null): string {
 
 export function AlumnosSeguimientoPage() {
   const [dias, setDias] = useState(7);
+  const [diasTexto, setDiasTexto] = useState('7');
+  const [diasInvalido, setDiasInvalido] = useState(false);
   const { data, isLoading, isError, error, refetch } =
     useAlumnosSeguimiento(dias);
 
-  function handleDiasChange(rawValue: string) {
-    const parsed = Number.parseInt(rawValue, 10);
-    if (
+  function applyDias() {
+    const normalized = diasTexto.trim();
+    const parsed = Number(normalized);
+    const isValid =
+      normalized !== '' &&
       Number.isInteger(parsed) &&
       parsed >= 1 &&
-      parsed <= 365 &&
-      String(parsed) === rawValue
-    ) {
+      parsed <= 365;
+
+    if (isValid) {
       setDias(parsed);
+      setDiasTexto(String(parsed));
+      setDiasInvalido(false);
+    } else {
+      setDiasTexto(String(dias));
+      setDiasInvalido(true);
     }
   }
 
@@ -46,7 +59,7 @@ export function AlumnosSeguimientoPage() {
     <>
       <h1 className="mb-5 text-2xl font-bold">Alumnos sin plan o por vencer</h1>
 
-      <Field className="mb-5 w-full max-w-xs">
+      <Field className="mb-5 w-full max-w-xs" data-invalid={diasInvalido}>
         <FieldLabel htmlFor="seguimiento-dias">Horizonte de días</FieldLabel>
         <Input
           id="seguimiento-dias"
@@ -54,9 +67,21 @@ export function AlumnosSeguimientoPage() {
           min={1}
           max={365}
           step={1}
-          value={dias}
-          onChange={(event) => handleDiasChange(event.target.value)}
+          value={diasTexto}
+          aria-invalid={diasInvalido}
+          aria-describedby={diasInvalido ? 'seguimiento-dias-error' : undefined}
+          onChange={(event) => setDiasTexto(event.target.value)}
+          onBlur={applyDias}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              applyDias();
+            }
+          }}
         />
+        <FieldError id="seguimiento-dias-error">
+          {diasInvalido ? 'Ingresá un número entero entre 1 y 365 días.' : null}
+        </FieldError>
       </Field>
 
       {isLoading && <output className="block">Cargando alumnos…</output>}
