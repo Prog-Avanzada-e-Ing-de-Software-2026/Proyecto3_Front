@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../components/ui/forms/Select';
-import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
+import { useObjetivosPlan } from '../../objetivos-plan';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import type { AlumnoSeleccionable, PlanListado } from '../types';
 

@@ -108,9 +108,7 @@ export function usePlanSubmit(
       if (error.status === 400) {
         if (error.details.length === 0) {
           setError('root', {
-            message: esEdicion
-              ? 'Revisá los datos del plan e intentá nuevamente.'
-              : 'Revisá los datos del plan e intentá nuevamente.',
+            message: 'Revisá los datos del plan e intentá nuevamente.',
           });
         } else {
           for (const detalle of error.details) {
@@ -141,9 +139,8 @@ export function usePlanSubmit(
         });
       } else if (error.kind === 'network' || error.kind === 'timeout') {
         setError('root', {
-          message: esEdicion
-            ? 'No se pudo conectar con el servidor. Revisá tu conexión e intentá nuevamente.'
-            : 'No se pudo conectar con el servidor. Revisá tu conexión e intentá nuevamente.',
+          message:
+            'No se pudo conectar con el servidor. Revisá tu conexión e intentá nuevamente.',
         });
       } else {
         setError('root', {
