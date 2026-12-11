@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
 import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useCreatePlan } from '../hooks/useCreatePlan';
+import { useUpdatePlan } from '../hooks/useUpdatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { usePlanById } from '../hooks/usePlanById';
@@ -19,6 +20,9 @@ vi.mock('../../ejercicios/hooks/useEjercicios', () => ({
 }));
 vi.mock('../hooks/useCreatePlan', () => ({
   useCreatePlan: vi.fn<typeof useCreatePlan>(),
+}));
+vi.mock('../hooks/useUpdatePlan', () => ({
+  useUpdatePlan: vi.fn<typeof useUpdatePlan>(),
 }));
 vi.mock('../hooks/usePlanById', () => ({
   usePlanById: vi.fn<typeof usePlanById>(),
@@ -79,6 +83,11 @@ beforeEach(() => {
     isPending: false,
     reset: vi.fn<() => void>(),
   } as unknown as ReturnType<typeof useCreatePlan>);
+  vi.mocked(useUpdatePlan).mockReturnValue({
+    mutateAsync: vi.fn<() => Promise<unknown>>(),
+    isPending: false,
+    reset: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof useUpdatePlan>);
   vi.mocked(usePlanById).mockReturnValue({
     data: undefined,
     isLoading: false,

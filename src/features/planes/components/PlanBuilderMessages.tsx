@@ -14,6 +14,7 @@ interface PlanBuilderMessagesProps {
   errorRoot?: string;
   registrado: PlanDetalle | null;
   alumnoNombre: string;
+  modoEdicion?: boolean;
 }
 
 export function PlanBuilderMessages({
@@ -23,6 +24,7 @@ export function PlanBuilderMessages({
   errorRoot,
   registrado,
   alumnoNombre,
+  modoEdicion = false,
 }: PlanBuilderMessagesProps) {
   return (
     <>
@@ -49,18 +51,33 @@ export function PlanBuilderMessages({
 
       {errorRoot && (
         <Alert variant="destructive">
-          <AlertTitle>No se pudo registrar el plan</AlertTitle>
+          <AlertTitle>
+            {modoEdicion
+              ? 'No se pudo modificar el plan'
+              : 'No se pudo registrar el plan'}
+          </AlertTitle>
           <AlertDescription>{errorRoot}</AlertDescription>
         </Alert>
       )}
 
       {registrado && (
         <Alert>
-          <AlertTitle>Plan registrado</AlertTitle>
+          <AlertTitle>
+            {modoEdicion ? 'Plan modificado correctamente' : 'Plan registrado'}
+          </AlertTitle>
           <AlertDescription className="grid gap-2">
             <span>
-              Se registró el plan N.º {registrado.numeroPlan} para{' '}
-              {alumnoNombre}.
+              {modoEdicion ? (
+                <>
+                  Se actualizó el plan N.º {registrado.numeroPlan} para{' '}
+                  {alumnoNombre}.
+                </>
+              ) : (
+                <>
+                  Se registró el plan N.º {registrado.numeroPlan} para{' '}
+                  {alumnoNombre}.
+                </>
+              )}
             </span>
             <Link className="text-lime-accent underline" to="/mis-alumnos">
               Volver a mis alumnos

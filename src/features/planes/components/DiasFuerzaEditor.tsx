@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { FieldError } from '../../../components/ui/forms/Field';
 import type { Ejercicio } from '../types';
@@ -13,6 +14,7 @@ interface DiasFuerzaEditorProps {
   indiceActivo: number;
   onActivar: (indice: number) => void;
   onAgregarDia: () => void;
+  onMoverDia: (desde: number, hasta: number) => void;
   movilidad: readonly Ejercicio[];
   core: readonly Ejercicio[];
   onAgregarEjercicio: (indice: number, ejercicio: Ejercicio) => void;
@@ -29,6 +31,7 @@ export function DiasFuerzaEditor({
   indiceActivo,
   onActivar,
   onAgregarDia,
+  onMoverDia,
   movilidad,
   core,
   onAgregarEjercicio,
@@ -47,16 +50,44 @@ export function DiasFuerzaEditor({
     <section className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {dias.map((dia, indice) => (
-          <Button
-            key={dia.id}
-            type="button"
-            size="sm"
-            variant={indice === indiceActivo ? 'default' : 'outline'}
-            aria-pressed={indice === indiceActivo}
-            onClick={() => onActivar(indice)}
-          >
-            Día {indice + 1}
-          </Button>
+          <div key={dia.id} className="flex items-center gap-0.5">
+            <Button
+              type="button"
+              size="sm"
+              variant={indice === indiceActivo ? 'default' : 'outline'}
+              aria-pressed={indice === indiceActivo}
+              aria-label={`Día ${indice + 1}${indice === indiceActivo ? ' (actual)' : ''}`}
+              onClick={() => onActivar(indice)}
+            >
+              Día {indice + 1}
+            </Button>
+            {/* Reordena los días de fuerza: el orden del array es el que se
+                envía al backend. */}
+            <span className="flex flex-col">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-3.5 w-3.5"
+                disabled={indice === 0}
+                aria-label={`Mover día ${indice + 1} hacia arriba`}
+                onClick={() => onMoverDia(indice, indice - 1)}
+              >
+                <ChevronUp aria-hidden="true" className="size-3" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-3.5 w-3.5"
+                disabled={indice === dias.length - 1}
+                aria-label={`Mover día ${indice + 1} hacia abajo`}
+                onClick={() => onMoverDia(indice, indice + 1)}
+              >
+                <ChevronDown aria-hidden="true" className="size-3" />
+              </Button>
+            </span>
+          </div>
         ))}
         <Button
           type="button"

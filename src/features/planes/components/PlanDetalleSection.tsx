@@ -8,15 +8,20 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { ApiError } from '../../../lib/apiError';
 import { usePlanById } from '../hooks/usePlanById';
 import { PlanDetalle } from './PlanDetalle';
+import type { PlanDetalle as PlanDetalleModel } from '../types';
 
 interface PlanDetalleSectionProps {
   planId: number;
   onVolver?: () => void;
+  onModificar?: (plan: PlanDetalleModel) => void;
+  mensajeExito?: string;
 }
 
 export function PlanDetalleSection({
   planId,
   onVolver,
+  onModificar,
+  mensajeExito,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
 
@@ -64,8 +69,19 @@ export function PlanDetalleSection({
 
   if (!data) return null;
 
+  // El detalle compartido sólo reacciona a que el contenedor le pase el
+  // handler; la ficha decide permisos y estado del alumno antes de ofrecer
+  // "Modificar".
+  const mostrarModificar =
+    onModificar !== undefined && data.situacion !== 'finalizado';
+
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
+      {mensajeExito && (
+        <Alert>
+          <AlertTitle>{mensajeExito}</AlertTitle>
+        </Alert>
+      )}
       {onVolver && (
         <div>
           <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
@@ -74,6 +90,17 @@ export function PlanDetalleSection({
         </div>
       )}
       <PlanDetalle plan={data} />
+      {mostrarModificar && (
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onModificar(data)}
+          >
+            Modificar
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

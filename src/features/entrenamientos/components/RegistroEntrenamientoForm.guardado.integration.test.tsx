@@ -28,8 +28,9 @@ const plan: PlanDetalle = {
   objetivo: { id: 1, nombre: 'Fuerza' },
   movilidad: [],
   core: [],
-  dias: [{ orden: 1, ejercicios: [ejercicio] }],
+  dias: [{ id: 101, orden: 1, ejercicios: [ejercicio] }],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
 function renderForm() {
   const client = new QueryClient({
