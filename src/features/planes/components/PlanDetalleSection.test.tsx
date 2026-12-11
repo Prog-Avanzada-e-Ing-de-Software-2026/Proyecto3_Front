@@ -2,12 +2,16 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
+import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
 import type { PlanDetalle } from '../types';
 import { PlanDetalleSection } from './PlanDetalleSection';
 
 vi.mock('../hooks/usePlanById', () => ({
   usePlanById: vi.fn<typeof usePlanById>(),
+}));
+vi.mock('../hooks/useDeletePlan', () => ({
+  useDeletePlan: vi.fn<typeof import('../hooks/useDeletePlan').useDeletePlan>(),
 }));
 
 const detalle: PlanDetalle = {
@@ -37,7 +41,14 @@ function consulta(overrides: Record<string, unknown> = {}) {
   } as unknown as ReturnType<typeof usePlanById>;
 }
 
+const mutateAsync = vi.fn<(planId: number) => Promise<void>>();
+
 beforeEach(() => {
+  mutateAsync.mockReset();
+  mutateAsync.mockResolvedValue(undefined);
+  vi.mocked(useDeletePlan).mockReturnValue({
+    mutateAsync,
+  } as unknown as ReturnType<typeof useDeletePlan>);
   vi.mocked(usePlanById).mockReturnValue(consulta());
 });
 

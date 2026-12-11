@@ -21,6 +21,8 @@ interface ConfirmationDialogProps {
   cancelLabel?: string;
   pendingLabel?: string;
   errorMessage?: string;
+  /** Deriva el mensaje mostrado a partir del error de `onConfirm`. */
+  getErrorMessage?: (error: unknown) => string;
 }
 
 /**
@@ -49,10 +51,11 @@ export function ConfirmationDialog({
   cancelLabel = 'Cancelar',
   pendingLabel = 'Procesando…',
   errorMessage = 'No se pudo completar la acción.',
+  getErrorMessage,
 }: ConfirmationDialogProps) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const [hasError, setHasError] = useState(false);
+  const [mensajeError, setMensajeError] = useState<string | null>(null);
   // La referencia cambia en el acto y evita ejecutar `onConfirm` dos veces.
   const confirming = useRef(false);
 
@@ -62,7 +65,7 @@ export function ConfirmationDialog({
   // una confirmación en curso.
   function handleOpenChange(nextOpen: boolean) {
     if (confirming.current) return;
-    setHasError(false);
+    setMensajeError(null);
     setOpen(nextOpen);
   }
 
@@ -70,13 +73,13 @@ export function ConfirmationDialog({
     if (confirming.current) return;
     confirming.current = true;
     setIsPending(true);
-    setHasError(false);
+    setMensajeError(null);
 
     try {
       await onConfirm();
       setOpen(false);
-    } catch {
-      setHasError(true);
+    } catch (error) {
+      setMensajeError(getErrorMessage?.(error) ?? errorMessage);
     } finally {
       confirming.current = false;
       setIsPending(false);
@@ -91,9 +94,9 @@ export function ConfirmationDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        {hasError && (
+        {mensajeError !== null && (
           <Alert variant="destructive">
-            <AlertDescription>{errorMessage}</AlertDescription>
+            <AlertDescription>{mensajeError}</AlertDescription>
           </Alert>
         )}
         <AlertDialogFooter>
