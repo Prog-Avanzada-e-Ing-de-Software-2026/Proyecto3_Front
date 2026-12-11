@@ -8,16 +8,17 @@ import type { ProfesorInput } from '../types';
 export function useUpdateProfesor() {
   const queryClient = useQueryClient();
 
-  function invalidateProfesores() {
+  function invalidateAffected() {
     void queryClient.invalidateQueries({ queryKey: ['profesores'] });
+    void queryClient.invalidateQueries({ queryKey: ['alumnos'] });
   }
 
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: ProfesorInput }) =>
       updateProfesor(id, input),
-    onSuccess: invalidateProfesores,
+    onSuccess: invalidateAffected,
     onError: (error) => {
-      if (isProfesorStateError(error)) invalidateProfesores();
+      if (isProfesorStateError(error)) invalidateAffected();
     },
     retry: false,
   });

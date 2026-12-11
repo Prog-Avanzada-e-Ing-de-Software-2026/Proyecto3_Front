@@ -20,7 +20,7 @@ import {
 } from './features/auth/restauracion.routes';
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MiPlanPage } from './features/planes/pages/MiPlanPage';
-import { MisAlumnosPage } from './features/alumnos';
+import { AlumnosPage, MisAlumnosPage } from './features/alumnos';
 import { ProfesoresPage } from './features/profesores/pages/ProfesoresPage';
 
 function HomeRoute() {
@@ -72,8 +72,9 @@ export default function App() {
                   element={
                     path === '/profesores' ? (
                       <ProfesoresPage />
-                    ) :
-                    path === '/entrenar' ? (
+                    ) : path === '/alumnos' ? (
+                      <AlumnosPage />
+                    ) : path === '/entrenar' ? (
                       <RegistrarEntrenamientoPage />
                     ) : path === '/mi-plan' ? (
                       <MiPlanPage />
