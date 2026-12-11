@@ -23,7 +23,10 @@ export function AlumnosPage() {
   const [conProfesor, setConProfesor] = useState<'true' | 'false' | ''>('');
   const [form, setForm] = useState<{ alumno?: AlumnoNomina } | null>(null);
   const [assign, setAssign] = useState<{ alumno: AlumnoNomina } | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    message: string;
+    error?: boolean;
+  } | null>(null);
   const { page, limit, goToPage, changeLimit, resetPagination } =
     usePagination();
 
@@ -81,7 +84,14 @@ export function AlumnosPage() {
         }}
       />
 
-      {notice && <Alert className="mb-4">{notice}</Alert>}
+      {notice && (
+        <Alert
+          className="mb-4"
+          variant={notice.error ? 'destructive' : 'default'}
+        >
+          {notice.message}
+        </Alert>
+      )}
       {isPending && <LoadingCard message="Cargando alumnos…" />}
       {isFetching && !isPending && (
         <output className="mb-3 block text-sm text-muted" aria-live="polite">
@@ -116,6 +126,10 @@ export function AlumnosPage() {
                 setNotice(null);
                 setAssign({ alumno });
               }}
+              onStateSuccess={(mensaje) => setNotice({ message: mensaje })}
+              onStateError={(mensaje) =>
+                setNotice({ message: mensaje, error: true })
+              }
             />
             <div className="mt-5">
               <Pagination
@@ -153,7 +167,7 @@ export function AlumnosPage() {
           alumno={form.alumno}
           onClose={() => setForm(null)}
           onSaved={(mensaje) => {
-            setNotice(mensaje);
+            setNotice({ message: mensaje });
             setForm(null);
           }}
         />
@@ -163,7 +177,7 @@ export function AlumnosPage() {
           alumno={assign.alumno}
           onClose={() => setAssign(null)}
           onSaved={(mensaje) => {
-            setNotice(mensaje);
+            setNotice({ message: mensaje });
             setAssign(null);
           }}
         />

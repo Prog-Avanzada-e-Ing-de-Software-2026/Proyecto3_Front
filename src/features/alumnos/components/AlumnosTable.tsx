@@ -3,18 +3,27 @@ import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
 import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { AlumnoNomina } from '../types';
+import { AlumnoEstadoAction } from './AlumnoEstadoAction';
 
 interface AlumnosTableProps {
   alumnos: AlumnoNomina[];
   onEdit: (alumno: AlumnoNomina) => void;
   onAssign: (alumno: AlumnoNomina) => void;
+  onStateSuccess: (mensaje: string) => void;
+  onStateError: (mensaje: string) => void;
 }
 
 function formatFechaNacimiento(fecha: string) {
   return fecha.split('-').reverse().join('/');
 }
 
-export function AlumnosTable({ alumnos, onEdit, onAssign }: AlumnosTableProps) {
+export function AlumnosTable({
+  alumnos,
+  onEdit,
+  onAssign,
+  onStateSuccess,
+  onStateError,
+}: AlumnosTableProps) {
   return (
     <Table
       caption="Nómina de alumnos"
@@ -92,6 +101,12 @@ export function AlumnosTable({ alumnos, onEdit, onAssign }: AlumnosTableProps) {
                     : 'Asignar profesor'}
                 </Button>
               )}
+              <AlumnoEstadoAction
+                key={alumno.id + '-' + (alumno.activo ? 'activo' : 'baja')}
+                alumno={alumno}
+                onSuccess={onStateSuccess}
+                onStateError={onStateError}
+              />
             </div>,
           ],
         };

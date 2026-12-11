@@ -48,6 +48,14 @@ export function assignProfesor(id: number, input: AssignProfesorInput) {
   return api.put<AlumnoResult>('/alumnos/' + id + '/profesor', input);
 }
 
+export async function deactivateAlumno(id: number): Promise<void> {
+  await api.delete('/alumnos/' + id);
+}
+
+export function reactivateAlumno(id: number) {
+  return api.post<AlumnoResult>('/alumnos/' + id + '/reactivar');
+}
+
 export function isAlumnoStateError(error: unknown) {
   return (
     error instanceof ApiError &&
