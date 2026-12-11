@@ -61,6 +61,8 @@ export function DiasFuerzaEditor({
             >
               Día {indice + 1}
             </Button>
+            {/* Reordena los días de fuerza: el orden del array es el que se
+                envía al backend. */}
             <span className="flex flex-col">
               <Button
                 type="button"
