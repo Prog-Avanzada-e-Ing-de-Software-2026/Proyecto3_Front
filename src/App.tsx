@@ -21,6 +21,7 @@ import {
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MiPlanPage } from './features/planes/pages/MiPlanPage';
 import { AlumnosPage, MisAlumnosPage } from './features/alumnos';
+import { SeguimientoPage } from './features/seguimiento/pages/SeguimientoPage';
 import { ProfesoresPage } from './features/profesores/pages/ProfesoresPage';
 
 function HomeRoute() {
@@ -82,6 +83,8 @@ export default function App() {
                       <MisAlumnosPage />
                     ) : path === '/historial' ? (
                       <HistorialAlumnoPage />
+                    ) : path === '/seguimiento' ? (
+                      <SeguimientoPage />
                     ) : (
                       <PlaceholderPage label={label} />
                     )
