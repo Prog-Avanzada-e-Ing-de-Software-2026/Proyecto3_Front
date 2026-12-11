@@ -1,0 +1,357 @@
+<style>
+#hercfit-wireframes {
+  --paper: light-dark(#fbfaf6, #1b1e1b);
+  --panel: light-dark(#f0efe8, #232722);
+  --ink: light-dark(#242922, #eeefe6);
+  --subtle: light-dark(#555d51, #b9c2b2);
+  --line: light-dark(#c5c9bc, #4b5446);
+  --active: light-dark(#ddedab, #cce88d);
+  --active-ink: #253011;
+  color: var(--foreground);
+  font: 400 14px/1.45 system-ui, sans-serif;
+}
+#hercfit-wireframes * { box-sizing: border-box; }
+#hercfit-wireframes h2, #hercfit-wireframes h3, #hercfit-wireframes p { margin: 0; }
+#hercfit-wireframes h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+#hercfit-wireframes h3 { font-size: 17px; line-height: 1.25; }
+#hercfit-wireframes small { color: var(--subtle); font-size: 12px; overflow-wrap: anywhere; }
+#hercfit-wireframes button, #hercfit-wireframes input, #hercfit-wireframes select {
+  font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 9px; min-width: 0;
+}
+#hercfit-wireframes button[aria-pressed="true"], #hercfit-wireframes .wf-primary {
+  background: var(--active); color: var(--active-ink); border-color: var(--active); font-weight: 650;
+}
+#hercfit-wireframes button:disabled { opacity: .67; }
+#hercfit-wireframes .wf-menu, #hercfit-wireframes .wf-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#hercfit-wireframes .wf-menu { margin: 0 0 12px; }
+#hercfit-wireframes .wf-flow { margin: 0 0 15px; font-size: 13px; }
+#hercfit-wireframes .wf-pair { display: grid; grid-template-columns: minmax(260px, .84fr) minmax(0, 1.65fr); gap: 16px; align-items: start; }
+#hercfit-wireframes .wf-role { font-weight: 650; margin: 0 0 5px; }
+#hercfit-wireframes .wf-frame { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#hercfit-wireframes .wf-brand { background: var(--panel); padding: 10px 13px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+#hercfit-wireframes .wf-brand b { letter-spacing: -.025em; }
+#hercfit-wireframes .wf-desktop { display: grid; grid-template-columns: 116px minmax(0, 1fr); }
+#hercfit-wireframes .wf-rail, #hercfit-wireframes .wf-bottom { background: var(--panel); padding: 7px; display: flex; gap: 4px; }
+#hercfit-wireframes .wf-rail { flex-direction: column; border-right: 1px solid var(--line); }
+#hercfit-wireframes .wf-bottom { border-top: 1px solid var(--line); flex-wrap: wrap; }
+#hercfit-wireframes .wf-bottom button, #hercfit-wireframes .wf-rail button { font-size: 12px; padding: 5px; text-align: start; }
+#hercfit-wireframes .wf-content { display: grid; gap: 10px; align-content: start; padding: 13px; min-width: 0; }
+#hercfit-wireframes .wf-heading { display: grid; gap: 3px; }
+#hercfit-wireframes .wf-hu { color: var(--subtle); font: 600 11px/1.4 ui-monospace, monospace; }
+#hercfit-wireframes .wf-box, #hercfit-wireframes details { border: 1px solid var(--line); border-radius: 7px; padding: 9px; overflow-wrap: anywhere; }
+#hercfit-wireframes details p { margin-top: 5px; }
+#hercfit-wireframes .wf-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+#hercfit-wireframes .wf-row:last-child { border-bottom: 0; padding-bottom: 0; }
+#hercfit-wireframes .wf-row:first-child { padding-top: 0; }
+#hercfit-wireframes .wf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr)); gap: 7px; }
+#hercfit-wireframes label { display: grid; gap: 3px; min-width: 0; font-size: 12px; }
+#hercfit-wireframes input, #hercfit-wireframes select { width: 100%; }
+#hercfit-wireframes .wf-footer { margin-top: 10px; }
+#hercfit-wireframes .wf-chart { display: grid; gap: 6px; }
+#hercfit-wireframes .wf-bar { height: 9px; background: var(--subtle); border-radius: 2px; }
+@media (max-width: 680px) {
+  #hercfit-wireframes .wf-pair, #hercfit-wireframes .wf-desktop { grid-template-columns: minmax(0, 1fr); }
+  #hercfit-wireframes .wf-rail { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (pointer: coarse) {
+  #hercfit-wireframes button, #hercfit-wireframes select, #hercfit-wireframes input { min-height: 44px; }
+}
+</style>
+<div id="hercfit-wireframes">
+  <nav class="wf-menu" aria-label="Recorridos del wireframe"></nav>
+  <p class="wf-flow" aria-live="polite"></p>
+  <div class="wf-pair">
+    <section aria-label="Wireframe de Alumno">
+      <p class="wf-role">Alumno · móvil</p>
+      <div class="wf-frame">
+        <div class="wf-brand"><b>HercFit</b><span>Mi cuenta</span></div>
+        <div class="wf-content" data-panel="alumno"></div>
+        <nav class="wf-bottom" aria-label="Navegación del alumno"></nav>
+      </div>
+    </section>
+    <section aria-label="Wireframe de Profesor">
+      <p class="wf-role">Profesor · escritorio</p>
+      <div class="wf-frame">
+        <div class="wf-brand"><b>HercFit</b><span>Mi cuenta</span></div>
+        <div class="wf-desktop">
+          <nav class="wf-rail" aria-label="Navegación del profesor"></nav>
+          <div class="wf-content" data-panel="profesor"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('hercfit-wireframes');
+  const flows = {
+    plan: ['Planes', 'Profesor guarda el plan → Alumno lo consulta en Mi plan cuando entra en vigencia.'],
+    training: ['Registrar entrenamiento', 'Alumno finaliza el entrenamiento → ambos perfiles pueden consultarlo en el historial.'],
+    history: ['Historial', 'Mismo entrenamiento y mismas series → el Profesor llega desde un alumno asignado.'],
+    tracking: ['Seguimiento', 'Ambos consultan asistencias, récord y evolución. El Profesor conserva el contexto del alumno seleccionado.'],
+    students: ['Mis alumnos', 'Profesor busca a un alumno asignado o llega desde el listado de planes por vencer.'],
+  };
+  const ui = { flow: 'plan', alumno: 'plan', profesor: 'plan', planTab: 'current', statTab: 'attendance', chart: false, editing: false, savedNew: false, savedSession: null, draft: null, studentSearch: '' };
+  const btn = (label, action, options = '') => '<button type="button" data-action="' + action + '" ' + options + '>' + label + '</button>';
+  const pressed = (selected) => 'aria-pressed="' + selected + '"';
+  const actions = (...items) => '<div class="wf-actions">' + items.join('') + '</div>';
+  const box = (content) => '<div class="wf-box">' + content + '</div>';
+  const row = (left, right = '') => '<div class="wf-row"><div>' + left + '</div>' + right + '</div>';
+  const top = (title, hu, sub = '') => '<header class="wf-heading">' +
+    (sub ? '<small>' + sub + '</small>' : '') + '<span class="wf-hu">' + hu + '</span><h2>' + title + '</h2></header>';
+  const note = (label, content) => '<details><summary>' + label + '</summary><p>' + content + '</p></details>';
+  const field = (label, value, type = 'text') => '<label>' + label + '<input type="' + type + '" value="' + value + '"></label>';
+  const select = (label, values, selected) => '<label>' + label + '<select>' + values.map((value) => '<option' + (value === selected ? ' selected' : '') + '>' + value + '</option>').join('') + '</select></label>';
+  const grid = (...items) => '<div class="wf-grid">' + items.join('') + '</div>';
+  const student = 'Mis alumnos / Martina Pérez';
+  const primary = 'class="wf-primary"';
+  const pagination = '<small>Página 1 · 10 por página</small>';
+  const context = () => actions(
+    btn('Plan', 'profesor:plan', pressed(ui.profesor === 'plan')),
+    btn('Entrenamientos', 'profesor:history', pressed(['history','session','today'].includes(ui.profesor))),
+    btn('Seguimiento', 'profesor:tracking', pressed(ui.profesor === 'tracking'))
+  );
+
+  function planContent(profesor) {
+    const tab = ui.planTab;
+    const history = box(
+      (ui.savedNew ? row('<b>Plan 4</b><br><small>07/12–31/01 · Fuerza · Prof. García</small>', btn('Futuro · Ver', 'planTab:future')) : '') +
+      row('<b>Plan 3</b><br><small>12/10–06/12 · Fuerza · Prof. García</small>', btn('Vigente · Ver', 'planTab:current')) +
+      row('<b>Plan 2</b><br><small>17/08–11/10 · Fuerza · Prof. García</small>', btn('Finalizado · Ver', 'planTab:past'))
+    ) + pagination;
+    const past = tab === 'past';
+    const future = tab === 'future';
+    const plan = box(
+      row('<b>Plan ' + (future ? '4' : past ? '2' : '3') + ' · Fuerza</b>', '<small>' + (future ? 'Futuro' : past ? 'Finalizado' : 'Vigente') + '</small>') +
+      row('<small>' + (future ? '07/12–31/01 · Registrado el 01/12' : past ? '17/08–11/10 · Registrado el 14/08' : '12/10–06/12 · Registrado el 09/10') + '</small>') +
+      grid(select('Día del plan', ['Día 1', 'Día 2']), select('Prescripción', ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4', 'Semana 5', 'Semana 6', 'Semana 7', 'Semana 8'])) +
+      row('Movilidad · Rotación torácica') + row('Core · Plancha') + row('Fuerza · Sentadilla') +
+      row('<small>3 series · 8–10 repeticiones · RIR 2 · 90 s</small>')
+    );
+    return actions(btn('Vigente · HU 3', 'planTab:current', pressed(tab === 'current')), btn('Historial de planes · HU 4', 'planTab:history', pressed(tab !== 'current'))) +
+      (tab === 'history' ? history : plan) +
+      (profesor && tab === 'current' ? actions(btn('Registrar plan · HU 1', 'new-plan', primary), btn('Modificar · HU 6', 'edit-plan'), btn('Eliminar · HU 7', 'delete-plan')) : '') +
+      note('Estados del plan', 'Sin vigente: “No hay un plan vigente”. Sin historial: “Todavía no hay planes”. ' +
+        (profesor ? 'Los planes finalizados quedan en lectura. Para eliminar se pide confirmación y se verifica si hay entrenamientos asociados.' : 'Si falta un plan vigente, el registro de un entrenamiento no está disponible.'));
+  }
+
+  const escapeText = (value) => value.replace(/[&<>"']/g, (char) => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+  const seriesText = ([amount, weight]) => escapeText(amount) + ' repeticiones' + (weight ? ' · ' + escapeText(weight) + ' kg' : '');
+
+  function historyContent(role) {
+    const session = ui[role] === 'today' ? ui.savedSession : null;
+    const detail = ui[role] === 'session' || session;
+    return detail
+      ? top('Entrenamiento del ' + (session ? '01/12' : '26/11'), 'HU 9', 'Historial de entrenamientos') +
+        box(row('<b>Plan 3 · Fuerza</b>') + row('<b>Sentadilla</b>') +
+          (session ? session.series.map((series, index) => row('Serie ' + (index + 1), seriesText(series))).join('') +
+            (session.comment ? row('<small>Comentario · ' + escapeText(session.comment) + '</small>') : '') :
+            row('Serie 1', '8 repeticiones · 55 kg') + row('Serie 2', '8 repeticiones · 60 kg') +
+            row('<small>Comentario · Última serie exigente.</small>'))) +
+        actions(btn('Volver al historial', role + ':history'))
+      : top('Historial de entrenamientos', 'HU 9') +
+        grid(field('Desde', '2026-11-01', 'date'), field('Hasta', '2026-11-30', 'date')) +
+        box((ui.savedSession ? row('<b>01 dic</b><br><small>Plan 3 · Fuerza</small>', btn('Ver sesión del 01/12', role + ':today')) : '') + row('<b>26 nov</b><br><small>Plan 3 · Fuerza</small>', btn('Ver entrenamiento', role + ':session')) +
+            row('<b>19 nov</b><br><small>Plan 3 · Fuerza</small>')) + pagination +
+        note('Estado vacío', 'No hay entrenamientos en el período seleccionado.');
+  }
+
+  function trackingContent() {
+    const stat = ui.statTab;
+    const tabs = actions(
+      btn('Asistencias', 'statTab:attendance', pressed(stat === 'attendance')),
+      btn('Récord', 'statTab:record', pressed(stat === 'record')),
+      btn('Evolución', 'statTab:progress', pressed(stat === 'progress'))
+    );
+    const graphPicker = actions(btn('Lista', 'list', pressed(!ui.chart)), btn('Gráfico', 'graph', pressed(ui.chart)));
+    const stats = stat === 'attendance' ? [
+      grid(field('Desde', '2026-11-01', 'date'), field('Hasta', '2026-12-01', 'date'), select('Agrupar por', ['Semana', 'Mes'])),
+      [['Semana del 09/11', '0 sesiones', 0], ['Semana del 16/11', '1 sesión', 50], ['Semana del 23/11', '1 sesión', 50]],
+      '<small>Fechas con entrenamiento · 19/11 y 26/11</small>',
+      'No hay entrenamientos en el período.',
+    ] : [
+      grid(field('Desde', '2026-06-01', 'date'), field('Hasta', '2026-12-01', 'date')),
+      [['19 nov', '8 repeticiones · 55 kg', 55], ['26 nov', '8 repeticiones · 60 kg', 60]],
+      '<small>Variación del período · +5 kg, misma cantidad</small>',
+      'No hay registros de este ejercicio en el período.',
+    ];
+    const exercise = stat === 'attendance' ? '' : field('Buscar ejercicio por nombre', 'Sentadilla');
+    const statId = { attendance: 11, record: 12, progress: 13 }[stat];
+    if (stat === 'record') {
+      return top('Seguimiento', 'HU 12') + tabs + exercise +
+        box('<h3>60 kg × 8 repeticiones</h3><small>Mejor serie histórica · 26/11/2026</small>') +
+        note('Estado vacío', 'Todavía no hay registros de este ejercicio.');
+    }
+    const values = stats[1].map(([label, value, level]) => row(
+      label + (ui.chart && level ? '<div aria-hidden="true" class="wf-bar" style="width:' + level + 'px"></div>' : ''), '<small>' + value + '</small>'
+    )).join('');
+    return top('Seguimiento', 'HU ' + statId) + tabs + exercise + stats[0] + graphPicker + box(values) +
+      stats[2] + note('Estado vacío', stats[3]);
+  }
+
+  function trainingContent() {
+    if (ui.alumno === 'finish') {
+      return top('Finalizar entrenamiento', 'HU 8') +
+        box('<b>Sentadilla</b>' + ui.draft.series.filter(([amount]) => Number(amount) >= 1).map((series, index) => row('Serie ' + (index + 1), seriesText(series))).join('')) +
+        actions(btn('Volver al registro', 'alumno:training'), btn('Confirmar finalización', 'finished', primary));
+    }
+    const draft = ui.draft ?? { day: 'Día 1', week: 'Semana 7', exerciseSearch: 'Sentadilla', series: [['8', '60']], comment: '' };
+    return top('Entrenar', 'HU 8 · HU 10', 'Plan 3 · Fecha de hoy') +
+      '<div data-guide>' + grid(select('Día de guía', ['Día 1', 'Día 2'], draft.day), select('Semana de guía', ['Semana 7', 'Semana 8'], draft.week)) + '</div>' +
+      '<small>Guía del plan · Movilidad, core y fuerza</small>' +
+      '<div data-exercise-search>' + field('Buscar ejercicio en el catálogo', escapeText(draft.exerciseSearch)) + '</div>' +
+      box('<h3>Sentadilla</h3><small>Guía · 3 series · 8–10 rep. · RIR 2 · 90 s</small>' +
+          row('<b>Última carga · 26 nov</b><br><small>8 × 55 kg · 8 × 60 kg</small>') +
+          '<div data-series>' + draft.series.map(([amount, weight], index) => grid(field('Cantidad · serie ' + (index + 1), escapeText(amount), 'number'), field('Peso opcional · kg', escapeText(weight), 'number'))).join('') + '</div>' +
+          actions(btn('Agregar serie', 'add-series'))) +
+      '<div data-comment>' + field('Comentario opcional', escapeText(draft.comment)) + '</div>' + actions(btn('Finalizar entrenamiento', 'alumno:finish', primary)) +
+      note('Propuesta · retomar dentro de la app', 'Podés consultar otra sección y volver al entrenamiento en curso con los campos que ya completaste.') +
+      note('Sin plan vigente', 'Para registrar un entrenamiento necesitás un plan vigente.');
+  }
+
+  function captureDraft() {
+    const [day, week] = Array.from(root.querySelectorAll('[data-guide] select'), (control) => control.value);
+    const series = Array.from(root.querySelector('[data-series]').children, (item) => Array.from(item.querySelectorAll('input'), (input) => input.value));
+    ui.draft = {
+      day, week, series,
+      exerciseSearch: root.querySelector('[data-exercise-search] input').value,
+      comment: root.querySelector('[data-comment] input').value,
+    };
+  }
+
+  function editorContent() {
+    const heading = ui.editing ? 'Modificar plan' : 'Registrar plan';
+    return top(heading, ui.editing ? 'HU 6' : 'HU 1', student) +
+      (ui.editing ? '<small>Martina Pérez · Plan 3</small>' :
+        select('Punto de partida', ['Desde cero', 'Copiar un plan anterior propio'])) +
+      grid(field('Inicio', ui.editing ? '2026-10-12' : '2026-12-07', 'date'), field('Semanas (4 a 12)', '8', 'number'), select('Objetivo', ['Fuerza'])) +
+      '<small>Fin calculado · ' + (ui.editing ? '06/12/2026' : '31/01/2027') + '</small>' +
+      box(row('<b>Movilidad</b>', '<small>Rotación torácica</small>') +
+        row('<b>Core</b>', '<small>Plancha</small>') +
+        row('<b>Fuerza por día</b>', '<small>Día 1 · Sentadilla</small>') +
+        row('<b>Prescripción por semana</b>', '<small>Series · cantidad objetivo · RIR · descanso</small>')) +
+      field('Comentario opcional', '') + actions(btn('Cancelar', 'profesor:plan'), btn('Guardar plan', 'save-plan', primary));
+  }
+
+  function studentsContent() {
+    const alerts = ui.profesor === 'alerts';
+    const normalizeName = (value) => value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const matches = normalizeName('Martina Pérez').includes(normalizeName(ui.studentSearch));
+    const studentRow = row('<b>Martina Pérez</b><br><small>' + (alerts ? 'Por terminar · 06/12' : 'Observaciones · Prioriza técnica') +
+      '</small>', btn('Abrir ficha', 'profesor:plan', primary));
+    return top(alerts ? 'Alumnos sin plan o por vencer' : 'Mis alumnos', alerts ? 'HU 5' : 'HU 22') +
+      (alerts ? field('Vence dentro de (días)', '7', 'number') : '<form data-student-search>' + field('Buscar alumno por nombre', escapeText(ui.studentSearch)) + '<small>Presioná Enter para buscar.</small></form>') +
+      box(alerts
+        ? (ui.savedNew ? 'No hay alumnos sin plan o por terminar en este período.' : studentRow)
+        : (matches ? studentRow : 'No hay alumnos asignados que coincidan con la búsqueda.')) +
+      note('Estado vacío', alerts ? 'No hay alumnos sin plan o por terminar en este período.' : 'Todavía no tenés alumnos asignados.');
+  }
+
+  function alumnoContent() {
+    if (ui.alumno === 'plan') return top('Mi plan', 'HU 3 · HU 4') + planContent(false);
+    if (['training', 'finish'].includes(ui.alumno)) return trainingContent();
+    if (ui.alumno === 'tracking') return trackingContent();
+    if (ui.alumno === 'home') {
+      return top('Inicio', '', 'Martina Pérez') + actions(btn('Ver mi plan', 'alumno:plan'), btn(ui.draft ? 'Retomar entrenamiento' : 'Entrenar', 'alumno:training', primary));
+    }
+    return (ui.alumno === 'finished' ? box('<b>Entrenamiento registrado</b>') : '') + historyContent('alumno');
+  }
+
+  function profesorContent() {
+    if (['students', 'alerts'].includes(ui.profesor)) return studentsContent();
+    if (ui.profesor === 'home') return top('Inicio', '') + actions(btn('Mis alumnos', 'profesor:students'));
+    if (ui.profesor === 'editor') return editorContent();
+    if (ui.profesor === 'deleted') {
+      return top('Eliminar plan', 'HU 7', student) +
+        box('¿Eliminar el plan seleccionado? Si tiene entrenamientos asociados, el sistema impedirá la eliminación.') +
+        actions(btn('Volver al plan', 'profesor:plan'), btn('Confirmar eliminación', 'cannot-delete'));
+    }
+    const detail = ui.profesor === 'tracking' ? trackingContent() :
+      ['history','session','today'].includes(ui.profesor) ? historyContent('profesor') :
+      top('Plan de Martina', 'HU 3 · HU 4') + planContent(true);
+    return actions(btn('‹ Mis alumnos', 'profesor:students')) + '<small>' + student + '</small>' + context() +
+      (ui.profesor === 'saved' ? box('<b>Plan guardado</b><br><small>Podés consultarlo en el historial de planes.</small>') : '') +
+      (ui.profesor === 'blocked' ? box('<b>No se pudo eliminar</b><br><small>El plan tiene entrenamientos asociados.</small>') : '') + detail;
+  }
+
+  const menu = root.querySelector('.wf-menu');
+  function render(action) {
+    menu.innerHTML = Object.entries(flows).map(([key, [name]]) => btn(name, 'flow:' + key, pressed(ui.flow === key))).join('');
+    root.querySelector('.wf-flow').textContent = flows[ui.flow][1];
+    root.querySelector('[data-panel="alumno"]').innerHTML = alumnoContent();
+    root.querySelector('[data-panel="profesor"]').innerHTML = profesorContent();
+    root.querySelector('.wf-bottom').innerHTML = [
+      ['Inicio', 'home'], [ui.draft && ui.alumno !== 'training' && ui.alumno !== 'finish' ? 'Retomar' : 'Entrenar', 'training'], ['Mi plan', 'plan'], ['Historial', 'history'], ['Seguimiento', 'tracking'],
+    ].map(([label, page]) => btn(label, 'alumno:' + page, pressed(
+      page === ui.alumno || (page === 'history' && ['session','today','finished'].includes(ui.alumno)) ||
+      (page === 'training' && ui.alumno === 'finish')
+    ))).join('');
+    root.querySelector('.wf-rail').innerHTML = [
+      ['Inicio', 'home'], ['Mis alumnos', 'students'], ['Alumnos sin plan o por vencer', 'alerts'],
+    ].map(([label, page]) => btn(label, 'profesor:' + page, pressed(
+      page === ui.profesor || (page === 'students' && !['alerts','home'].includes(ui.profesor))
+    ))).join('');
+    if (action) {
+      const next = root.querySelector('[data-action="' + action + '"]');
+      (next ?? root.querySelector('[data-panel="profesor"] button') ?? menu.firstElementChild)?.focus({ preventScroll: true });
+    }
+  }
+
+  const flowPages = { plan: ['plan','plan'], training: ['training','history'], history: ['history','history'], tracking: ['tracking','tracking'], students: ['plan','students'] };
+  root.addEventListener('submit', (event) => {
+    if (!event.target.matches('[data-student-search]')) return;
+    event.preventDefault();
+    if (ui.alumno === 'training') captureDraft();
+    ui.studentSearch = event.target.querySelector('input').value;
+    render();
+    root.querySelector('[data-student-search] input').focus({ preventScroll: true });
+  });
+  root.addEventListener('click', (event) => {
+    const control = event.target.closest('button[data-action]');
+    if (!control) return;
+    const action = control.dataset.action;
+    const [area, page] = action.split(':');
+    if (area === 'add-series') {
+      const series = root.querySelector('[data-series]');
+      series.insertAdjacentHTML('beforeend', grid(field('Cantidad · serie ' + (series.children.length + 1), '', 'number'), field('Peso opcional · kg', '', 'number')));
+      series.lastElementChild.querySelector('input').focus();
+      return;
+    }
+    if (ui.alumno === 'training') captureDraft();
+    if (area === 'flow') {
+      ui.flow = page;
+      [ui.alumno, ui.profesor] = flowPages[page];
+      ui.planTab = 'current';
+      ui.statTab = 'attendance';
+      ui.chart = false;
+    } else if (['alumno','profesor','planTab','statTab'].includes(area)) {
+      if (area === 'alumno' && page === 'finish') {
+        const series = root.querySelector('[data-series]');
+        const amount = series.querySelector('input');
+        if (Number(amount.value) < 1) { amount.focus(); return; }
+      }
+      ui[area] = page;
+      if (area === 'statTab') ui.chart = false;
+    } else if (area === 'list' || area === 'graph') {
+      ui.chart = area === 'graph';
+    } else if (area === 'finished') {
+      ui.savedSession = { series: ui.draft.series.filter(([amount]) => Number(amount) >= 1), comment: ui.draft.comment };
+      ui.draft = null;
+      ui.alumno = 'finished';
+      ui.profesor = 'history';
+    } else if (area === 'new-plan' || area === 'edit-plan') {
+      ui.editing = area === 'edit-plan';
+      ui.profesor = 'editor';
+    } else if (area === 'save-plan') {
+      if (!ui.editing) ui.savedNew = true;
+      ui.profesor = 'saved';
+      ui.planTab = ui.editing ? 'current' : 'history';
+    } else if (area === 'delete-plan' || area === 'cannot-delete') {
+      ui.profesor = area === 'delete-plan' ? 'deleted' : 'blocked';
+    }
+    render(action);
+  });
+  render();
+})();
+</script>

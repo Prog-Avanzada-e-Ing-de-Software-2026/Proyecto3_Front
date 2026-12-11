@@ -41,7 +41,7 @@ La ubicación de Alumnos sin plan o por vencer (HU 5) en el menú es provisional
 | Destino    | Contenido previsto                                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Alumnos    | Nómina de alumnos (HU 25), alta, modificación, baja, asignación o reasignación y reactivación (HU 16, 18, 20, 23 y 24).               |
-| Profesores | Nómina de profesores (HU 25), alta, modificación y baja (HU 17, 19 y 21).                                                             |
+| Profesores | Nómina (HU 30), alta (HU 17), modificación (HU 19), baja (HU 21) y reactivación (HU 31).                                              |
 | Catálogo   | Secciones de Ejercicios (HU 26), Categorías de ejercicios (HU 27), Materiales (HU 28), Unidades (HU 29) y Objetivos de planes (HU 2). |
 
 ### Rutas públicas
