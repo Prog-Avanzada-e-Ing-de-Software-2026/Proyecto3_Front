@@ -58,8 +58,8 @@ Estimated changed lines: 255
 
 ## Fase 6: Acción «Modificar» y ficha
 
-- [x] 6.1 `src/features/planes/components/PlanDetalleSection.tsx` — prop `onModificar?: (plan: PlanDetalle) => void`; botón «Modificar» solo con `situacion !== 'finalizado'` y `useCan('plan:editar')` (importar desde `../../auth/hooks/useCan`, como ya hace `RegistrarEntrenamientoPage.tsx`). [R1] Verif: `yarn test src/features/planes/components/PlanDetalleSection.test.tsx` en verde.
-- [x] 6.2 `src/features/alumnos/components/AlumnoFicha.tsx` — vista `'editar'` con `initialPlan`, `onModificar` solo si `alumno.activo`, y vuelta a `'detalle'` al cancelar o tras éxito. [R1, R6] Verif: `yarn test src/features/alumnos` en verde.
+- [x] 6.1 `src/features/planes/components/PlanDetalleSection.tsx` — prop `onModificar?: (plan: PlanDetalle) => void`; botón «Modificar» solo con `situacion !== 'finalizado'` y handler presente; el detalle compartido no evalúa permisos. [R1] Verif: `yarn test src/features/planes/components/PlanDetalleSection.test.tsx` en verde.
+- [x] 6.2 `src/features/alumnos/components/AlumnoFicha.tsx` — gate `useCan('plan:editar')` (importado del barrel público `../../auth`; se crea `src/features/auth/index.ts`) más `alumno.activo` antes de pasar `onModificar`; vista `'editar'` con `initialPlan`, y vuelta a `'detalle'` al cancelar o tras éxito. [R1, R6] Verif: `yarn test src/features/alumnos` en verde.
 
 ## Fase 7: API pública de la feature
 

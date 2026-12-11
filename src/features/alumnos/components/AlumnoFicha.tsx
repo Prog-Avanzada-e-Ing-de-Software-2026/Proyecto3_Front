@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
+import { useCan } from '../../auth';
 import { HistorialEntrenamientosTable } from '../../entrenamientos';
 import type { PlanDetalle } from '../../planes';
 import {
@@ -41,6 +42,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const planesQuery = usePlanes({ page: 1, limit: 100 });
   const alumnos = alumnosQuery.data?.items ?? [alumno];
   const planes = planesQuery.data?.items ?? [];
+  // El contenedor decide si ofrece la edición: el detalle compartido sólo
+  // reacciona a que se le pase el handler. La ficha de un alumno inactivo es de
+  // solo lectura y la acción además requiere el permiso plan:editar.
+  const puedeEditar = useCan('plan:editar');
 
   function volverAlHistorial() {
     setPlanId(undefined);
@@ -130,7 +135,9 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
           <PlanDetalleSection
             planId={planId}
             onVolver={volverAlHistorial}
-            onModificar={alumno.activo ? abrirEdicion : undefined}
+            onModificar={
+              alumno.activo && puedeEditar ? abrirEdicion : undefined
+            }
             mensajeExito={mensajeExito}
           />
         ) : (

@@ -5,7 +5,6 @@ import {
 } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { useCan } from '../../auth/hooks/useCan';
 import { ApiError } from '../../../lib/apiError';
 import { usePlanById } from '../hooks/usePlanById';
 import { PlanDetalle } from './PlanDetalle';
@@ -25,7 +24,6 @@ export function PlanDetalleSection({
   mensajeExito,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
-  const canEditar = useCan('plan:editar');
 
   if (isLoading) {
     return <output className="block">Cargando plan…</output>;
@@ -71,8 +69,11 @@ export function PlanDetalleSection({
 
   if (!data) return null;
 
+  // El detalle compartido sólo reacciona a que el contenedor le pase el
+  // handler; la ficha decide permisos y estado del alumno antes de ofrecer
+  // "Modificar".
   const mostrarModificar =
-    onModificar !== undefined && data.situacion !== 'finalizado' && canEditar;
+    onModificar !== undefined && data.situacion !== 'finalizado';
 
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
