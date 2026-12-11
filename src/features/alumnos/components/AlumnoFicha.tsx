@@ -34,6 +34,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [planId, setPlanId] = useState<number | undefined>();
   const [planAEditar, setPlanAEditar] = useState<PlanDetalle | undefined>();
   const [mensajeExito, setMensajeExito] = useState<string | undefined>();
+  const [guardando, setGuardando] = useState(false);
   // Alcance del MVP: los selectores de la ficha cargan sólo la primera página
   // (100 registros), así que los alumnos u objetivos posteriores no son
   // seleccionables. Deuda técnica: migrar a selectores con búsqueda/paginación
@@ -61,6 +62,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   }
 
   function guardarEdicion() {
+    setGuardando(false);
     setPlanAEditar(undefined);
     setMensajeExito('Plan modificado correctamente');
     setVista('detalle');
@@ -77,7 +79,13 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
     <section className="grid gap-5" aria-label={`Ficha de ${alumno.nombre}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onVolver}
+            disabled={guardando}
+          >
             Volver a mis alumnos
           </Button>
           <h1 className="text-2xl font-bold">{alumno.nombre}</h1>
@@ -108,6 +116,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
+            disabled={guardando}
           >
             {label}
           </Button>
@@ -121,6 +130,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             alumnos={alumnos}
             planes={planes}
             onCancel={volverAlHistorial}
+            onSavingChange={setGuardando}
           />
         ) : vista === 'editar' && planAEditar !== undefined ? (
           <PlanBuilderForm
@@ -130,6 +140,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             initialPlan={planAEditar}
             onCancel={cancelarEdicion}
             onGuardado={guardarEdicion}
+            onSavingChange={setGuardando}
           />
         ) : vista === 'detalle' && planId !== undefined ? (
           <PlanDetalleSection

@@ -31,6 +31,7 @@ interface PlanBuilderFormProps {
   onCancel?: () => void;
   initialPlan?: PlanDetalle;
   onGuardado?: () => void;
+  onSavingChange?: (saving: boolean) => void;
 }
 
 export function PlanBuilderForm({
@@ -41,6 +42,7 @@ export function PlanBuilderForm({
   onCancel,
   initialPlan,
   onGuardado,
+  onSavingChange,
 }: PlanBuilderFormProps) {
   const modoEdicion = initialPlan !== undefined;
   const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
@@ -151,6 +153,11 @@ export function PlanBuilderForm({
   });
   const alumnoSeleccionado =
     alumnos.find((item) => item.id === alumnoIdSeleccionado) ?? alumno;
+
+  useEffect(() => {
+    onSavingChange?.(isPending);
+    return () => onSavingChange?.(false);
+  }, [isPending, onSavingChange]);
 
   return (
     <FormProvider {...form}>

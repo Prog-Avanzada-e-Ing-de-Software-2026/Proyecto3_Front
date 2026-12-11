@@ -24,6 +24,17 @@ export function PlanBuilderHeader({
             variant="ghost"
             size="icon"
             onClick={onCancel}
+            disabled={isPending}
+            aria-label="Volver a mis alumnos"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        ) : isPending ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled
             aria-label="Volver a mis alumnos"
           >
             <ArrowLeft aria-hidden="true" />
@@ -42,7 +53,16 @@ export function PlanBuilderHeader({
           {isPending ? 'Guardando…' : 'Guardar'}
         </Button>
         {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isPending}
+          >
+            Cancelar
+          </Button>
+        ) : isPending ? (
+          <Button type="button" variant="outline" disabled>
             Cancelar
           </Button>
         ) : (
