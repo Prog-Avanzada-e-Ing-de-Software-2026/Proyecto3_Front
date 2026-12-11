@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FormProvider,
   useFieldArray,
@@ -147,20 +147,10 @@ export function PlanBuilderForm({
   });
   const { submit, isPending, registrado } = usePlanSubmit(setError, {
     planId: initialPlan?.id,
+    onSuccess: onGuardado,
   });
   const alumnoSeleccionado =
     alumnos.find((item) => item.id === alumnoIdSeleccionado) ?? alumno;
-
-  // El ref garantiza notificar al padre una sola vez: aunque `registrado`
-  // permanezca en true o el efecto se re-ejecute, `onGuardado` se llama una
-  // única vez.
-  const notificado = useRef(false);
-  useEffect(() => {
-    if (registrado && onGuardado && !notificado.current) {
-      notificado.current = true;
-      onGuardado();
-    }
-  }, [registrado, onGuardado]);
 
   return (
     <FormProvider {...form}>

@@ -55,7 +55,7 @@ export function valoresDesdePlan(
     core: plan.core.map(aEjercicio),
     dias: plan.dias.length
       ? plan.dias.map((dia) => ({
-          diaId: dia.id,
+          ...(opciones.modoEdicion === true ? { diaId: dia.id } : {}),
           fuerza: dia.ejercicios.map(aEjercicio),
         }))
       : [{ fuerza: [] }],

@@ -43,18 +43,18 @@ Estimated changed lines: 255
 ## Fase 3: Valores del formulario
 
 - [x] 3.1 `src/features/planes/schemas/plan.schema.ts` — sumar `diaId: z.number().int().positive().optional()` al objeto de `dias`. [R4] Verif: `yarn test src/features/planes/schemas/plan.schema.test.ts` en verde.
-- [x] 3.2 `src/features/planes/components/plan-copy.ts` — `valoresDesdePlan` propaga `diaId: dia.id`; la edición precarga `fechaDesde` y la copia la sigue dejando vacía. [R2, R4] Verif: `yarn test src/features/planes/components/plan-copy.test.ts` y `src/features/planes/components/PlanBuilderForm.copia.test.tsx` en verde.
+- [x] 3.2 `src/features/planes/components/plan-copy.ts` — `valoresDesdePlan` propaga `diaId: dia.id` únicamente cuando `opciones.modoEdicion === true`; la edición precarga `fechaDesde`, mientras la copia la deja vacía y no hereda la identidad de los días. [R2, R4] Verif: `yarn test src/features/planes/components/plan-copy.test.ts` y `src/features/planes/components/PlanBuilderForm.copia.test.tsx` en verde.
 
 ## Fase 4: Envío y errores
 
-- [x] 4.1 `src/features/planes/hooks/usePlanSubmit.ts` — aceptar `planId?` y ramificar POST/PUT; en edición armar `ModificarPlanRequest` sin `alumnoId` y con `id` = `diaId` (día nuevo sin `id`, día borrado no se envía). [R3, R4] Verif: `yarn typecheck`; el body no lleva `alumnoId` ni `numeroPlan`.
+- [x] 4.1 `src/features/planes/hooks/usePlanSubmit.ts` — aceptar `planId?` y `onSuccess?`, ramificar POST/PUT e invocar el callback directamente tras `setRegistrado(plan)` en la rama de éxito; en edición armar `ModificarPlanRequest` sin `alumnoId` y con `id` = `diaId` (día nuevo sin `id`, día borrado no se envía). [R3, R4] Verif: `yarn typecheck`; el body no lleva `alumnoId` ni `numeroPlan`.
 - [x] 4.2 `src/features/planes/hooks/usePlanSubmit.ts` — mapear 409 `PLAN_FINALIZADO`, 409 `PLAN_SOLAPADO`, 400 (por campo y root), 403, 404 y red/timeout, sin resetear el formulario. [R5] Verif: `yarn typecheck` y `yarn lint`.
 
 ## Fase 5: Constructor en modo edición
 
 - [x] 5.1 `src/features/planes/components/PlanBuilderHeader.tsx` y `src/features/planes/components/PlanBuilderMessages.tsx` — prop de título («Modificar plan») y de éxito («Plan modificado correctamente») en edición. [R2, R3] Verif: `yarn typecheck`.
 - [x] 5.2 `src/features/planes/components/PlanBaseFields.tsx` — prop `modoEdicion`: `Select` de alumno deshabilitado conservando su nombre y `CopiaOrigenField` no renderizado. [R2] Verif: `yarn typecheck`.
-- [x] 5.3 `src/features/planes/components/PlanBuilderForm.tsx` — prop `initialPlan?: PlanDetalle`: `defaultValues` de edición, `planId` al `usePlanSubmit`, flags a subcomponentes y `onGuardado` al éxito. [R2, R3, R6] Verif: `yarn test src/features/planes/components/PlanBuilderForm.test.tsx` en verde, sin regresión del alta.
+- [x] 5.3 `src/features/planes/components/PlanBuilderForm.tsx` — prop `initialPlan?: PlanDetalle`: `defaultValues` de edición, `planId` al `usePlanSubmit`, flags a subcomponentes y `onSuccess: onGuardado`; se elimina el efecto/ref `notificado`, conservando una única notificación por éxito y el `Alert` persistente del detalle. [R2, R3, R6] Verif: `yarn test src/features/planes/components/PlanBuilderForm.test.tsx` en verde, sin regresión del alta.
 
 ## Fase 6: Acción «Modificar» y ficha
 

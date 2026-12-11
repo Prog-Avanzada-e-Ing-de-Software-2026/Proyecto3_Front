@@ -10,7 +10,7 @@ La HU 6 exige que un profesor pueda modificar un plan existente de un alumno asi
 
 - `planesService.updatePlan(planId, body)` — PUT `/planes/:planId` — y hook `useUpdatePlan` con invalidación de `['planes']`.
 - `PlanBuilderForm` acepta `initialPlan?: PlanDetalle` (modo edición): precarga mediante `valoresDesdePlan`, submit por PUT, título "Modificar plan", mensaje de éxito "Plan modificado", campo alumno deshabilitado, selector de copia oculto.
-- Mapeo `dia.id` ↔ `diaId` en valores del formulario para conservar identidad de días al reordenar.
+- Mapeo `dia.id` ↔ `diaId` solo en modo edición para conservar identidad de días al reordenar; una copia no hereda `diaId`.
 - Acción "Modificar" en `PlanDetalleSection`, visible cuando `situacion !== 'finalizado'` y el usuario tiene `plan:editar`.
 - Vista `'editar'` en `AlumnoFicha` (sin ruta nueva); vuelve a `'detalle'` al cancelar o tras éxito.
 - Manejo de errores: 409 `PLAN_FINALIZADO`, 409 `PLAN_SOLAPADO`, 400 (campo y root), 403, 404, red/timeout.
@@ -36,7 +36,7 @@ Ninguna.
 
 ## Enfoque
 
-Reutilizar el constructor existente (`PlanBuilderForm`) con un prop `initialPlan` que activa el modo edición. `valoresDesdePlan` se extiende para propagar `diaId` desde `dia.id`; el submit traduce `diaId` de vuelta a `id` en el body del PUT y omite `alumnoId`. `usePlanSubmit` se parametriza para aceptar un `planId` y delegar en `useUpdatePlan` en lugar de `useCreatePlan`. `PlanDetalleSection` agrega un botón "Modificar" que pasa la vista de `AlumnoFicha` a `'editar'`, pasando el `PlanDetalle` como `initialPlan`.
+Reutilizar el constructor existente (`PlanBuilderForm`) con un prop `initialPlan` que activa el modo edición. `valoresDesdePlan` se extiende para propagar `diaId` desde `dia.id` solo en edición; el submit traduce `diaId` de vuelta a `id` en el body del PUT y omite `alumnoId`. `usePlanSubmit` se parametriza para aceptar un `planId` y un callback `onSuccess`, delegar en `useUpdatePlan` en lugar de `useCreatePlan` y notificar directamente desde la rama de éxito. `PlanDetalleSection` agrega un botón "Modificar" que pasa la vista de `AlumnoFicha` a `'editar'`, pasando el `PlanDetalle` como `initialPlan`.
 
 ## Trazabilidad
 
