@@ -1,0 +1,71 @@
+import { Badge } from '../../../components/ui/Badge';
+import { Table } from '../../../components/ui/Table';
+import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
+import type { AlumnoNomina } from '../types';
+
+interface AlumnosTableProps {
+  alumnos: AlumnoNomina[];
+}
+
+function formatFechaNacimiento(fecha: string) {
+  return fecha.split('-').reverse().join('/');
+}
+
+export function AlumnosTable({ alumnos }: AlumnosTableProps) {
+  return (
+    <Table
+      caption="Nómina de alumnos"
+      headers={[
+        'Nombre',
+        'DNI',
+        'Teléfono',
+        'Fecha de nacimiento',
+        'Fecha de ingreso',
+        'Email',
+        'Observaciones',
+        'Profesor asignado',
+        'Estado',
+      ]}
+      rows={alumnos.map((alumno) => {
+        const activo = alumno.activo;
+        const observaciones = alumno.observaciones?.trim() || null;
+        return {
+          id: alumno.id,
+          cells: [
+            alumno.nombre,
+            alumno.numeroDocumento,
+            <span key="telefono" className="whitespace-nowrap">
+              {alumno.numeroTelefono}
+            </span>,
+            formatFechaNacimiento(alumno.fechaNacimiento),
+            <time key="ingreso" dateTime={alumno.fechaIngreso}>
+              {formatFechaArgentina(alumno.fechaIngreso)}
+            </time>,
+            <span key="email" className="break-all">
+              {alumno.email}
+            </span>,
+            observaciones ? (
+              <span key="observaciones" className="block max-w-56 break-words">
+                {observaciones}
+              </span>
+            ) : (
+              <span key="observaciones" className="text-muted">
+                Sin observaciones
+              </span>
+            ),
+            alumno.profesorAsignado ? (
+              alumno.profesorAsignado.nombre
+            ) : (
+              <span key="profesor" className="text-muted">
+                Sin profesor
+              </span>
+            ),
+            <Badge key="estado" variant={activo ? 'default' : 'secondary'}>
+              {activo ? 'Activo' : 'De baja'}
+            </Badge>,
+          ],
+        };
+      })}
+    />
+  );
+}
