@@ -7,7 +7,7 @@ La HU 7 permite al profesor eliminar un plan cargado que todavía no fue utiliza
 ## What Changes
 
 - Agregar `deletePlan` al servicio de planes y `useDeletePlan` con invalidación de `['planes']`.
-- Mostrar «Eliminar» en el detalle del plan a una sesión con `plan:eliminar`, con `ConfirmationDialog`.
+- Mostrar «Eliminar» con `ConfirmationDialog` en el detalle del plan de un alumno activo dentro de la vista exclusiva del profesor.
 - Informar el éxito y el bloqueo por entrenamientos (`409 PLAN_CON_ENTRENAMIENTOS`).
 - Ocultar la acción a un alumno y a una ficha de alumno inactivo.
 - Agregar `plan:eliminar` al catálogo de permisos del frontend.

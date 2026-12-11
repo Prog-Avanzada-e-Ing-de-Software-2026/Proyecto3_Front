@@ -46,8 +46,8 @@ export function PlanDetalleSection({
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
   // El detalle compartido sólo reacciona a que el contenedor le pase el
-  // handler; la ficha decide permisos y estado del alumno antes de ofrecer
-  // "Eliminar".
+  // handler; la ficha del profesor decide el estado del alumno antes de
+  // ofrecer "Eliminar".
   const puedeEliminar = onEliminado !== undefined;
   const eliminar = useDeletePlan();
 

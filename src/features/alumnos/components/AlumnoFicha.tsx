@@ -4,7 +4,6 @@ import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
-import { useCan } from '../../auth';
 import { HistorialEntrenamientosTable } from '../../entrenamientos';
 import {
   PlanBuilderForm,
@@ -41,9 +40,6 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const planesQuery = usePlanes({ page: 1, limit: 100 });
   const alumnos = alumnosQuery.data?.items ?? [alumno];
   const planes = planesQuery.data?.items ?? [];
-  // La ficha del alumno decide si ofrece acciones de escritura sobre sus planes.
-  // El detalle compartido sólo reacciona a que se le pase el handler.
-  const puedeEliminar = useCan('plan:eliminar');
 
   function volverAlHistorial() {
     setPlanId(undefined);
@@ -117,14 +113,11 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
           />
         ) : vista === 'detalle' && planId !== undefined ? (
           // La ficha de un alumno inactivo es de solo lectura (HU 1 / RN-10 /
-          // RN-35), así que no se ofrece eliminar su plan (HU 7). Además la
-          // acción requiere el permiso plan:eliminar.
+          // RN-35), así que no se ofrece eliminar su plan (HU 7).
           <PlanDetalleSection
             planId={planId}
             onVolver={volverAlHistorial}
-            onEliminado={
-              alumno.activo && puedeEliminar ? eliminarPlan : undefined
-            }
+            onEliminado={alumno.activo ? eliminarPlan : undefined}
           />
         ) : (
           <>

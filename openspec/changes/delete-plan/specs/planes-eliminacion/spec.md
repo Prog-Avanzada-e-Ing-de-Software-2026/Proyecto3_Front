@@ -8,10 +8,10 @@ Permitir que un profesor elimine un plan de un alumno asignado con confirmación
 
 ### Requirement: Eliminar un plan con confirmación
 
-La aplicación SHALL ofrecer «Eliminar» en el detalle del plan a una sesión con `plan:eliminar`. MUST pedir confirmación antes de eliminar y MUST informar el resultado (HU 7 y RN-15).
+La aplicación SHALL ofrecer «Eliminar» en el detalle del plan dentro de la vista exclusiva del profesor cuando el alumno esté activo, sin una comprobación de permiso adicional en el frontend. MUST pedir confirmación antes de eliminar y MUST informar el resultado (HU 7 y RN-15). La autorización efectiva MUST permanecer en el backend.
 
 #### Scenario: Acción visible para el profesor
-- **Given** un profesor con `plan:eliminar`
+- **Given** un profesor en la ficha de un alumno activo
 - **When** abre el detalle de un plan
 - **Then** ve la acción «Eliminar»
 
@@ -32,8 +32,8 @@ La aplicación SHALL ofrecer «Eliminar» en el detalle del plan a una sesión c
 - **When** el profesor confirma la eliminación
 - **Then** muestra «No se pudo eliminar. El plan tiene entrenamientos asociados.»
 
-#### Scenario: Sin permiso
-- **Given** una sesión sin `plan:eliminar`
+#### Scenario: Detalle compartido de solo lectura
+- **Given** un alumno que consulta su propio plan
 - **When** abre el detalle del plan
 - **Then** no ve la acción «Eliminar»
 
