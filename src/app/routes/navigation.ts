@@ -23,7 +23,10 @@ interface Destination {
 
 const home: Destination = { path: '/', label: 'Inicio', icon: House };
 
-export const navigationByRole = [
+export const navigationByRole: readonly {
+  role: NombreRol;
+  destinations: readonly Destination[];
+}[] = [
   {
     role: 'Alumno',
     destinations: [
@@ -57,10 +60,7 @@ export const navigationByRole = [
       { path: '/catalogo', label: 'Catálogo', icon: LibraryBig },
     ],
   },
-] satisfies readonly {
-  role: NombreRol;
-  destinations: readonly Destination[];
-}[];
+];
 
 export function getVisibleDestinations(
   user: SesionOtorgada | null,

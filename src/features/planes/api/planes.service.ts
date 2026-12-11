@@ -1,6 +1,11 @@
 import { api } from '../../../lib/api';
 import type { Page } from '../../../components/pagination/pagination.types';
-import type { PlanDetalle, CrearPlanRequest, PlanListado } from '../types';
+import type {
+  PlanDetalle,
+  CrearPlanRequest,
+  PlanListado,
+  SeguimientoResponse,
+} from '../types';
 
 export const planesService = {
   createPlan(body: CrearPlanRequest): Promise<PlanDetalle> {
@@ -20,5 +25,15 @@ export const planesService = {
 
   getPlanVigente(alumnoId: number, signal?: AbortSignal): Promise<PlanDetalle> {
     return api.get<PlanDetalle>(`/planes/vigente/${alumnoId}`, { signal });
+  },
+
+  getSeguimiento(
+    dias: number,
+    signal?: AbortSignal,
+  ): Promise<SeguimientoResponse> {
+    return api.get<SeguimientoResponse>('/planes/seguimiento', {
+      params: { dias },
+      signal,
+    });
   },
 };
