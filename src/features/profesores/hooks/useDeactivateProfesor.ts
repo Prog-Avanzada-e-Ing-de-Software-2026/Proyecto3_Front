@@ -7,15 +7,16 @@ import {
 export function useDeactivateProfesor() {
   const queryClient = useQueryClient();
 
-  function invalidateProfesores() {
+  function invalidateAffected() {
     void queryClient.invalidateQueries({ queryKey: ['profesores'] });
+    void queryClient.invalidateQueries({ queryKey: ['alumnos'] });
   }
 
   return useMutation({
     mutationFn: deactivateProfesor,
-    onSuccess: invalidateProfesores,
+    onSuccess: invalidateAffected,
     onError: (error) => {
-      if (isProfesorStateError(error)) invalidateProfesores();
+      if (isProfesorStateError(error)) invalidateAffected();
     },
     retry: false,
   });
