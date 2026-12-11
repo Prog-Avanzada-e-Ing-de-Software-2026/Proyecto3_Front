@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
-import { EmptyState } from '../../../components/ui/EmptyState';
+import { SeguimientoAlumno } from '../../seguimiento';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
 import { HistorialEntrenamientosTable } from '../../entrenamientos';
@@ -114,10 +114,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
       )}
 
       {tab === 'seguimiento' && (
-        <EmptyState
-          title="Seguimiento"
-          description="El seguimiento del alumno todavía no está implementado."
-        />
+        <SeguimientoAlumno key={alumno.id} alumnoId={alumno.id} />
       )}
     </section>
   );

@@ -7,3 +7,9 @@ const argentinaDate = new Intl.DateTimeFormat('es-AR', {
 export function formatFechaArgentina(fecha: string) {
   return argentinaDate.format(new Date(fecha));
 }
+
+/** Convierte un día ISO de calendario al formato visible dd/mm/aaaa. */
+export function formatDiaCalendarioArgentina(fecha: string) {
+  const [year, month, day] = fecha.split('-');
+  return `${day}/${month}/${year}`;
+}

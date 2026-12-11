@@ -1,7 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
-import { rangoFechasSchema } from '../../lib/rango-fechas.schema';
+import {
+  rangoFechasSchema,
+  rangoFechasRequeridoSchema,
+} from '../../lib/rango-fechas.schema';
 import type {
   RangoFechas,
   RangoFechasFields,
@@ -17,8 +20,10 @@ const fields = [
 
 export function RangoFechasForm({
   onApply,
+  initialRequiredRange,
 }: {
   onApply: (rango: RangoFechas) => void;
+  initialRequiredRange?: Required<RangoFechas>;
 }) {
   const formId = useId();
   const {
@@ -28,8 +33,15 @@ export function RangoFechasForm({
     handleSubmit,
     formState: { errors },
   } = useForm<RangoFechasFields>({
-    resolver: zodResolver(rangoFechasSchema),
-    defaultValues: { fechaDesde: '', fechaHasta: '' },
+    resolver: zodResolver(
+      initialRequiredRange ? rangoFechasRequeridoSchema : rangoFechasSchema,
+    ),
+    defaultValues: {
+      fechaDesde:
+        initialRequiredRange?.fechaDesde.split('-').reverse().join('/') ?? '',
+      fechaHasta:
+        initialRequiredRange?.fechaHasta.split('-').reverse().join('/') ?? '',
+    },
   });
 
   function apply({ fechaDesde, fechaHasta }: RangoFechasFields) {
@@ -66,6 +78,7 @@ export function RangoFechasForm({
                 })
               }
               aria-invalid={Boolean(error)}
+              aria-required={Boolean(initialRequiredRange)}
               aria-describedby={
                 error ? `${formId}-formato ${id}-error` : `${formId}-formato`
               }
