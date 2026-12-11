@@ -20,6 +20,7 @@ La nómina devuelve `Page<AlumnoNomina>` sin `total`, con `activo` booleano y `p
 
 | Archivo | Responsabilidad |
 |---|---|
+| `AlumnosFilters.tsx` | Búsqueda y filtros de la nómina |
 | `AlumnosTable.tsx` | Filas, columnas, estado y acciones por fila |
 | `AlumnoForm.tsx` | Alta y edición en un solo diálogo |
 | `AssignProfesorDialog.tsx` | Selección y confirmación de asignación/reasignación |

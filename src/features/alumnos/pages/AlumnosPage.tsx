@@ -6,18 +6,11 @@ import { usePagination } from '../../../components/pagination/usePagination';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { Input } from '../../../components/ui/Input';
-import { Field, FieldLabel } from '../../../components/ui/forms/Field';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../components/ui/forms/Select';
 import { ApiError } from '../../../lib/apiError';
+import { AlumnosFilters } from '../components/AlumnosFilters';
 import { AlumnosTable } from '../components/AlumnosTable';
 import { AlumnoForm } from '../components/AlumnoForm';
+import { AssignProfesorDialog } from '../components/AssignProfesorDialog';
 import { getAlumnoErrorMessage } from '../components/alumno-errors';
 import { useAlumnosNomina } from '../hooks/useAlumnosNomina';
 import type { AlumnoNomina } from '../types';
@@ -29,6 +22,7 @@ export function AlumnosPage() {
   const [activo, setActivo] = useState<'true' | 'false' | ''>('');
   const [conProfesor, setConProfesor] = useState<'true' | 'false' | ''>('');
   const [form, setForm] = useState<{ alumno?: AlumnoNomina } | null>(null);
+  const [assign, setAssign] = useState<{ alumno: AlumnoNomina } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { page, limit, goToPage, changeLimit, resetPagination } =
     usePagination();
@@ -69,60 +63,23 @@ export function AlumnosPage() {
           Nuevo alumno
         </Button>
       </div>
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,24rem)_12rem_12rem]">
-        <Field>
-          <FieldLabel htmlFor="alumnos-nombre">Buscar por nombre</FieldLabel>
-          <Input
-            id="alumnos-nombre"
-            type="search"
-            value={nombre}
-            onChange={(event) => {
-              setNombre(event.currentTarget.value);
-              resetPagination();
-            }}
-          />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="alumnos-activo">Estado</FieldLabel>
-          <Select
-            value={activo || 'todos'}
-            onValueChange={(value) => {
-              setActivo(value === 'true' || value === 'false' ? value : '');
-              resetPagination();
-            }}
-          >
-            <SelectTrigger id="alumnos-activo">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos</SelectItem>
-              <SelectItem value="true">Activos</SelectItem>
-              <SelectItem value="false">De baja</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="alumnos-profesor">Profesor</FieldLabel>
-          <Select
-            value={conProfesor || 'todos'}
-            onValueChange={(value) => {
-              setConProfesor(
-                value === 'true' || value === 'false' ? value : '',
-              );
-              resetPagination();
-            }}
-          >
-            <SelectTrigger id="alumnos-profesor">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todos">Todos</SelectItem>
-              <SelectItem value="true">Con profesor</SelectItem>
-              <SelectItem value="false">Sin profesor</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
+      <AlumnosFilters
+        nombre={nombre}
+        activo={activo}
+        conProfesor={conProfesor}
+        onNombreChange={(value) => {
+          setNombre(value);
+          resetPagination();
+        }}
+        onActivoChange={(value) => {
+          setActivo(value);
+          resetPagination();
+        }}
+        onConProfesorChange={(value) => {
+          setConProfesor(value);
+          resetPagination();
+        }}
+      />
 
       {notice && <Alert className="mb-4">{notice}</Alert>}
       {isPending && <LoadingCard message="Cargando alumnos…" />}
@@ -154,6 +111,10 @@ export function AlumnosPage() {
               onEdit={(alumno) => {
                 setNotice(null);
                 setForm({ alumno });
+              }}
+              onAssign={(alumno) => {
+                setNotice(null);
+                setAssign({ alumno });
               }}
             />
             <div className="mt-5">
@@ -194,6 +155,16 @@ export function AlumnosPage() {
           onSaved={(mensaje) => {
             setNotice(mensaje);
             setForm(null);
+          }}
+        />
+      )}
+      {assign && (
+        <AssignProfesorDialog
+          alumno={assign.alumno}
+          onClose={() => setAssign(null)}
+          onSaved={(mensaje) => {
+            setNotice(mensaje);
+            setAssign(null);
           }}
         />
       )}

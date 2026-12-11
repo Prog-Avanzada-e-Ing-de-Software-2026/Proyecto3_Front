@@ -71,3 +71,7 @@ export interface AlumnoResult {
   id: number;
   mensaje: string;
 }
+
+export interface AssignProfesorInput {
+  profesorId: number;
+}

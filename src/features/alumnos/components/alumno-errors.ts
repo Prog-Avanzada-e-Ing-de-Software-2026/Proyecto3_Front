@@ -13,6 +13,27 @@ export function getAlumnoErrorMessage(error: unknown, fallback: string) {
   return error.message;
 }
 
+export function getAssignProfesorErrorMessage(
+  error: unknown,
+  fallback: string,
+) {
+  if (error instanceof ApiError) {
+    switch (error.code) {
+      case 'ALUMNO_NO_ENCONTRADO':
+        return 'El alumno ya no está disponible.';
+      case 'PROFESOR_NO_ENCONTRADO':
+        return 'El profesor seleccionado ya no está disponible.';
+      case 'ALUMNO_INACTIVO':
+        return 'El alumno no está activo; no se puede asignar un profesor.';
+      case 'PROFESOR_INACTIVO':
+        return 'El profesor seleccionado no está activo. Elegí otro.';
+      case 'CONFLICTO':
+        return 'La asignación cambió mientras la confirmabas. Revisá el estado actual.';
+    }
+  }
+  return getAlumnoErrorMessage(error, fallback);
+}
+
 export function setAlumnoFormErrors(
   error: unknown,
   setError: UseFormSetError<AlumnoFormFields>,

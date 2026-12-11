@@ -7,13 +7,14 @@ import type { AlumnoNomina } from '../types';
 interface AlumnosTableProps {
   alumnos: AlumnoNomina[];
   onEdit: (alumno: AlumnoNomina) => void;
+  onAssign: (alumno: AlumnoNomina) => void;
 }
 
 function formatFechaNacimiento(fecha: string) {
   return fecha.split('-').reverse().join('/');
 }
 
-export function AlumnosTable({ alumnos, onEdit }: AlumnosTableProps) {
+export function AlumnosTable({ alumnos, onEdit, onAssign }: AlumnosTableProps) {
   return (
     <Table
       caption="Nómina de alumnos"
@@ -75,6 +76,22 @@ export function AlumnosTable({ alumnos, onEdit }: AlumnosTableProps) {
               >
                 Modificar
               </Button>
+              {alumno.activo && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={
+                    (alumno.profesorAsignado
+                      ? 'Reasignar profesor a '
+                      : 'Asignar profesor a ') + alumno.nombre
+                  }
+                  onClick={() => onAssign(alumno)}
+                >
+                  {alumno.profesorAsignado
+                    ? 'Reasignar profesor'
+                    : 'Asignar profesor'}
+                </Button>
+              )}
             </div>,
           ],
         };

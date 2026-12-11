@@ -4,6 +4,7 @@ import type {
   AlumnoResult,
   AlumnosAsignadosPage,
   AlumnosNominaPage,
+  AssignProfesorInput,
   CreateAlumnoInput,
   ListAlumnosAsignadosParams,
   ListAlumnosNominaParams,
@@ -41,6 +42,10 @@ export function createAlumno(input: CreateAlumnoInput) {
 
 export function updateAlumno(id: number, input: UpdateAlumnoInput) {
   return api.put<AlumnoResult>('/alumnos/' + id, input);
+}
+
+export function assignProfesor(id: number, input: AssignProfesorInput) {
+  return api.put<AlumnoResult>('/alumnos/' + id + '/profesor', input);
 }
 
 export function isAlumnoStateError(error: unknown) {
