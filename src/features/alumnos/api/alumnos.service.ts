@@ -1,10 +1,14 @@
 import { api } from '../../../lib/api';
+import { ApiError } from '../../../lib/apiError';
 import type {
+  AlumnoResult,
   AlumnosAsignadosPage,
   AlumnosNominaPage,
+  CreateAlumnoInput,
   ListAlumnosAsignadosParams,
   ListAlumnosNominaParams,
   PerfilAlumno,
+  UpdateAlumnoInput,
 } from '../types';
 
 export function getPerfilAlumno(signal?: AbortSignal) {
@@ -29,4 +33,22 @@ export function getAlumnosNomina(
     params,
     signal,
   });
+}
+
+export function createAlumno(input: CreateAlumnoInput) {
+  return api.post<AlumnoResult>('/alumnos', input);
+}
+
+export function updateAlumno(id: number, input: UpdateAlumnoInput) {
+  return api.put<AlumnoResult>('/alumnos/' + id, input);
+}
+
+export function isAlumnoStateError(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    (error.status === 404 ||
+      (error.status === 409 &&
+        error.code !== 'ALUMNO_DOCUMENTO_DUPLICADO' &&
+        error.code !== 'USUARIO_DUPLICADO'))
+  );
 }

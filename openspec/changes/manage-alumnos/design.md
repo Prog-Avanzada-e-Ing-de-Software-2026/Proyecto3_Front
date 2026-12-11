@@ -56,7 +56,7 @@ Se descarta duplicar la consulta de Profesores dentro de `alumnos` —rompería 
 Un único `AlumnoForm` recibe un `AlumnoNomina` opcional. El esquema Zod es la única fuente de validación y replica el contrato: nombre no vacío, DNI de 7 u 8 dígitos sin separadores, teléfono de 7 a 15 dígitos con separadores admitidos, fecha de nacimiento calendario, email válido, fecha de ingreso opcional y observaciones opcionales. El alta extiende el esquema con `profesorId` entero positivo.
 
 - **Profesor:** obligatorio en el alta mediante `ProfesorSelector`; en la edición se muestra como dato de solo lectura y no se envía.
-- **Fecha de ingreso:** en el alta queda vacía para que el servidor aplique el momento del alta; en la edición se precarga desde la nómina en un `datetime-local` local. Si se deja vacía al editar, se omite del cuerpo y el servidor conserva la registrada.
+- **Fecha de ingreso:** en el alta queda vacía para que el servidor aplique el momento del alta; en la edición se precarga desde la nómina en un `datetime-local` local. Si se deja vacía o no se modifica respecto del valor registrado, se omite del cuerpo para conservar el instante exacto y evitar truncarlo; si se modifica, se convierte a ISO con la hora local.
 - **Observaciones:** se recortan; vaciarlas se envía como `null` para eliminarlas, mientras que un texto se envía tal cual.
 - **Envío:** se deshabilita mientras la mutación está pendiente y un ref evita envíos duplicados. El diálogo solo se cierra con éxito; un rechazo conserva los valores y muestra el error.
 - **Errores:** los `400` se asocian por `campo`; `ALUMNO_DOCUMENTO_DUPLICADO` se asigna a `numeroDocumento` y `USUARIO_DUPLICADO` a `email`; `PROFESOR_INACTIVO` y `PROFESOR_NO_ENCONTRADO` se muestran en el nivel del formulario.

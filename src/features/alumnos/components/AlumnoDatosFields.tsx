@@ -1,0 +1,152 @@
+import { useId } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import { Input } from '../../../components/ui/Input';
+import { Textarea } from '../../../components/ui/forms/Textarea';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '../../../components/ui/forms/Field';
+import type { AlumnoFormFields } from '../schemas/alumno-form.schema';
+import type { AlumnoNomina } from '../types';
+
+type CampoDatos = Exclude<
+  keyof AlumnoFormFields,
+  'profesorId' | 'observaciones'
+>;
+
+const fields: ReadonlyArray<{
+  name: CampoDatos;
+  label: string;
+  type: ComponentProps<typeof Input>['type'];
+  inputMode?: ComponentProps<typeof Input>['inputMode'];
+  optional?: boolean;
+}> = [
+  { name: 'nombre', label: 'Nombre', type: 'text' },
+  {
+    name: 'numeroDocumento',
+    label: 'Número de documento',
+    type: 'text',
+    inputMode: 'numeric',
+  },
+  { name: 'numeroTelefono', label: 'Número de teléfono', type: 'tel' },
+  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'date' },
+  { name: 'email', label: 'Email', type: 'email' },
+  {
+    name: 'fechaIngreso',
+    label: 'Fecha de ingreso',
+    type: 'datetime-local',
+    optional: true,
+  },
+];
+
+interface AlumnoDatosFieldsProps {
+  register: UseFormRegister<AlumnoFormFields>;
+  errors: FieldErrors<AlumnoFormFields>;
+  disabled: boolean;
+  alumno?: AlumnoNomina;
+  children?: ReactNode;
+}
+
+export function AlumnoDatosFields({
+  register,
+  errors,
+  disabled,
+  alumno,
+  children,
+}: AlumnoDatosFieldsProps) {
+  const formId = useId();
+  const profesorAsignadoId = formId + '-profesor-asignado';
+
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {fields.map(({ name, label, type, inputMode, optional }) => {
+          const id = formId + '-' + name;
+          const error = errors[name]?.message;
+          const ayuda =
+            name === 'fechaIngreso'
+              ? alumno
+                ? 'Precargada con la fecha registrada. Si no la modificás o la dejás vacía, se conserva.'
+                : 'Opcional. Si la dejás vacía, se usa el momento del alta.'
+              : '';
+          const describedBy = [
+            ayuda ? id + '-ayuda' : '',
+            error ? id + '-error' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+
+          return (
+            <Field key={name} data-invalid={Boolean(error)}>
+              <FieldLabel htmlFor={id}>{label}</FieldLabel>
+              <Input
+                id={id}
+                type={type}
+                inputMode={inputMode}
+                {...register(name)}
+                disabled={disabled}
+                required={!optional}
+                aria-invalid={Boolean(error)}
+                aria-describedby={describedBy || undefined}
+              />
+              {ayuda && (
+                <FieldDescription id={id + '-ayuda'}>{ayuda}</FieldDescription>
+              )}
+              <FieldError id={id + '-error'}>{error}</FieldError>
+            </Field>
+          );
+        })}
+      </div>
+
+      {alumno && (
+        <Field>
+          <FieldLabel htmlFor={profesorAsignadoId}>
+            Profesor asignado
+          </FieldLabel>
+          <Input
+            id={profesorAsignadoId}
+            value={alumno.profesorAsignado?.nombre ?? 'Sin profesor'}
+            readOnly
+          />
+          <FieldDescription>
+            El profesor se cambia desde la acción de asignación.
+          </FieldDescription>
+        </Field>
+      )}
+
+      {children}
+
+      <Field data-invalid={Boolean(errors.observaciones)}>
+        <FieldLabel htmlFor={formId + '-observaciones'}>
+          Observaciones
+        </FieldLabel>
+        <Textarea
+          id={formId + '-observaciones'}
+          rows={3}
+          {...register('observaciones')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.observaciones)}
+          aria-describedby={
+            [
+              formId + '-observaciones-ayuda',
+              errors.observaciones ? formId + '-observaciones-error' : '',
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+        />
+        <FieldDescription id={formId + '-observaciones-ayuda'}>
+          {alumno
+            ? 'Opcional. Si la vaciás, se eliminan las observaciones.'
+            : 'Opcional.'}
+        </FieldDescription>
+        <FieldError id={formId + '-observaciones-error'}>
+          {errors.observaciones?.message}
+        </FieldError>
+      </Field>
+    </>
+  );
+}

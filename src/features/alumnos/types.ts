@@ -50,3 +50,24 @@ export interface ListAlumnosNominaParams extends PaginationParams {
   activo?: 'true' | 'false';
   conProfesor?: 'true' | 'false';
 }
+
+export interface AlumnoDatosInput {
+  nombre: string;
+  numeroDocumento: string;
+  numeroTelefono: string;
+  fechaNacimiento: string;
+  email: string;
+  fechaIngreso?: string;
+  observaciones?: string | null;
+}
+
+export interface CreateAlumnoInput extends AlumnoDatosInput {
+  profesorId: number;
+}
+
+export type UpdateAlumnoInput = AlumnoDatosInput;
+
+export interface AlumnoResult {
+  id: number;
+  mensaje: string;
+}

@@ -3,6 +3,7 @@ import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
+import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
@@ -16,8 +17,10 @@ import {
 } from '../../../components/ui/forms/Select';
 import { ApiError } from '../../../lib/apiError';
 import { AlumnosTable } from '../components/AlumnosTable';
+import { AlumnoForm } from '../components/AlumnoForm';
 import { getAlumnoErrorMessage } from '../components/alumno-errors';
 import { useAlumnosNomina } from '../hooks/useAlumnosNomina';
+import type { AlumnoNomina } from '../types';
 
 const pageSizes = [10, 25, 50, 100];
 
@@ -25,6 +28,8 @@ export function AlumnosPage() {
   const [nombre, setNombre] = useState('');
   const [activo, setActivo] = useState<'true' | 'false' | ''>('');
   const [conProfesor, setConProfesor] = useState<'true' | 'false' | ''>('');
+  const [form, setForm] = useState<{ alumno?: AlumnoNomina } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const { page, limit, goToPage, changeLimit, resetPagination } =
     usePagination();
 
@@ -53,7 +58,17 @@ export function AlumnosPage() {
 
   return (
     <>
-      <h1 className="mb-5 text-2xl font-bold">Alumnos</h1>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Alumnos</h1>
+        <Button
+          onClick={() => {
+            setNotice(null);
+            setForm({});
+          }}
+        >
+          Nuevo alumno
+        </Button>
+      </div>
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,24rem)_12rem_12rem]">
         <Field>
           <FieldLabel htmlFor="alumnos-nombre">Buscar por nombre</FieldLabel>
@@ -109,6 +124,7 @@ export function AlumnosPage() {
         </Field>
       </div>
 
+      {notice && <Alert className="mb-4">{notice}</Alert>}
       {isPending && <LoadingCard message="Cargando alumnos…" />}
       {isFetching && !isPending && (
         <output className="mb-3 block text-sm text-muted" aria-live="polite">
@@ -133,7 +149,13 @@ export function AlumnosPage() {
         !error &&
         (data.items.length ? (
           <>
-            <AlumnosTable alumnos={data.items} />
+            <AlumnosTable
+              alumnos={data.items}
+              onEdit={(alumno) => {
+                setNotice(null);
+                setForm({ alumno });
+              }}
+            />
             <div className="mt-5">
               <Pagination
                 page={page}
@@ -165,6 +187,16 @@ export function AlumnosPage() {
             }
           />
         ))}
+      {form && (
+        <AlumnoForm
+          alumno={form.alumno}
+          onClose={() => setForm(null)}
+          onSaved={(mensaje) => {
+            setNotice(mensaje);
+            setForm(null);
+          }}
+        />
+      )}
     </>
   );
 }

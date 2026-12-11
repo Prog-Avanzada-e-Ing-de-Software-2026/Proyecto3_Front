@@ -1,17 +1,19 @@
 import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
 import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { AlumnoNomina } from '../types';
 
 interface AlumnosTableProps {
   alumnos: AlumnoNomina[];
+  onEdit: (alumno: AlumnoNomina) => void;
 }
 
 function formatFechaNacimiento(fecha: string) {
   return fecha.split('-').reverse().join('/');
 }
 
-export function AlumnosTable({ alumnos }: AlumnosTableProps) {
+export function AlumnosTable({ alumnos, onEdit }: AlumnosTableProps) {
   return (
     <Table
       caption="Nómina de alumnos"
@@ -25,6 +27,7 @@ export function AlumnosTable({ alumnos }: AlumnosTableProps) {
         'Observaciones',
         'Profesor asignado',
         'Estado',
+        'Acciones',
       ]}
       rows={alumnos.map((alumno) => {
         const activo = alumno.activo;
@@ -63,6 +66,16 @@ export function AlumnosTable({ alumnos }: AlumnosTableProps) {
             <Badge key="estado" variant={activo ? 'default' : 'secondary'}>
               {activo ? 'Activo' : 'De baja'}
             </Badge>,
+            <div key="acciones" className="flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={'Modificar a ' + alumno.nombre}
+                onClick={() => onEdit(alumno)}
+              >
+                Modificar
+              </Button>
+            </div>,
           ],
         };
       })}
