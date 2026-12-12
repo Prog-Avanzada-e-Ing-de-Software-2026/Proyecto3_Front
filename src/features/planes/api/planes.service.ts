@@ -30,4 +30,8 @@ export const planesService = {
   getPlanVigente(alumnoId: number, signal?: AbortSignal): Promise<PlanDetalle> {
     return api.get<PlanDetalle>(`/planes/vigente/${alumnoId}`, { signal });
   },
+
+  deletePlan(planId: number): Promise<void> {
+    return api.delete<void>(`/planes/${planId}`);
+  },
 };

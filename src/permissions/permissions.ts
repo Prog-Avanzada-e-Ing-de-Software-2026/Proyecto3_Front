@@ -22,6 +22,7 @@ export const PERMISSIONS = [
   'profesor:consultar',
   'profesor:editar',
   'profesor:eliminar',
+  'profesor:reactivar',
   'ejercicio:crear',
   'ejercicio:consultar',
   'ejercicio:editar',

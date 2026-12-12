@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,10 +112,21 @@ beforeEach(() => {
   vi.mocked(usePerfilAlumno).mockReturnValue(consultaPerfil());
 });
 
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MiPlanPage />
+    </QueryClientProvider>,
+  );
+}
+
 describe('MiPlanPage', () => {
   it('muestra el plan vigente desde el endpoint y permite abrir el historial', async () => {
     const user = userEvent.setup();
-    render(<MiPlanPage />);
+    renderPage();
 
     expect(usePlanVigente).toHaveBeenCalledWith(2);
     expect(
@@ -137,7 +149,7 @@ describe('MiPlanPage', () => {
 
   it('abre el detalle de un plan del historial y vuelve', async () => {
     const user = userEvent.setup();
-    render(<MiPlanPage />);
+    renderPage();
 
     await user.click(screen.getByRole('tab', { name: 'Historial de planes' }));
     await user.click(screen.getAllByRole('button', { name: 'Ver plan' })[1]!);
@@ -162,7 +174,7 @@ describe('MiPlanPage', () => {
       refetch: vi.fn<() => void>(),
     } as unknown as ReturnType<typeof usePlanVigente>);
 
-    render(<MiPlanPage />);
+    renderPage();
 
     expect(
       screen.getByRole('heading', { name: 'No hay un plan vigente' }),

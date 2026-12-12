@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Alert, AlertDescription } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
-import { EmptyState } from '../../../components/ui/EmptyState';
+import { SeguimientoAlumno } from '../../seguimiento';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
 import { useCan } from '../../auth';
@@ -34,6 +35,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [planId, setPlanId] = useState<number | undefined>();
   const [planAEditar, setPlanAEditar] = useState<PlanDetalle | undefined>();
   const [mensajeExito, setMensajeExito] = useState<string | undefined>();
+  const [mensaje, setMensaje] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   // Alcance del MVP: los selectores de la ficha cargan sólo la primera página
   // (100 registros), así que los alumnos u objetivos posteriores no son
@@ -73,6 +75,24 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
     setPlanId(plan.id);
     setMensajeExito(undefined);
     setVista('editar');
+  }
+
+  function abrirPlan(id: number) {
+    setMensaje(null);
+    setMensajeExito(undefined);
+    setPlanId(id);
+    setVista('detalle');
+  }
+
+  function crearPlan() {
+    setMensaje(null);
+    setMensajeExito(undefined);
+    setVista('crear');
+  }
+
+  function eliminarPlan() {
+    volverAlHistorial();
+    setMensaje('El plan fue eliminado correctamente');
   }
 
   return (
@@ -147,27 +167,22 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             planId={planId}
             onVolver={volverAlHistorial}
             onModificar={puedeEditar ? abrirEdicion : undefined}
+            onEliminado={eliminarPlan}
             mensajeExito={mensajeExito}
           />
         ) : (
           <>
+            {mensaje && (
+              <Alert>
+                <AlertDescription>{mensaje}</AlertDescription>
+              </Alert>
+            )}
             <PlanVigenteSection alumnoId={alumno.id} />
             {/* RN-10 prohíbe crear un plan nuevo para un alumno inactivo. */}
             <PlanHistorialSection
               alumnoId={alumno.id}
-              onVerPlan={(id) => {
-                setPlanId(id);
-                setMensajeExito(undefined);
-                setVista('detalle');
-              }}
-              onCrear={
-                alumno.activo
-                  ? () => {
-                      setMensajeExito(undefined);
-                      setVista('crear');
-                    }
-                  : undefined
-              }
+              onVerPlan={abrirPlan}
+              onCrear={alumno.activo ? crearPlan : undefined}
             />
           </>
         ))}
@@ -177,10 +192,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
       )}
 
       {tab === 'seguimiento' && (
-        <EmptyState
-          title="Seguimiento"
-          description="El seguimiento del alumno todavía no está implementado."
-        />
+        <SeguimientoAlumno key={alumno.id} alumnoId={alumno.id} />
       )}
     </section>
   );
