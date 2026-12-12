@@ -29,6 +29,16 @@ export const rangoFechasSchema = z
 
 export type RangoFechasFields = z.infer<typeof rangoFechasSchema>;
 
+export const rangoFechasRequeridoSchema = rangoFechasSchema
+  .refine(({ fechaDesde }) => Boolean(fechaDesde), {
+    path: ['fechaDesde'],
+    message: 'Ingresá la fecha desde.',
+  })
+  .refine(({ fechaHasta }) => Boolean(fechaHasta), {
+    path: ['fechaHasta'],
+    message: 'Ingresá la fecha hasta.',
+  });
+
 export interface RangoFechas {
   fechaDesde?: string;
   fechaHasta?: string;
