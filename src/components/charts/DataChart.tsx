@@ -78,7 +78,6 @@ export default function DataChart({ kind, title, unit, data }: DataChartProps) {
                 dataKey="value"
                 fill="var(--color-lime-accent)"
                 maxBarSize={56}
-                minPointSize={3}
               />
             ) : (
               <Line

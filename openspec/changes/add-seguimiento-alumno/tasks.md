@@ -30,3 +30,8 @@
 
 - [x] 5.1 Reutilizar RangoFechasForm en PeriodoForm para eliminar la duplicación y usar React Hook Form con Zod. Verificar validación y que el período consultado solo cambie al aplicar.
 - [x] 5.2 Ejecutar typecheck, lint, tests, formato y validación estricta del cambio.
+
+## 6. Ajustes finales de revisión
+
+- [x] 6.1 Evitar que los intervalos con cero asistencias se dibujen como barras positivas y verificar el gráfico.
+- [x] 6.2 Confirmar etiquetas abreviadas y tooltip con fechas completas en períodos que cruzan años; ejecutar verificaciones y validación estricta.
