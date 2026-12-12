@@ -76,10 +76,10 @@ it.each([
     vi.spyOn(contenedor, 'offsetWidth', 'get').mockReturnValue(640);
     vi.spyOn(contenedor, 'offsetHeight', 'get').mockReturnValue(260);
     fireEvent.mouseMove(contenedor, { clientX: 320, clientY: 100 });
-    expect(await screen.findByText(completo, { exact: false })).toBeVisible();
+    expect(await screen.findByText(completo, { exact: true })).toBeVisible();
     fireEvent.mouseLeave(contenedor);
     grafico.focus();
     fireEvent.keyDown(grafico, { key: 'ArrowRight' });
-    expect(await screen.findByText(completo, { exact: false })).toBeVisible();
+    expect(await screen.findByText(completo, { exact: true })).toBeVisible();
   },
 );

@@ -51,7 +51,7 @@ El sistema SHALL permitir buscar un ejercicio por nombre y mostrar la fecha, can
 
 ### Requirement: Identificar el intervalo de asistencias en el gráfico
 
-La interfaz SHALL conservar el eje abreviado y mostrar las fechas completas inclusivas en el tooltip de asistencias agrupadas, sin separadores de años (HU 11, RN-40).
+La interfaz SHALL conservar el eje abreviado y mostrar una sola vez las fechas completas inclusivas en el tooltip de asistencias agrupadas, sin repetir el intervalo abreviado ni agregar separadores de años (HU 11, RN-40).
 
 #### Scenario: Distinguir años y períodos que cruzan enero
 
@@ -61,7 +61,7 @@ La interfaz SHALL conservar el eje abreviado y mostrar las fechas completas incl
 
 ### Requirement: Explicar las consultas de seguimiento
 
-La interfaz SHALL ofrecer botones de información para explicar récord, evolución y el criterio de mejor serie, incluso sin ejercicio seleccionado o sin resultados (HU 12–13, RN-41 y RN-42).
+La interfaz SHALL mostrar únicamente el botón de información de la consulta activa, Récord o Evolución, incluso sin ejercicio seleccionado o sin resultados. En Asistencias MUST NOT mostrar esos botones. El diálogo SHALL abrirse solo al activar el botón, sin apertura automática al entrar a la sección (HU 12–13, RN-41 y RN-42).
 
 #### Scenario: Consultar la explicación de récord
 

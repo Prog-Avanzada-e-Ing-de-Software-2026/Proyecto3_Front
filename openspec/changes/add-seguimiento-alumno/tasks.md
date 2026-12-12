@@ -35,3 +35,9 @@
 
 - [x] 6.1 Evitar que los intervalos con cero asistencias se dibujen como barras positivas y verificar el gráfico.
 - [x] 6.2 Confirmar etiquetas abreviadas y tooltip con fechas completas en períodos que cruzan años; ejecutar verificaciones y validación estricta.
+
+## Correcciones de presentación aprobadas
+
+- [x] Mostrar el intervalo completo una sola vez en el tooltip de asistencias y conservar fecha real e intervalo en evolución. Verificar con puntero y teclado, incluyendo intervalos entre años (HU 11 y HU 13).
+- [x] Mostrar únicamente el botón de información de la sección activa de Récord o Evolución, sin apertura automática y disponible antes de elegir ejercicio o sin resultados. Verificar navegación, apertura y cierre (HU 12–13).
+- [x] Verificar typecheck, lint, suite general y validación estricta. Pasaron 196 pruebas en 50 archivos y 28 focalizadas; lint finalizó con seis advertencias. La revisión en navegador de componentes reales con datos simulados comprobó escritorio y móvil de 375 × 812, tooltip sin duplicación por teclado y ayuda visible únicamente en la sección activa. La vista temporal se retiró al terminar; no se verificó con datos reales del backend.

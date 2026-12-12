@@ -1,3 +1,4 @@
+import { formatFechaArgentina } from '../../lib/formatFechaArgentina';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -123,7 +124,19 @@ it('HU 12 y HU 13 · permite reabrir el selector desde el estado vacío', async 
 it('HU 12 y HU 13 · ofrece información sin elegir ejercicio y sin resultados', async () => {
   renderSeguimiento({ '/seguimiento/record/42/9': { record: null } });
   const user = userEvent.setup();
-  for (const consulta of ['récord', 'evolución']) {
+  await screen.findByRole('button', { name: 'Asistencias' });
+  expect(
+    screen.queryByRole('button', { name: /Información sobre/ }),
+  ).not.toBeInTheDocument();
+  for (const seccion of ['Récord', 'Evolución'] as const) {
+    await user.click(screen.getByRole('button', { name: seccion }));
+    const selector = screen.getByRole('dialog', { name: 'Elegir ejercicio' });
+    await user.click(within(selector).getByRole('button', { name: 'Cerrar' }));
+    const consulta = seccion.toLowerCase();
+    const otra = seccion === 'Récord' ? 'evolución' : 'récord';
+    expect(
+      screen.queryByRole('button', { name: `Información sobre ${otra}` }),
+    ).not.toBeInTheDocument();
     await user.click(
       await screen.findByRole('button', {
         name: `Información sobre ${consulta}`,
@@ -271,7 +284,7 @@ it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', as
   ).toHaveTextContent('9 repeticiones · 65 kg');
   await userEvent.click(screen.getByRole('button', { name: 'Gráfico' }));
   const grafico = await screen.findByRole('application');
-  const intervalo = /Del 10\/11\/2026 al 30\/11\/2026/;
+  const intervalo = `${formatFechaArgentina(mejorSerie.fecha)} · Del 10/11/2026 al 30/11/2026`;
   expect(screen.queryByText(intervalo)).not.toBeInTheDocument();
   const contenedor = grafico.parentElement!;
   vi.spyOn(contenedor, 'getBoundingClientRect').mockReturnValue(

@@ -57,7 +57,7 @@ export default function DataChart({ kind, title, unit, data }: DataChartProps) {
             <Tooltip
               labelFormatter={(label, entries) => {
                 const intervalo = entries[0]?.payload?.tooltipLabel;
-                return intervalo ? `${label} · ${intervalo}` : label;
+                return intervalo ?? label;
               }}
               cursor={{
                 stroke: 'var(--color-line)',

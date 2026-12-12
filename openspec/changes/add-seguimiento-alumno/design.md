@@ -60,3 +60,7 @@ EvolucionSection conserva la fecha real como etiqueta del eje y pasa al gráfico
 PeriodoForm reutiliza RangoFechasForm para compartir sus campos y su validación con React Hook Form y Zod. El rango editado sigue siendo local al formulario y solo actualiza las consultas al pulsar «Aplicar»; el selector de agrupación conserva su actualización inmediata.
 
 El gráfico de asistencias conserva etiquetas breves y presenta el intervalo completo con año en el tooltip. Se elimina el tamaño mínimo de las barras para que un valor cero no parezca positivo.
+
+### Corrección de etiquetas y visibilidad de ayuda
+
+DataChart usa tooltipLabel como encabezado completo cuando está disponible. Asistencias conserva solo el intervalo completo en el tooltip y la etiqueta abreviada en el eje. Evolución construye su encabezado con la fecha real de la mejor serie y el intervalo, que representan datos distintos. El botón de información se muestra únicamente junto a la consulta activa de Récord o Evolución, sin apertura automática del diálogo y sin exigir un ejercicio seleccionado.

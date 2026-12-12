@@ -60,7 +60,7 @@ export function EvolucionSection({
                   value: mejorSerie[medida],
                   tooltipLabel:
                     mejorSerie.intervalo &&
-                    `Del ${formatDiaCalendarioArgentina(mejorSerie.intervalo.desde)} al ${formatDiaCalendarioArgentina(mejorSerie.intervalo.hasta)}`,
+                    `${formatFechaArgentina(mejorSerie.fecha)} · Del ${formatDiaCalendarioArgentina(mejorSerie.intervalo.desde)} al ${formatDiaCalendarioArgentina(mejorSerie.intervalo.hasta)}`,
                 })),
               }}
               controles={

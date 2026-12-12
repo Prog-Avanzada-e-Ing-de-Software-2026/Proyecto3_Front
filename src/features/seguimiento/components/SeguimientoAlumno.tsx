@@ -32,7 +32,7 @@ export function SeguimientoAlumno({ alumnoId }: { alumnoId: number }) {
             >
               {item}
             </Button>
-            {item !== 'Asistencias' && (
+            {item === seccion && item !== 'Asistencias' && (
               <SeguimientoInfoButton consulta={item} />
             )}
           </div>
