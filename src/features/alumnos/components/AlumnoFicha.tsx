@@ -44,8 +44,8 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const alumnos = alumnosQuery.data?.items ?? [alumno];
   const planes = planesQuery.data?.items ?? [];
   // El contenedor decide si ofrece la edición: el detalle compartido sólo
-  // reacciona a que se le pase el handler. La ficha de un alumno inactivo es de
-  // solo lectura y la acción además requiere el permiso plan:editar.
+  // reacciona a que se le pase el handler. La acción requiere el permiso
+  // plan:editar.
   const puedeEditar = useCan('plan:editar');
 
   function volverAlHistorial() {
@@ -98,7 +98,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
 
       {!alumno.activo && (
         <p className="text-sm text-amber-300">
-          Alumno inactivo: la ficha es solo lectura.
+          Alumno inactivo: no se puede crear un plan nuevo.
         </p>
       )}
 
@@ -146,14 +146,13 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
           <PlanDetalleSection
             planId={planId}
             onVolver={volverAlHistorial}
-            onModificar={
-              alumno.activo && puedeEditar ? abrirEdicion : undefined
-            }
+            onModificar={puedeEditar ? abrirEdicion : undefined}
             mensajeExito={mensajeExito}
           />
         ) : (
           <>
             <PlanVigenteSection alumnoId={alumno.id} />
+            {/* RN-10 prohíbe crear un plan nuevo para un alumno inactivo. */}
             <PlanHistorialSection
               alumnoId={alumno.id}
               onVerPlan={(id) => {

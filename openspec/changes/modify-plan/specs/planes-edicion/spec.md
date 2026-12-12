@@ -4,23 +4,17 @@
 
 ### Requirement: Mostrar la acción «Modificar» en el detalle del plan
 
-En el detalle del plan dentro de la ficha del alumno, la aplicación SHALL mostrar la acción «Modificar» únicamente cuando la situación del plan no es `finalizado`, el alumno está activo y la sesión tiene el permiso `plan:editar`. MUST ocultar la acción en cualquier otro caso y MUST NOT presentarla como disponible mientras los permisos se están cargando. (HU 6, RN-12, RN-14, RN-34)
+En el detalle del plan dentro de la ficha del alumno, la aplicación SHALL mostrar la acción «Modificar» únicamente cuando la situación del plan no es `finalizado` y la sesión tiene el permiso `plan:editar`. MUST ocultar la acción en cualquier otro caso y MUST NOT presentarla como disponible mientras los permisos se están cargando. (HU 6, RN-12, RN-14, RN-34)
 
 #### Scenario: Plan editable con permiso
 
-- **Given** un plan con situación distinta de `finalizado`, un alumno activo y una sesión con `plan:editar`
+- **Given** un plan con situación distinta de `finalizado`, un alumno y una sesión con `plan:editar`
 - **When** el profesor abre el detalle del plan
 - **Then** ve la acción «Modificar»
 
 #### Scenario: Plan finalizado
 
 - **Given** un plan con situación `finalizado`
-- **When** el profesor abre su detalle
-- **Then** la acción «Modificar» no aparece
-
-#### Scenario: Alumno inactivo
-
-- **Given** un plan vigente de un alumno inactivo o dado de baja
 - **When** el profesor abre su detalle
 - **Then** la acción «Modificar» no aparece
 
