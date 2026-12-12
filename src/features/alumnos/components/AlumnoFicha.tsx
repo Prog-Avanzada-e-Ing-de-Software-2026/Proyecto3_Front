@@ -79,7 +79,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
 
       {!alumno.activo && (
         <p className="text-sm text-amber-300">
-          Alumno inactivo: la ficha es solo lectura.
+          Alumno inactivo: no se puede crear un plan nuevo.
         </p>
       )}
 
@@ -112,12 +112,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             onCancel={volverAlHistorial}
           />
         ) : vista === 'detalle' && planId !== undefined ? (
-          // La ficha de un alumno inactivo es de solo lectura (HU 1 / RN-10 /
-          // RN-35), así que no se ofrece eliminar su plan (HU 7).
           <PlanDetalleSection
             planId={planId}
             onVolver={volverAlHistorial}
-            onEliminado={alumno.activo ? eliminarPlan : undefined}
+            onEliminado={eliminarPlan}
           />
         ) : (
           <>
@@ -127,8 +125,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
               </Alert>
             )}
             <PlanVigenteSection alumnoId={alumno.id} />
-            {/* La ficha de un alumno inactivo es de solo lectura (HU 1 /
-                RN-10 / RN-35; HU 7): no se ofrece crear un plan nuevo. */}
+            {/* RN-10 prohíbe crear un plan nuevo para un alumno inactivo. */}
             <PlanHistorialSection
               alumnoId={alumno.id}
               onVerPlan={abrirPlan}

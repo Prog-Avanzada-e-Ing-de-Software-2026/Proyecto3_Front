@@ -12,7 +12,7 @@ Ver `proposal.md`. El backend expone `DELETE /api/planes/:planId` (cambio `delet
 
 ### D2. Acción en el detalle
 
-`PlanDetalleSection` acepta `onEliminado?: () => void` y muestra «Eliminar» sólo si el handler está presente; el detalle compartido no evalúa permisos ni estado. La vista exclusiva del profesor decide por el estado del alumno: `AlumnoFicha` pasa `onEliminado={alumno.activo ? eliminarPlan : undefined}`; el alumno en `MiPlanPage` no pasa el callback y conserva el detalle de solo lectura. Alternativa descartada: duplicar el botón en la ficha o en cada tarjeta; el detalle ya es el punto de acción.
+`PlanDetalleSection` acepta `onEliminado?: () => void` y muestra «Eliminar» sólo si el handler está presente; el detalle compartido no evalúa permisos ni estado. La vista exclusiva del profesor siempre pasa el callback: `AlumnoFicha` pasa `onEliminado={eliminarPlan}`; el alumno en `MiPlanPage` no pasa el callback y conserva el detalle de solo lectura. Alternativa descartada: duplicar el botón en la ficha o en cada tarjeta; el detalle ya es el punto de acción.
 
 ### D3. Confirmación y error
 
@@ -20,7 +20,7 @@ La acción usa `ConfirmationDialog` con título y descripción. Se extiende `Con
 
 ### D4. Visibilidad por vista y estado
 
-`plan:eliminar` se agrega a `PERMISSIONS`, pero `AlumnoFicha` no evalúa `useCan('plan:eliminar')`: al ser una vista exclusiva del profesor, ese gate duplicaría el criterio de acceso. La ficha condiciona `onEliminado` únicamente a `alumno.activo`; el detalle compartido sólo reacciona a que le pasen el handler, por lo que la vista del alumno sigue siendo de solo lectura. La UI sólo oculta la acción; el backend sigue siendo la autoridad. `useDeletePlan` invalida `['planes']` y el `onEliminado` vuelve al historial.
+`plan:eliminar` se agrega a `PERMISSIONS`, pero `AlumnoFicha` no evalúa `useCan('plan:eliminar')`: al ser una vista exclusiva del profesor, ese gate duplicaría el criterio de acceso. La ficha pasa `onEliminado` sin condicionarlo al estado del alumno; el detalle compartido sólo reacciona a que le pasen el handler, por lo que la vista del alumno sigue siendo de solo lectura. La UI sólo oculta la acción; el backend sigue siendo la autoridad. `useDeletePlan` invalida `['planes']` y el `onEliminado` vuelve al historial.
 
 ### D5. Pruebas
 
@@ -33,7 +33,6 @@ La acción usa `ConfirmationDialog` con título y descripción. Se extiende `Con
 
 - **Endpoint no mergeado** → el frontend se desarrolla contra el contrato acordado; hasta que el backend esté en `develop`, la acción devuelve error. Se documenta en el PR.
 - **Mensaje de error** → `getErrorMessage` mantiene el comportamiento previo del diálogo para otros usos.
-- **Ficha inactiva** → se oculta la acción; el backend sigue permitiendo la operación con las reglas existentes.
 
 ## Migration Plan
 

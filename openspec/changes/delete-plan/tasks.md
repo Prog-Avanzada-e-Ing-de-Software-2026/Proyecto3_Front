@@ -9,7 +9,7 @@
 
 - [x] 2.1 Extender `ConfirmationDialog` con `getErrorMessage`; verificado en `ConfirmationDialog.test.tsx` (mensaje derivado y comportamiento previo).
 - [x] 2.2 Agregar la acción «Eliminar» a `PlanDetalleSection`, visible sólo cuando recibe `onEliminado`, con confirmación, éxito y `409`; verificado en `PlanDetalleSection.test.tsx` (visible/oculta, éxito y conflicto).
-- [x] 2.3 Integrar `onEliminado` en `AlumnoFicha` condicionado únicamente a `alumno.activo`, sin gate `useCan('plan:eliminar')` por ser una vista exclusiva del profesor; el detalle compartido sólo reacciona al handler y la vista del alumno sigue en solo lectura. Volver al historial; el build y la suite cubren la integración.
+- [x] 2.3 Integrar `onEliminado` en `AlumnoFicha` sin condicionarlo al estado del alumno, sin gate `useCan('plan:eliminar')` por ser una vista exclusiva del profesor; el detalle compartido sólo reacciona al handler y la vista del alumno sigue en solo lectura. Volver al historial; el build y la suite cubren la integración.
 
 ## 3. Verificación
 

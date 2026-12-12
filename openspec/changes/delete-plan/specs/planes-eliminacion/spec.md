@@ -8,10 +8,10 @@ Permitir que un profesor elimine un plan de un alumno asignado con confirmación
 
 ### Requirement: Eliminar un plan con confirmación
 
-La aplicación SHALL ofrecer «Eliminar» en el detalle del plan dentro de la vista exclusiva del profesor cuando el alumno esté activo, sin una comprobación de permiso adicional en el frontend. MUST pedir confirmación antes de eliminar y MUST informar el resultado (HU 7 y RN-15). La autorización efectiva MUST permanecer en el backend.
+La aplicación SHALL ofrecer «Eliminar» en el detalle del plan dentro de la vista exclusiva del profesor, sin una comprobación de permiso adicional en el frontend. MUST pedir confirmación antes de eliminar y MUST informar el resultado (HU 7 y RN-15). La autorización efectiva MUST permanecer en el backend.
 
 #### Scenario: Acción visible para el profesor
-- **Given** un profesor en la ficha de un alumno activo
+- **Given** un profesor en la ficha de un alumno asignado
 - **When** abre el detalle de un plan
 - **Then** ve la acción «Eliminar»
 
@@ -35,15 +35,6 @@ La aplicación SHALL ofrecer «Eliminar» en el detalle del plan dentro de la vi
 #### Scenario: Detalle compartido de solo lectura
 - **Given** un alumno que consulta su propio plan
 - **When** abre el detalle del plan
-- **Then** no ve la acción «Eliminar»
-
-### Requirement: Ocultar la acción en una ficha inactiva
-
-La aplicación MUST ocultar «Eliminar» cuando el alumno está inactivo, en línea con la ficha de solo lectura (HU 7).
-
-#### Scenario: Alumno inactivo
-- **Given** un plan de un alumno inactivo
-- **When** el profesor abre su detalle
 - **Then** no ve la acción «Eliminar»
 
 ### Requirement: Operar la eliminación con accesibilidad y en ambos tamaños
