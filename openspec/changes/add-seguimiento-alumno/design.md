@@ -23,3 +23,34 @@ El backend de seguimiento debe estar disponible en el ambiente. Usar pruebas con
 ## Refinamiento de evolución
 
 EvolucionSection conserva la fecha real como etiqueta del eje y pasa al gráfico el intervalo opcional de cada punto. El tooltip usa ese dato al pasar el puntero o navegar al punto con el teclado. En ambos modos muestra las fechas inclusivas cubiertas dentro del filtro. La tabla conserva fecha, cantidad y peso. El resumen toma primera y ultima de la API, incluso si la agrupación tiene un único punto. Deducir los extremos desde el gráfico perdería entrenamientos. Coordinar la entrega con el backend que agrega intervalo y retira variacion.
+
+## Aclaraciones de seguimiento aprobadas
+
+- AsistenciasSection pasa el intervalo completo a tooltipLabel. Se conserva el eje abreviado y no se agregan separadores de años: el tooltip evita ambigüedades, incluso cuando una semana cruza enero, con menor complejidad visual.
+- La revisión en móvil detectó recorte del tooltip con ambas fechas. DataChart limita su ancho y permite saltos de línea para conservar el contenido completo dentro del gráfico.
+- SeguimientoAlumno compone un SeguimientoInfoButton junto a Récord y Evolución. Reutiliza Button y Dialog, sin dependencias nuevas. El diálogo se abre al pulsar o activar con teclado, permite Cerrar y Escape y devuelve el foco al disparador. El botón conserva un área de interacción de 44 px en móvil.
+- La información está disponible antes de elegir ejercicio y durante carga, vacío o error. Explica RN-41 y RN-42 y aclara que elegir peso o cantidad no recalcula las mejores series. No se modifican rutas, hooks ni contratos HTTP.
+- Verificar primero con pruebas que fallen: tooltip por puntero y teclado con intervalos entre años, ayuda de ambas consultas, cierre y devolución del foco. Comprobar móvil y escritorio.
+- El rendimiento para períodos extensos se posterga según la deuda documentada debajo. No se introducen límites, ventanas ni reducción de puntos en este refinamiento.
+
+## Verificación del refinamiento
+
+- RED: antes de implementar falló la búsqueda de las fechas completas y faltaba el componente de información. GREEN: 193 pruebas en 49 archivos con `yarn test --maxWorkers=2`; 25 pruebas específicas de seguimiento también pasaron.
+- `yarn typecheck` y `yarn build`: correctos. El build advierte sobre el tamaño del chunk principal.
+- `yarn lint`: sin errores; seis advertencias preexistentes por tamaño de archivos y exportación en PeriodoForm. El test de integración de seguimiento ya superaba el límite antes de este refinamiento.
+- `yarn format:check`: detectó 186 archivos, entre ellos un test nuevo corregido después. La comprobación final de Prettier sobre todos los archivos modificados pasa. No se reformatearon archivos ajenos al alcance.
+- `openspec validate add-seguimiento-alumno --strict`: correcto.
+- Navegador con los componentes reales y datos simulados en una página temporal, retirada al terminar: escritorio y 375 × 812; apertura de ayuda, cierre con Cerrar y Escape, devolución del foco y fechas completas en el gráfico mediante teclado. Las pruebas de componente cubren además el puntero y meses con etiquetas iguales de distintos años. No se verificó contra datos reales del backend.
+
+## Deuda técnica: rendimiento de gráficos
+
+| Campo                  | Detalle                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Título                 | Rendimiento de los gráficos al consultar períodos extensos                                                                                                                                                                                                                                                                    |
+| Descripción            | Los gráficos muestran todos los puntos del período consultado y reservan 32 píxeles de ancho por cada uno. Cuando hay muchos registros, pueden tardar más en cargar y resultar incómodos de recorrer en celulares. Aunque solo se vea una parte, se dibujan todos los puntos. Todavía no se midió una pérdida de rendimiento. |
+| Estado                 | Registrado                                                                                                                                                                                                                                                                                                                    |
+| Categoría              | Rendimiento                                                                                                                                                                                                                                                                                                                   |
+| Refactor recomendado   | Medir con 100, 500 y 1.000 puntos en celular y escritorio. Si se detectan demoras, mostrar los puntos por tramos y permitir avanzar o retroceder, conservando todos los registros, la lista, los tooltips y el acceso por teclado. Acordar previamente cualquier límite de consulta o cambio de agrupación.                   |
+| Archivos de referencia | src/components/charts/DataChart.tsx; src/features/seguimiento/components/ListaGrafico.tsx; AsistenciasSection.tsx; EvolucionSection.tsx                                                                                                                                                                                       |
+| Nivel de urgencia      | 3/9 - Baja: riesgo pendiente de medición, no bloqueante para el MVP                                                                                                                                                                                                                                                           |
+| Solución implementada  | -                                                                                                                                                                                                                                                                                                                             |

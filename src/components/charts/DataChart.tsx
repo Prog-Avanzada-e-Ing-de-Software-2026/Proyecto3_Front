@@ -67,6 +67,8 @@ export default function DataChart({ kind, title, unit, data }: DataChartProps) {
                 backgroundColor: 'var(--color-canvas)',
                 borderColor: 'var(--color-line)',
                 borderRadius: 8,
+                maxWidth: 'min(16rem, calc(100vw - 4rem))',
+                whiteSpace: 'normal',
               }}
             />
             {/* Ambas series leen value. Las barras tienen un ancho máximo y la línea marca cada punto. */}

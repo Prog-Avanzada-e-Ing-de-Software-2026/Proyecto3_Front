@@ -19,3 +19,9 @@
 - [x] 3.1 Adaptar el contrato del cliente y el resumen a los dos extremos. Probar cero, uno y varios entrenamientos, incluido el caso en que ambos extremos difieren del único punto agrupado.
 - [x] 3.2 Presentar el intervalo en el tooltip. Verificar semana, mes, modo predeterminado y acceso por teclado, conservando la fecha real en el eje y la lista.
 - [x] 3.3 Ejecutar las verificaciones del repositorio y comprobar el gráfico con la respuesta actualizada del backend.
+
+## 4. Aclaraciones de seguimiento aprobadas
+
+- [x] 4.1 Mostrar fechas completas en el tooltip de asistencias sin separadores de años (Identificar el intervalo de asistencias en el gráfico, HU 11). Probar semana entre años y meses de distintos años por puntero y teclado.
+- [x] 4.2 Agregar botones de información de récord y evolución con las reglas RN-41 y RN-42 (Explicar las consultas de seguimiento). Probar apertura por clic y teclado, cierre, devolución del foco y disponibilidad sin ejercicio o sin resultados.
+- [x] 4.3 Ejecutar typecheck, lint, tests, formato y validación estricta; verificar los ajustes en móvil y escritorio. Conservar documentada la deuda de rendimiento sin cambiar la consulta ni reducir puntos. Evidencia y limitaciones en design.md.

@@ -64,6 +64,7 @@ export function AsistenciasSection({ alumnoId }: { alumnoId: number }) {
                 data: intervalos.map((i) => ({
                   label: formatIntervalo(i.desde, i.hasta),
                   value: i.cantidad,
+                  tooltipLabel: `Del ${formatDia(i.desde)} al ${formatDia(i.hasta)}`,
                 })),
               }}
             >

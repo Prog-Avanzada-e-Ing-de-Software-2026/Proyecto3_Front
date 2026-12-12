@@ -5,6 +5,7 @@ import { EjercicioSelector, type Ejercicio } from '../../ejercicios';
 import { AsistenciasSection } from './AsistenciasSection';
 import { RecordSection } from './RecordSection';
 import { EvolucionSection } from './EvolucionSection';
+import { SeguimientoInfoButton } from './SeguimientoInfoButton';
 
 const secciones = ['Asistencias', 'Récord', 'Evolución'] as const;
 
@@ -20,17 +21,21 @@ export function SeguimientoAlumno({ alumnoId }: { alumnoId: number }) {
     >
       <fieldset aria-label="Consulta" className="flex flex-wrap gap-2">
         {secciones.map((item) => (
-          <Button
-            key={item}
-            variant={item === seccion ? 'default' : 'outline'}
-            aria-pressed={item === seccion}
-            onClick={() => {
-              setSeccion(item);
-              if (item !== 'Asistencias' && !ejercicio) setSelector(true);
-            }}
-          >
-            {item}
-          </Button>
+          <div key={item} className="flex items-center">
+            <Button
+              variant={item === seccion ? 'default' : 'outline'}
+              aria-pressed={item === seccion}
+              onClick={() => {
+                setSeccion(item);
+                if (item !== 'Asistencias' && !ejercicio) setSelector(true);
+              }}
+            >
+              {item}
+            </Button>
+            {item !== 'Asistencias' && (
+              <SeguimientoInfoButton consulta={item} />
+            )}
+          </div>
         ))}
       </fieldset>
       {seccion === 'Asistencias' ? (

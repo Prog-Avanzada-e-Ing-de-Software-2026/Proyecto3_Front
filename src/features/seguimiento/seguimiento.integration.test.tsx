@@ -120,6 +120,33 @@ it('HU 12 y HU 13 · permite reabrir el selector desde el estado vacío', async 
   ).toBeVisible();
 });
 
+it('HU 12 y HU 13 · ofrece información sin elegir ejercicio y sin resultados', async () => {
+  renderSeguimiento({ '/seguimiento/record/42/9': { record: null } });
+  const user = userEvent.setup();
+  for (const consulta of ['récord', 'evolución']) {
+    await user.click(
+      await screen.findByRole('button', {
+        name: `Información sobre ${consulta}`,
+      }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: `Información sobre ${consulta}` }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('dialog', { name: 'Elegir ejercicio' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+  }
+  await selectEjercicio('Récord');
+  expect(await screen.findByText('Sin récord histórico')).toBeVisible();
+  await user.click(
+    screen.getByRole('button', { name: 'Información sobre récord' }),
+  );
+  expect(
+    screen.getByRole('dialog', { name: 'Información sobre récord' }),
+  ).toBeVisible();
+});
+
 it('HU 11 · consulta al perfil, conserva asistencias repetidas y rechaza rangos inválidos', async () => {
   const get = renderSeguimiento();
   expect(await screen.findAllByText(fechaVisible)).toHaveLength(2);

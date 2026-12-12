@@ -1,3 +1,7 @@
+## Purpose
+
+Permitir al alumno y al profesor asignado consultar asistencias, récord histórico y evolución de los entrenamientos finalizados.
+
 ## ADDED Requirements
 
 ### Requirement: Consultar al alumno correspondiente
@@ -44,6 +48,39 @@ El sistema SHALL permitir buscar un ejercicio por nombre y mostrar la fecha, can
 - **When** se consulta su récord
 - **Then** se muestra la mejor serie histórica o se informa que nunca se realizó.
 - **And** se distingue un ejercicio que dejó de estar disponible.
+
+### Requirement: Identificar el intervalo de asistencias en el gráfico
+
+La interfaz SHALL conservar el eje abreviado y mostrar las fechas completas inclusivas en el tooltip de asistencias agrupadas, sin separadores de años (HU 11, RN-40).
+
+#### Scenario: Distinguir años y períodos que cruzan enero
+
+- **Given** intervalos semanales o mensuales de distintos años, incluso una semana que cruza enero
+- **When** se consulta un punto con el puntero o el teclado
+- **Then** el tooltip muestra ambas fechas con día, mes y año, aunque las etiquetas abreviadas coincidan.
+
+### Requirement: Explicar las consultas de seguimiento
+
+La interfaz SHALL ofrecer botones de información para explicar récord, evolución y el criterio de mejor serie, incluso sin ejercicio seleccionado o sin resultados (HU 12–13, RN-41 y RN-42).
+
+#### Scenario: Consultar la explicación de récord
+
+- **Given** la navegación de seguimiento
+- **When** se pulsa el botón de información de récord
+- **Then** se explica que es la mejor serie de todo el historial finalizado, priorizando peso y luego cantidad; sin peso positivo, cantidad; en empate total, la más antigua.
+
+#### Scenario: Consultar la explicación de evolución
+
+- **Given** la navegación de seguimiento
+- **When** se pulsa el botón de información de evolución
+- **Then** se explica que toma la mejor serie de cada entrenamiento finalizado del período o de cada intervalo agrupado, junto con el criterio de selección y las unidades.
+- **And** se aclara que cambiar la medida del gráfico no cambia las mejores series seleccionadas.
+
+#### Scenario: Abrir y cerrar la información con teclado
+
+- **Given** el foco en uno de los botones de información
+- **When** se activa con el teclado y se cierra con Escape o Cerrar
+- **Then** se presenta un diálogo identificado, se cierra y el foco vuelve al botón que lo abrió.
 
 ### Requirement: Consultar evolución por ejercicio
 

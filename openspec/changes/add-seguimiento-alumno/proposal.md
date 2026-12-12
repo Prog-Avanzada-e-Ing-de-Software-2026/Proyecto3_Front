@@ -10,6 +10,8 @@ Completar Seguimiento en las dos vistas con asistencias por período, récord hi
 
 ## Capabilities
 
+El refinamiento aprobado agrega fechas completas en el tooltip de asistencias, sin separadores de años, y botones de información para explicar récord, evolución y la selección de la mejor serie (RN-41 y RN-42).
+
 ### New Capabilities
 
 - `seguimiento` — Consultar al alumno titular o asignado según RN-34, RN-35 y RN-40–42.
