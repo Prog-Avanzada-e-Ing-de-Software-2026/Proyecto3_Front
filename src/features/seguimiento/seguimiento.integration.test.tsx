@@ -1,11 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { api } from '../../lib/api';
 import App from '../../App';
 import { AuthContext } from '../auth/context/AuthContext';
 
-export const marca = { fecha: '2026-12-01T01:00:00Z', cantidad: 8, peso: 60 };
+export const mejorSerie = {
+  fecha: '2026-12-01T01:00:00Z',
+  cantidad: 8,
+  peso: 60,
+};
 const ejercicio = {
   id: 9,
   nombre: 'Remo',
@@ -15,7 +19,7 @@ const ejercicio = {
 export const fechaVisible = new Intl.DateTimeFormat('es-AR', {
   timeZone: 'America/Argentina/Buenos_Aires',
   dateStyle: 'medium',
-}).format(new Date(marca.fecha));
+}).format(new Date(mejorSerie.fecha));
 const page = (items: unknown[]) => ({
   items,
   page: 1,
@@ -38,7 +42,9 @@ export function renderSeguimiento(
         ]),
         '/planes': page([]),
         '/ejercicios': page([ejercicio]),
-        '/seguimiento/asistencias/42': { fechas: [marca.fecha, marca.fecha] },
+        '/seguimiento/asistencias/42': {
+          fechas: [mejorSerie.fecha, mejorSerie.fecha],
+        },
         '/seguimiento/asistencias/51': { fechas: [] },
         ...responses,
       };
@@ -86,14 +92,19 @@ export async function selectEjercicio(section: string) {
     await screen.findByRole('button', { name: 'Seleccionar Remo' }),
   );
 }
-import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/apiError';
 import { mockNativeDialog } from '../../test/mockNativeDialog';
 
 mockNativeDialog();
-afterEach(() => vi.restoreAllMocks());
+beforeAll(async () => {
+  await import('../../components/charts/DataChart');
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it('HU 12 y HU 13 · permite reabrir el selector desde el estado vacío', async () => {
   renderSeguimiento();
@@ -138,7 +149,7 @@ it('HU 11 · conserva los intervalos en cero y permite desplegar las fechas', as
   const user = userEvent.setup();
   const get = renderSeguimiento({
     '/seguimiento/asistencias/42': {
-      fechas: [marca.fecha],
+      fechas: [mejorSerie.fecha],
       agrupacion: [{ desde: '2026-11-23', hasta: '2026-11-29', cantidad: 0 }],
     },
   });
@@ -181,7 +192,7 @@ it('HU 11 · abre solo al titular seleccionado y cambia de ficha', async () => {
 });
 
 it.each([
-  [{ record: marca }, '8 repeticiones'],
+  [{ record: mejorSerie }, '8 repeticiones'],
   [{ record: null }, 'El alumno todavía no realizó este ejercicio.'],
   [new ApiError('Baja', 404), 'El ejercicio ya no está disponible.'],
 ])(
@@ -197,19 +208,55 @@ it.each([
   },
 );
 
-it('HU 13 · conserva la variación entre sesiones aunque haya un solo punto agrupado', async () => {
+it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', async () => {
+  // jsdom carece de layout; Recharts mide el contenedor al montar el gráfico.
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(640);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(260);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    },
+  );
   const get = renderSeguimiento({
     '/seguimiento/evolucion/42/9': {
-      series: [marca],
-      primera: marca,
-      ultima: { ...marca, cantidad: 9, peso: 65 },
-      variacion: { cantidad: 1, peso: 5 },
+      series: [
+        {
+          ...mejorSerie,
+          peso: 70,
+          intervalo: { desde: '2026-11-10', hasta: '2026-11-30' },
+        },
+      ],
+      primera: mejorSerie,
+      ultima: { ...mejorSerie, cantidad: 9, peso: 65 },
     },
   });
   await selectEjercicio('Evolución');
   await userEvent.selectOptions(screen.getByLabelText('Agrupar por'), 'mes');
-  expect(await screen.findByText('+5 kg')).toBeVisible();
-  expect(screen.getByText('+1 repeticiones')).toBeVisible();
+  expect(
+    (await screen.findByText('Mejor serie del primer entrenamiento'))
+      .nextElementSibling,
+  ).toHaveTextContent('8 repeticiones · 60 kg');
+  expect(
+    screen.getByText('Mejor serie del último entrenamiento').nextElementSibling,
+  ).toHaveTextContent('9 repeticiones · 65 kg');
+  await userEvent.click(screen.getByRole('button', { name: 'Gráfico' }));
+  const grafico = await screen.findByRole('application');
+  const intervalo = /Del 10\/11\/2026 al 30\/11\/2026/;
+  expect(screen.queryByText(intervalo)).not.toBeInTheDocument();
+  const contenedor = grafico.parentElement!;
+  vi.spyOn(contenedor, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 640, 260),
+  );
+  vi.spyOn(contenedor, 'offsetWidth', 'get').mockReturnValue(640);
+  vi.spyOn(contenedor, 'offsetHeight', 'get').mockReturnValue(260);
+  fireEvent.mouseMove(contenedor, { clientX: 320, clientY: 100 });
+  expect(await screen.findByText(intervalo)).toBeVisible();
+  fireEvent.mouseLeave(contenedor);
+  fireEvent.keyDown(grafico, { key: 'ArrowRight' });
+  expect(await screen.findByText(intervalo)).toBeVisible();
   expect(get).toHaveBeenLastCalledWith(
     '/seguimiento/evolucion/42/9',
     expect.objectContaining({
@@ -219,18 +266,14 @@ it('HU 13 · conserva la variación entre sesiones aunque haya un solo punto agr
 });
 
 it.each([
-  [
-    { series: [], primera: null, ultima: null, variacion: null },
-    'Sin registros en el período',
-  ],
+  [{ series: [], primera: null, ultima: null }, 'Sin registros en el período'],
   [
     {
-      series: [{ ...marca, peso: null }],
-      primera: marca,
-      ultima: marca,
-      variacion: null,
+      series: [{ ...mejorSerie, peso: null }],
+      primera: mejorSerie,
+      ultima: mejorSerie,
     },
-    'Se necesitan dos entrenamientos para comparar.',
+    'Mejor serie del último entrenamiento',
   ],
 ])(
   'HU 13 · distingue el período vacío de una única sesión',
@@ -248,13 +291,12 @@ it.each([
 ] as const)(
   'HU 13 · abre el gráfico con la medida correspondiente a una carga de %s',
   async (peso, medida) => {
-    const serie = { ...marca, peso };
+    const serie = { ...mejorSerie, peso };
     const get = renderSeguimiento({
       '/seguimiento/evolucion/42/9': {
         series: [serie],
         primera: serie,
         ultima: serie,
-        variacion: null,
       },
     });
     await selectEjercicio('Evolución');

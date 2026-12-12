@@ -8,14 +8,13 @@ export interface Asistencias {
   fechas: string[];
   agrupacion?: { desde: string; hasta: string; cantidad: number }[];
 }
-export interface Marca {
+export interface MejorSerie {
   fecha: string;
   cantidad: number;
   peso: number | null;
 }
 export interface Evolucion {
-  series: Marca[];
-  primera: Marca | null;
-  ultima: Marca | null;
-  variacion: Pick<Marca, 'cantidad' | 'peso'> | null;
+  series: (MejorSerie & { intervalo?: { desde: string; hasta: string } })[];
+  primera: MejorSerie | null;
+  ultima: MejorSerie | null;
 }

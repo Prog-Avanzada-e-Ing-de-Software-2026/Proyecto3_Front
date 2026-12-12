@@ -42,7 +42,7 @@ El sistema SHALL permitir buscar un ejercicio por nombre y mostrar la fecha, can
 
 - **Given** un ejercicio seleccionado del catálogo
 - **When** se consulta su récord
-- **Then** se muestra la marca histórica o se informa que nunca se realizó.
+- **Then** se muestra la mejor serie histórica o se informa que nunca se realizó.
 - **And** se distingue un ejercicio que dejó de estar disponible.
 
 ### Requirement: Consultar evolución por ejercicio
@@ -54,17 +54,24 @@ La interfaz SHALL mostrar la evolución cronológica en lista o gráfico por ent
 - **Given** las mejores series del ejercicio seleccionado
 - **When** se abre el gráfico de evolución
 - **Then** se presenta el peso si hay alguna carga positiva y la cantidad si todas las cargas son cero o ausentes.
-- **And** cambiar la medida mantiene las mismas marcas y la misma variación.
+- **And** cambiar la medida mantiene las mismas mejores series y los mismos extremos.
 
 #### Scenario: Comparar los extremos reales
 
 - **Given** varias sesiones en una misma semana
-- **When** se agrupan las marcas por semana
-- **Then** aparece la marca de esa semana y la variación de cantidad y peso entre el primer y último entrenamiento del período.
+- **When** se agrupan las mejores series por semana
+- **Then** aparece la mejor serie de esa semana y dos títulos, «Mejor serie del primer entrenamiento» y «Mejor serie del último entrenamiento», cada uno con la fecha, cantidad y peso del entrenamiento correspondiente, sin diferencia numérica.
 
 #### Scenario: Registros insuficientes
 
 - **Given** un período válido para el ejercicio
-- **When** se obtiene una sola marca de una única sesión o ninguna sesión
-- **Then** se muestra la marca sin variación en el primer caso y un mensaje de período sin registros en el segundo.
+- **When** se obtiene una sola mejor serie de una única sesión o ninguna sesión
+- **Then** se muestra la misma mejor serie en ambos extremos en el primer caso y un mensaje de período sin registros en el segundo.
 - **And** se distingue la ausencia de peso de un peso igual a cero.
+
+#### Scenario: Identificar un punto agrupado
+
+- **Given** puntos semanales o mensuales en el gráfico
+- **When** el usuario pasa el puntero sobre un punto o lo selecciona con el teclado
+- **Then** el tooltip SHALL identificar la parte de la semana o mes comprendida dentro del filtro, con ambas fechas inclusivas, junto con la mejor serie.
+- **And** el indicador solo aparece en el tooltip de puntos agrupados.

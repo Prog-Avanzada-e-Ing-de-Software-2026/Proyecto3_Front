@@ -2,7 +2,7 @@ import { api } from '../../../lib/api';
 import type {
   Asistencias,
   Evolucion,
-  Marca,
+  MejorSerie,
   PeriodoSeguimiento,
 } from '../types';
 
@@ -21,7 +21,7 @@ export function getRecord(
   ejercicioId: number,
   signal?: AbortSignal,
 ) {
-  return api.get<{ record: Marca | null }>(
+  return api.get<{ record: MejorSerie | null }>(
     `/seguimiento/record/${alumnoId}/${ejercicioId}`,
     { signal },
   );
