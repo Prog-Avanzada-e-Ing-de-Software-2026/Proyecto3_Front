@@ -1,14 +1,4 @@
-import { useId, useState } from 'react';
-import type { FormEvent } from 'react';
-import { rangoFechasRequeridoSchema } from '../../../lib/rango-fechas.schema';
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from '../../../components/ui/forms/Field';
-import { formatDiaCalendarioArgentina } from '../../../lib/formatFechaArgentina';
-import { FechaInput } from '../../../components/forms/FechaInput';
-import { Button } from '../../../components/ui/Button';
+import { RangoFechasForm } from '../../../components/forms/RangoFechasForm';
 import type { PeriodoSeguimiento } from '../types';
 
 export function PeriodoForm({
@@ -18,91 +8,22 @@ export function PeriodoForm({
   periodo: PeriodoSeguimiento;
   onChange: (periodo: PeriodoSeguimiento) => void;
 }) {
-  const id = useId();
-  const [desde, setDesde] = useState(() =>
-    formatDiaCalendarioArgentina(periodo.fechaDesde),
-  );
-  const [hasta, setHasta] = useState(() =>
-    formatDiaCalendarioArgentina(periodo.fechaHasta),
-  );
-  const [errorDesde, setErrorDesde] = useState('');
-  const [errorHasta, setErrorHasta] = useState('');
-  function aplicar(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const rango = rangoFechasRequeridoSchema.safeParse({
-      fechaDesde: desde,
-      fechaHasta: hasta,
-    });
-    if (!rango.success) {
-      setErrorDesde(
-        rango.error.issues.find((issue) => issue.path[0] === 'fechaDesde')
-          ?.message ?? '',
-      );
-      setErrorHasta(
-        rango.error.issues.find((issue) => issue.path[0] === 'fechaHasta')
-          ?.message ?? '',
-      );
-      return;
-    }
-    setErrorDesde('');
-    setErrorHasta('');
-    onChange({
-      ...periodo,
-      fechaDesde: rango.data.fechaDesde,
-      fechaHasta: rango.data.fechaHasta,
-    });
-  }
   return (
     <div className="flex flex-wrap items-start gap-4">
-      <form
-        className="grid gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-start"
-        onSubmit={aplicar}
-        noValidate
-      >
-        {(
-          [
-            {
-              name: 'fechaDesde',
-              label: 'Desde',
-              value: desde,
-              set: setDesde,
-              error: errorDesde,
-            },
-            {
-              name: 'fechaHasta',
-              label: 'Hasta',
-              value: hasta,
-              set: setHasta,
-              error: errorHasta,
-            },
-          ] as const
-        ).map((campo) => (
-          <Field key={campo.name} data-invalid={Boolean(campo.error)}>
-            <FieldLabel htmlFor={id + campo.name}>{campo.label}</FieldLabel>
-            <FechaInput
-              id={id + campo.name}
-              calendarLabel={'Abrir calendario para ' + campo.label}
-              getValue={() => campo.value}
-              onPick={campo.set}
-              value={campo.value}
-              onChange={(event) => campo.set(event.target.value)}
-              aria-invalid={Boolean(campo.error)}
-              aria-required="true"
-              aria-describedby={id + campo.name + '-error'}
-            />
-            <FieldError id={id + campo.name + '-error'}>
-              {campo.error}
-            </FieldError>
-          </Field>
-        ))}
-        <Button
-          type="submit"
-          variant="outline"
-          className="justify-self-start min-[420px]:col-span-2 sm:mt-7"
-        >
-          Aplicar
-        </Button>
-      </form>
+      <RangoFechasForm
+        initialRequiredRange={{
+          fechaDesde: periodo.fechaDesde,
+          fechaHasta: periodo.fechaHasta,
+        }}
+        onApply={(rango) => {
+          if (!rango.fechaDesde || !rango.fechaHasta) return;
+          onChange({
+            ...periodo,
+            fechaDesde: rango.fechaDesde,
+            fechaHasta: rango.fechaHasta,
+          });
+        }}
+      />
       <label className="grid gap-2 text-sm font-medium">
         Agrupar por
         <select

@@ -25,3 +25,8 @@
 - [x] 4.1 Mostrar fechas completas en el tooltip de asistencias sin separadores de años (Identificar el intervalo de asistencias en el gráfico, HU 11). Probar semana entre años y meses de distintos años por puntero y teclado.
 - [x] 4.2 Agregar botones de información de récord y evolución con las reglas RN-41 y RN-42 (Explicar las consultas de seguimiento). Probar apertura por clic y teclado, cierre, devolución del foco y disponibilidad sin ejercicio o sin resultados.
 - [x] 4.3 Ejecutar typecheck, lint, tests, formato y validación estricta; verificar los ajustes en móvil y escritorio. Conservar documentada la deuda de rendimiento sin cambiar la consulta ni reducir puntos. Evidencia y limitaciones en design.md.
+
+## 5. Correcciones de revisión
+
+- [x] 5.1 Reutilizar RangoFechasForm en PeriodoForm para eliminar la duplicación y usar React Hook Form con Zod. Verificar validación y que el período consultado solo cambie al aplicar.
+- [x] 5.2 Ejecutar typecheck, lint, tests, formato y validación estricta del cambio.

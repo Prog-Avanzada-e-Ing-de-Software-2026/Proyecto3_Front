@@ -54,3 +54,7 @@ EvolucionSection conserva la fecha real como etiqueta del eje y pasa al gráfico
 | Archivos de referencia | src/components/charts/DataChart.tsx; src/features/seguimiento/components/ListaGrafico.tsx; AsistenciasSection.tsx; EvolucionSection.tsx                                                                                                                                                                                       |
 | Nivel de urgencia      | 3/9 - Baja: riesgo pendiente de medición, no bloqueante para el MVP                                                                                                                                                                                                                                                           |
 | Solución implementada  | -                                                                                                                                                                                                                                                                                                                             |
+
+## Correcciones de revisión
+
+PeriodoForm reutiliza RangoFechasForm para compartir sus campos y su validación con React Hook Form y Zod. El rango editado sigue siendo local al formulario y solo actualiza las consultas al pulsar «Aplicar»; el selector de agrupación conserva su actualización inmediata.
