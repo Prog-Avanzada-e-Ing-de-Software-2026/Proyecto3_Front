@@ -6,7 +6,7 @@ Las HU 11–13 permiten al alumno y a su profesor asignado consultar constancia 
 
 ## What Changes
 
-Completar Seguimiento en las dos vistas con asistencias por período, récord histórico y evolución por ejercicio. Ofrecer lista y gráfico para las series temporales.
+Completar Seguimiento en las dos vistas con asistencias por período, récord histórico y evolución por ejercicio. Ofrecer lista y gráfico para las series temporales. En evolución, identificar el intervalo en el tooltip de cada punto agrupado y mostrar las mejores series de los entrenamientos extremos (HU 13, RN-42).
 
 ## Capabilities
 

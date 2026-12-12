@@ -3,7 +3,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import type { Ejercicio } from '../../ejercicios';
 import { useRecord } from '../hooks/useRecord';
 import { SeguimientoError } from './SeguimientoError';
-import { MarcasTable } from './MarcasTable';
+import { MejoresSeriesTable } from './MejoresSeriesTable';
 export function RecordSection({
   alumnoId,
   ejercicio,
@@ -32,9 +32,9 @@ export function RecordSection({
   return (
     <section className="grid gap-3">
       <h3 className="font-semibold">Récord histórico</h3>
-      <MarcasTable
+      <MejoresSeriesTable
         titulo="Mejor serie histórica"
-        marcas={[record]}
+        mejoresSeries={[record]}
         unidad={ejercicio.unidad}
       />
     </section>

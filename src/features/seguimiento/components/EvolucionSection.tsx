@@ -3,12 +3,15 @@ import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import type { Ejercicio } from '../../ejercicios';
 import { useEvolucion } from '../hooks/useEvolucion';
-import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
+import {
+  formatDiaCalendarioArgentina,
+  formatFechaArgentina,
+} from '../../../lib/formatFechaArgentina';
 import { PeriodoForm, getPeriodoSeguimientoInicial } from './PeriodoForm';
 import { SeguimientoError } from './SeguimientoError';
 import { ListaGrafico } from './ListaGrafico';
-import { MarcasTable } from './MarcasTable';
-import { VariacionResumen } from './VariacionResumen';
+import { MejoresSeriesTable } from './MejoresSeriesTable';
+import { ExtremosResumen } from './ExtremosResumen';
 
 export function EvolucionSection({
   alumnoId,
@@ -46,15 +49,18 @@ export function EvolucionSection({
           <EmptyState title="Sin registros en el período" />
         ) : (
           <>
-            <VariacionResumen evolucion={data} unidad={ejercicio.unidad} />
+            <ExtremosResumen evolucion={data} unidad={ejercicio.unidad} />
             <ListaGrafico
               chart={{
                 kind: 'line',
                 title: `Evolución de ${medida} (${unidad})`,
                 unit: unidad,
-                data: data.series.map((m) => ({
-                  label: formatFechaArgentina(m.fecha),
-                  value: m[medida],
+                data: data.series.map((mejorSerie) => ({
+                  label: formatFechaArgentina(mejorSerie.fecha),
+                  value: mejorSerie[medida],
+                  tooltipLabel:
+                    mejorSerie.intervalo &&
+                    `Del ${formatDiaCalendarioArgentina(mejorSerie.intervalo.desde)} al ${formatDiaCalendarioArgentina(mejorSerie.intervalo.hasta)}`,
                 })),
               }}
               controles={
@@ -73,9 +79,9 @@ export function EvolucionSection({
                 </label>
               }
             >
-              <MarcasTable
+              <MejoresSeriesTable
                 titulo="Mejores series del período"
-                marcas={data.series}
+                mejoresSeries={data.series}
                 unidad={ejercicio.unidad}
               />
             </ListaGrafico>
