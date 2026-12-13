@@ -22,7 +22,7 @@ const buttonVariants = cva(
   },
 );
 
-type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
+export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
   VariantProps<typeof buttonVariants> &
   (
     | { asChild?: false; disabled?: boolean }

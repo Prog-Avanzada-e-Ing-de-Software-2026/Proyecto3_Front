@@ -1,8 +1,10 @@
 import {
+  Check,
   ChevronDown,
   ChevronUp,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
@@ -158,9 +160,17 @@ export function GuiaEntrenamiento({
                       disabled={excluidos.has(ejercicio.ejercicioId)}
                       onClick={() => onAgregar(ejercicio)}
                     >
-                      {excluidos.has(ejercicio.ejercicioId)
-                        ? 'Agregado'
-                        : 'Agregar'}
+                      {excluidos.has(ejercicio.ejercicioId) ? (
+                        <>
+                          <Check aria-hidden="true" />
+                          Agregado
+                        </>
+                      ) : (
+                        <>
+                          <Plus aria-hidden="true" />
+                          Agregar
+                        </>
+                      )}
                     </Button>
                   </li>
                 ))}

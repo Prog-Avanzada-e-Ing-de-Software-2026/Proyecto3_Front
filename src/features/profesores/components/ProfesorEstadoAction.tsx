@@ -1,6 +1,7 @@
+import { UserCheck, UserMinus } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '../../../components/ui/Button';
 import { ConfirmationDialog } from '../../../components/ui/dialogs/ConfirmationDialog';
+import { IconButton } from '../../../components/ui/IconButton';
 import { isProfesorStateError } from '../api/profesores.service';
 import { useDeactivateProfesor } from '../hooks/useDeactivateProfesor';
 import { useReactivateProfesor } from '../hooks/useReactivateProfesor';
@@ -52,13 +53,16 @@ export function ProfesorEstadoAction({
   return (
     <ConfirmationDialog
       trigger={
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={label + ' a ' + profesor.nombre}
-        >
-          {label}
-        </Button>
+        <IconButton
+          icon={isActivo ? UserMinus : UserCheck}
+          label={label + ' a ' + profesor.nombre}
+          tooltip={label}
+          className={
+            isActivo
+              ? 'text-red-400 hover:bg-red-400/10 hover:text-red-300'
+              : 'text-lime-accent hover:bg-lime-accent/10 hover:text-lime-accent'
+          }
+        />
       }
       title={label + ' a ' + profesor.nombre}
       description={
@@ -69,6 +73,9 @@ export function ProfesorEstadoAction({
       confirmLabel={label}
       onConfirm={confirm}
       errorMessage={errorMessage}
+      getErrorMessage={(error) =>
+        getProfesorErrorMessage(error, 'No se pudo completar la acción.')
+      }
     />
   );
 }

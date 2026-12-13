@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import {
@@ -63,6 +64,7 @@ export function ConfirmarRegistroEntrenamiento({
             disabled={isSaving}
             onClick={() => void confirm()}
           >
+            <Check aria-hidden="true" />
             {isSaving ? 'Registrando…' : 'Registrar entrenamiento'}
           </Button>
         </AlertDialogFooter>

@@ -1,3 +1,4 @@
+import { ChartNoAxesCombined } from 'lucide-react';
 import { useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -46,7 +47,10 @@ export function EvolucionSection({
       )}
       {isSuccess &&
         (data.series.length === 0 ? (
-          <EmptyState title="Sin registros en el período" />
+          <EmptyState
+            icon={ChartNoAxesCombined}
+            title="Sin registros en el período"
+          />
         ) : (
           <>
             <ExtremosResumen evolucion={data} unidad={ejercicio.unidad} />

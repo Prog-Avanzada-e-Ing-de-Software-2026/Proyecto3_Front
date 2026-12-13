@@ -1,3 +1,4 @@
+import { Plus, Trash2 } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { useFieldArray, useFormContext, useFormState } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
@@ -84,6 +85,7 @@ export function SeriesEntrenamientoFields({
                 remove(serieIndex);
               }}
             >
+              <Trash2 aria-hidden="true" />
               Quitar serie {serieIndex + 1}
             </Button>
           </fieldset>
@@ -98,6 +100,7 @@ export function SeriesEntrenamientoFields({
         className="justify-self-start"
         onClick={() => append({ cantidad: '', peso: '' })}
       >
+        <Plus aria-hidden="true" />
         Agregar serie
       </Button>
     </div>

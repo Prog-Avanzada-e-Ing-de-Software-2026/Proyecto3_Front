@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck, GraduationCap, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
@@ -45,7 +46,10 @@ export function ProfesoresPage() {
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Profesores</h1>
-        <Button onClick={() => setForm({})}>Nuevo profesor</Button>
+        <Button onClick={() => setForm({})}>
+          <Plus aria-hidden="true" />
+          Nuevo profesor
+        </Button>
       </div>
       <div className="mb-5 grid gap-3 sm:grid-cols-[minmax(0,24rem)_12rem]">
         <Field>
@@ -85,7 +89,12 @@ export function ProfesoresPage() {
           role={notice.error ? 'alert' : 'status'}
           variant={notice.error ? 'destructive' : 'default'}
         >
-          {notice.message}
+          {notice.error ? (
+            <CircleAlert aria-hidden="true" className="text-red-300" />
+          ) : (
+            <CircleCheck aria-hidden="true" className="text-lime-accent" />
+          )}
+          <span>{notice.message}</span>
         </Alert>
       )}
       {isPending && <LoadingCard message="Cargando profesores…" />}
@@ -129,6 +138,7 @@ export function ProfesoresPage() {
           </>
         ) : (
           <EmptyState
+            icon={GraduationCap}
             title="Sin profesores"
             description="No se encontraron profesores."
           />

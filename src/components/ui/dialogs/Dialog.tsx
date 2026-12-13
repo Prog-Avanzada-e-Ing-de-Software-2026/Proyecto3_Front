@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../Button';
@@ -42,6 +43,7 @@ export function Dialog({ title, children, onClose }: DialogProps) {
           {title}
         </h2>
         <Button variant="outline" onClick={onClose}>
+          <X aria-hidden="true" />
           Cerrar
         </Button>
       </header>

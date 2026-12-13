@@ -1,3 +1,4 @@
+import { ArrowLeft, CircleCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Alert, AlertDescription } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
@@ -106,6 +107,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             onClick={onVolver}
             disabled={guardando}
           >
+            <ArrowLeft aria-hidden="true" />
             Volver a mis alumnos
           </Button>
           <h1 className="text-2xl font-bold">{alumno.nombre}</h1>
@@ -117,7 +119,8 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
       )}
 
       {!alumno.activo && (
-        <p className="text-sm text-amber-300">
+        <p className="flex items-center gap-2 text-sm text-amber-300">
+          <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
           Alumno inactivo: no se puede crear un plan nuevo.
         </p>
       )}
@@ -174,6 +177,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
           <>
             {mensaje && (
               <Alert>
+                <CircleCheck aria-hidden="true" className="text-lime-accent" />
                 <AlertDescription>{mensaje}</AlertDescription>
               </Alert>
             )}

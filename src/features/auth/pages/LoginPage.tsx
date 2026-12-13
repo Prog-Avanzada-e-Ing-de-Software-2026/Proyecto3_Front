@@ -1,3 +1,4 @@
+import { LogIn } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -102,6 +103,7 @@ export function LoginPage() {
           className="w-full"
           disabled={isLoading || login.isPending}
         >
+          <LogIn aria-hidden="true" />
           {login.isPending ? 'Ingresando…' : 'Ingresar'}
         </Button>
         <output className="sr-only">

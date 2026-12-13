@@ -1,5 +1,6 @@
+import { Pencil, UserRoundCog } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
-import { Button } from '../../../components/ui/Button';
+import { IconButton } from '../../../components/ui/IconButton';
 import { Table } from '../../../components/ui/Table';
 import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { AlumnoNomina } from '../types';
@@ -77,29 +78,27 @@ export function AlumnosTable({
               {activo ? 'Activo' : 'De baja'}
             </Badge>,
             <div key="acciones" className="flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={'Modificar a ' + alumno.nombre}
+              <IconButton
+                icon={Pencil}
+                label={'Modificar a ' + alumno.nombre}
+                tooltip="Modificar"
                 onClick={() => onEdit(alumno)}
-              >
-                Modificar
-              </Button>
+              />
               {alumno.activo && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={
+                <IconButton
+                  icon={UserRoundCog}
+                  label={
                     (alumno.profesorAsignado
                       ? 'Reasignar profesor a '
                       : 'Asignar profesor a ') + alumno.nombre
                   }
+                  tooltip={
+                    alumno.profesorAsignado
+                      ? 'Reasignar profesor'
+                      : 'Asignar profesor'
+                  }
                   onClick={() => onAssign(alumno)}
-                >
-                  {alumno.profesorAsignado
-                    ? 'Reasignar profesor'
-                    : 'Asignar profesor'}
-                </Button>
+                />
               )}
               <AlumnoEstadoAction
                 key={alumno.id + '-' + (alumno.activo ? 'activo' : 'baja')}

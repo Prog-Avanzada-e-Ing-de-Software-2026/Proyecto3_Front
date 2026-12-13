@@ -1,3 +1,4 @@
+import { Check, Plus } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import type { Ejercicio } from '../types';
 import { FotoEjercicio } from './FotoEjercicio';
@@ -34,6 +35,11 @@ export function EjercicioResultRow({
           }
           onClick={() => onSelect(ejercicio)}
         >
+          {disabled ? (
+            <Check aria-hidden="true" />
+          ) : (
+            <Plus aria-hidden="true" />
+          )}
           {disabled ? 'Ya incluido' : 'Seleccionar'}
         </Button>
       </div>

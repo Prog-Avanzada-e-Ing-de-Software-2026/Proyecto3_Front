@@ -17,10 +17,7 @@ const ejercicio = {
   unidad: 'repeticiones',
   categoria: 'Fuerza',
 };
-export const fechaVisible = new Intl.DateTimeFormat('es-AR', {
-  timeZone: 'America/Argentina/Buenos_Aires',
-  dateStyle: 'medium',
-}).format(new Date(mejorSerie.fecha));
+export const fechaVisible = 'Lunes, 30 de noviembre de 2026';
 const page = (items: unknown[]) => ({
   items,
   page: 1,
@@ -196,7 +193,7 @@ it('HU 11 · conserva los intervalos en cero y permite desplegar las fechas', as
   await screen.findByText(fechaVisible);
   await user.selectOptions(screen.getByLabelText('Agrupar por'), 'semana');
   expect(await screen.findByText('0')).toBeVisible();
-  await user.click(screen.getByText('Ver fechas de asistencia'));
+  await user.click(screen.getByText(/Ver fechas de asistencia/));
   expect(screen.getByText(fechaVisible)).toBeVisible();
   expect(get).toHaveBeenLastCalledWith(
     '/seguimiento/asistencias/42',

@@ -113,7 +113,7 @@ async function agregarEjercicio(
   busqueda: string,
   nombre: string,
 ) {
-  await user.click(within(grupo).getByRole('button', { name: '+ Ejercicio' }));
+  await user.click(within(grupo).getByRole('button', { name: 'Ejercicio' }));
   const dialog = within(
     screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
   );
@@ -240,7 +240,7 @@ describe('PlanBuilderForm', () => {
     await agregarEjercicio(user, movilidad, 'sent', 'Sentadilla');
 
     const core = screen.getByRole('group', { name: /Core/ });
-    await user.click(within(core).getByRole('button', { name: '+ Ejercicio' }));
+    await user.click(within(core).getByRole('button', { name: 'Ejercicio' }));
     const dialog = within(
       screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
     );

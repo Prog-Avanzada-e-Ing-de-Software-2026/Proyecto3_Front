@@ -1,3 +1,4 @@
+import { ClipboardList } from 'lucide-react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -24,6 +25,7 @@ export function PlanVigenteSection({ alumnoId }: PlanVigenteSectionProps) {
   if (sinPlan) {
     return (
       <EmptyState
+        icon={ClipboardList}
         title="No hay un plan vigente"
         description="Cuando se registre un plan vigente, se va a ver acá."
       />
@@ -42,6 +44,7 @@ export function PlanVigenteSection({ alumnoId }: PlanVigenteSectionProps) {
   if (!vigente.data) {
     return (
       <EmptyState
+        icon={ClipboardList}
         title="No hay un plan vigente"
         description="Cuando se registre un plan vigente, se va a ver acá."
       />

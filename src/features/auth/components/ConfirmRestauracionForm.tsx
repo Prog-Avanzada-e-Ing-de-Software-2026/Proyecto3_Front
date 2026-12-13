@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -134,6 +135,7 @@ export function ConfirmRestauracionForm({ token, onFinish }: Props) {
         className="w-full"
         disabled={isSubmitting || confirm.isPending}
       >
+        <Check aria-hidden="true" />
         {confirm.isPending ? 'Restaurando…' : 'Restaurar contraseña'}
       </Button>
       <output className="sr-only">{confirm.isPending && 'Restaurando…'}</output>

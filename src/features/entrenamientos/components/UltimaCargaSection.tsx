@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
@@ -17,6 +18,7 @@ export function UltimaCargaSection() {
           variant={ejercicio ? 'outline' : 'default'}
           onClick={() => setIsSelectorOpen(true)}
         >
+          <Dumbbell aria-hidden="true" />
           {ejercicio ? 'Cambiar ejercicio' : 'Elegir ejercicio'}
         </Button>
       </div>

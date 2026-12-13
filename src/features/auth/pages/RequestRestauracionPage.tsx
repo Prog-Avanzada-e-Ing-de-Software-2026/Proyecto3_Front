@@ -1,3 +1,4 @@
+import { ArrowLeft, Mail } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -92,6 +93,7 @@ export function RequestRestauracionPage() {
               className="w-full"
               disabled={isSubmitting || request.isPending}
             >
+              <Mail aria-hidden="true" />
               {request.isPending ? 'Enviando…' : 'Enviar enlace'}
             </Button>
             <output className="sr-only">
@@ -101,7 +103,10 @@ export function RequestRestauracionPage() {
         </>
       )}
       <Button asChild variant="ghost" className="w-full">
-        <Link to="/login">Volver a iniciar sesión</Link>
+        <Link to="/login">
+          <ArrowLeft aria-hidden="true" />
+          Volver a iniciar sesión
+        </Link>
       </Button>
     </div>
   );

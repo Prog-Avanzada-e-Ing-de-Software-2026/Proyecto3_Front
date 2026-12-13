@@ -1,3 +1,11 @@
+import {
+  CircleAlert,
+  CircleCheck,
+  ListFilter,
+  Plus,
+  SearchX,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
@@ -63,6 +71,7 @@ export function AlumnosPage() {
             setForm({});
           }}
         >
+          <Plus aria-hidden="true" />
           Nuevo alumno
         </Button>
       </div>
@@ -89,7 +98,12 @@ export function AlumnosPage() {
           className="mb-4"
           variant={notice.error ? 'destructive' : 'default'}
         >
-          {notice.message}
+          {notice.error ? (
+            <CircleAlert aria-hidden="true" className="text-red-300" />
+          ) : (
+            <CircleCheck aria-hidden="true" className="text-lime-accent" />
+          )}
+          <span>{notice.message}</span>
         </Alert>
       )}
       {isPending && <LoadingCard message="Cargando alumnos…" />}
@@ -147,6 +161,7 @@ export function AlumnosPage() {
           </>
         ) : (
           <EmptyState
+            icon={hayFiltros ? SearchX : Users}
             title="Sin alumnos"
             description={
               hayFiltros
@@ -156,6 +171,7 @@ export function AlumnosPage() {
             action={
               hayFiltros ? (
                 <Button variant="outline" onClick={limpiarFiltros}>
+                  <ListFilter aria-hidden="true" />
                   Limpiar filtros
                 </Button>
               ) : undefined

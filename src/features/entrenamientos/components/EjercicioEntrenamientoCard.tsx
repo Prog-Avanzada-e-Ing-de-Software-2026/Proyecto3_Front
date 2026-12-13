@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useFormContext, useFormState } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
@@ -100,6 +100,7 @@ export function EjercicioEntrenamientoCard({
           className="justify-self-start"
           onClick={onRemove}
         >
+          <Trash2 aria-hidden="true" />
           Quitar {ejercicio.nombre}
         </Button>
       </div>

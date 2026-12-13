@@ -1,3 +1,4 @@
+import { ChartNoAxesCombined, List } from 'lucide-react';
 import {
   lazy,
   Suspense,
@@ -28,6 +29,7 @@ export function ListaGrafico({
           aria-pressed={!grafico}
           onClick={() => setGrafico(false)}
         >
+          <List aria-hidden="true" />
           Lista
         </Button>
         <Button
@@ -36,6 +38,7 @@ export function ListaGrafico({
           aria-pressed={grafico}
           onClick={() => setGrafico(true)}
         >
+          <ChartNoAxesCombined aria-hidden="true" />
           Gráfico
         </Button>
       </fieldset>

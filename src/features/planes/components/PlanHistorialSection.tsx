@@ -1,3 +1,4 @@
+import { ClipboardList, Plus } from 'lucide-react';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
 import {
@@ -37,6 +38,7 @@ export function PlanHistorialSection({
         </h2>
         {onCrear && (
           <Button type="button" onClick={onCrear}>
+            <Plus aria-hidden="true" />
             Registrar plan
           </Button>
         )}
@@ -64,6 +66,7 @@ export function PlanHistorialSection({
 
       {!isLoading && !isError && data && data.items.length === 0 && (
         <EmptyState
+          icon={ClipboardList}
           title="Sin planes"
           description={
             alumnoId === undefined

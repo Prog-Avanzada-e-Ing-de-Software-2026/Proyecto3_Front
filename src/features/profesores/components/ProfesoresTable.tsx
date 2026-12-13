@@ -1,5 +1,6 @@
+import { Pencil } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
-import { Button } from '../../../components/ui/Button';
+import { IconButton } from '../../../components/ui/IconButton';
 import { Table } from '../../../components/ui/Table';
 import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { Profesor } from '../types';
@@ -54,14 +55,12 @@ export function ProfesoresTable({
               {isActivo ? 'Activo' : 'De baja'}
             </Badge>,
             <div key="acciones" className="flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={'Modificar a ' + profesor.nombre}
+              <IconButton
+                icon={Pencil}
+                label={'Modificar a ' + profesor.nombre}
+                tooltip="Modificar"
                 onClick={() => onEdit(profesor)}
-              >
-                Modificar
-              </Button>
+              />
               <ProfesorEstadoAction
                 key={profesor.estado}
                 profesor={profesor}
