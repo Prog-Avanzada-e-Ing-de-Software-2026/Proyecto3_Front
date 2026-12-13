@@ -1,28 +1,15 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
-import { Table } from '../../../components/ui/Table';
 import { EmptyState } from '../../../components/ui/EmptyState';
-import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import { useAsistencias } from '../hooks/useAsistencias';
+import { AsistenciasAgrupadasList } from './AsistenciasAgrupadasList';
+import { AsistenciasList } from './AsistenciasList';
+import { AsistenciasResumen } from './AsistenciasResumen';
 import { PeriodoForm, getPeriodoSeguimientoInicial } from './PeriodoForm';
 import { SeguimientoError } from './SeguimientoError';
 import { ListaGrafico } from './ListaGrafico';
 
-function fechasList(fechas: string[]) {
-  return (
-    <ul
-      aria-label="Fechas de asistencia"
-      className="divide-y divide-line rounded-xl border border-line px-4"
-    >
-      {fechas.map((fecha, i) => (
-        <li key={i} className="py-2">
-          <time dateTime={fecha}>{formatFechaArgentina(fecha)}</time>
-        </li>
-      ))}
-    </ul>
-  );
-}
 function formatDia(dia: string) {
   return dia.split('-').reverse().join('/');
 }
@@ -35,15 +22,19 @@ export function AsistenciasSection({ alumnoId }: { alumnoId: number }) {
   const [periodo, setPeriodo] = useState(() => getPeriodoSeguimientoInicial(1));
   const consulta = useAsistencias(alumnoId, periodo);
   const { data, isSuccess } = consulta;
-  const intervalos =
-    periodo.agruparPor === 'ninguno' ? undefined : data?.agrupacion;
+  const agrupamiento =
+    periodo.agruparPor === 'ninguno' ? undefined : periodo.agruparPor;
+  const intervalos = agrupamiento ? data?.agrupacion : undefined;
+
   return (
     <section
       className="grid min-w-0 gap-4"
       aria-label="Historial de asistencias"
     >
       <h2 className="text-xl font-semibold">Historial de asistencias</h2>
-      <PeriodoForm periodo={periodo} onChange={setPeriodo} />
+      <div className="rounded-xl border border-line bg-surface p-3 sm:p-4">
+        <PeriodoForm periodo={periodo} onChange={setPeriodo} />
+      </div>
       {consulta.isPending && <LoadingCard message="Cargando asistencias…" />}
       {consulta.isError && (
         <SeguimientoError
@@ -53,13 +44,14 @@ export function AsistenciasSection({ alumnoId }: { alumnoId: number }) {
       )}
       {isSuccess && (
         <>
+          <AsistenciasResumen periodo={periodo} total={data.fechas.length} />
           {!data.fechas.length && (
             <EmptyState
               icon={CalendarDays}
               title="Sin entrenamientos en el período"
             />
           )}
-          {intervalos && (
+          {agrupamiento && intervalos && (
             <ListaGrafico
               chart={{
                 kind: 'bar',
@@ -72,26 +64,34 @@ export function AsistenciasSection({ alumnoId }: { alumnoId: number }) {
                 })),
               }}
             >
-              <Table
-                caption="Entrenamientos por intervalo"
-                headers={['Desde', 'Hasta', 'Entrenamientos']}
-                rows={intervalos.map((i) => ({
-                  id: i.desde,
-                  cells: [formatDia(i.desde), formatDia(i.hasta), i.cantidad],
-                }))}
+              <AsistenciasAgrupadasList
+                agrupamiento={agrupamiento}
+                intervalos={intervalos}
               />
             </ListaGrafico>
           )}
           {data.fechas.length > 0 &&
-            (intervalos ? (
-              <details>
-                <summary className="cursor-pointer py-2 font-medium">
-                  Ver fechas de asistencia
+            (agrupamiento && intervalos ? (
+              <details className="group rounded-xl border border-line bg-surface">
+                <summary className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-accent sm:px-4">
+                  <CalendarDays
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-lime-accent"
+                  />
+                  Ver fechas de asistencia ({data.fechas.length})
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="ml-auto size-5 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  />
                 </summary>
-                {fechasList(data.fechas)}
+                <div className="border-t border-line">
+                  <AsistenciasList fechas={data.fechas} />
+                </div>
               </details>
             ) : (
-              fechasList(data.fechas)
+              <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <AsistenciasList fechas={data.fechas} />
+              </div>
             ))}
         </>
       )}
