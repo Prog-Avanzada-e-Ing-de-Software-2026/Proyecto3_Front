@@ -21,6 +21,7 @@ import {
 import { HomePage } from './features/inicio/pages/HomePage';
 import { MiPlanPage } from './features/planes/pages/MiPlanPage';
 import { AlumnosPage, MisAlumnosPage } from './features/alumnos';
+import { AlumnosSeguimientoPage } from './features/alumnos/pages/AlumnosSeguimientoPage';
 import { SeguimientoPage } from './features/seguimiento/pages/SeguimientoPage';
 import { ProfesoresPage } from './features/profesores/pages/ProfesoresPage';
 
@@ -81,6 +82,8 @@ export default function App() {
                       <MiPlanPage />
                     ) : path === '/mis-alumnos' ? (
                       <MisAlumnosPage />
+                    ) : path === '/alumnos-sin-plan-o-por-vencer' ? (
+                      <AlumnosSeguimientoPage />
                     ) : path === '/historial' ? (
                       <HistorialAlumnoPage />
                     ) : path === '/seguimiento' ? (
