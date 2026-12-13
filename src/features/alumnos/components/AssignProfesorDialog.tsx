@@ -1,3 +1,4 @@
+import { UserRoundCog } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
@@ -117,6 +118,7 @@ export function AssignProfesorDialog({
             onClick={() => void confirmar()}
             disabled={!puedeConfirmar}
           >
+            <UserRoundCog aria-hidden="true" />
             {assign.isPending ? 'Asignando…' : accion}
           </Button>
         </div>

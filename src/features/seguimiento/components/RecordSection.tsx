@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import type { Ejercicio } from '../../ejercicios';
@@ -25,6 +26,7 @@ export function RecordSection({
   if (!record)
     return (
       <EmptyState
+        icon={Trophy}
         title="Sin récord histórico"
         description="El alumno todavía no realizó este ejercicio."
       />

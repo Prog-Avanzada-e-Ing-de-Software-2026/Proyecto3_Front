@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card, CardContent } from '../../../components/ui/Card';
@@ -27,6 +28,7 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
                 )}
               </span>
               <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>
+                <Eye aria-hidden="true" />
                 Ver ficha
               </Button>
             </CardContent>

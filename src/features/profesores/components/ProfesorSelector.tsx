@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Pagination } from '../../../components/pagination/Pagination';
@@ -93,6 +94,7 @@ export function ProfesorSelector({
             disabled={disabled}
             onClick={() => onChange(null)}
           >
+            <X aria-hidden="true" />
             Quitar selección
           </Button>
         </div>

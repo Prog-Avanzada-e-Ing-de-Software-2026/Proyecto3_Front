@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { useFormContext, useFormState } from 'react-hook-form';
 import { Button } from '../../../components/ui/Button';
@@ -43,6 +44,7 @@ export function EjerciciosRealizadosEditor({
           ref={catalogButton}
           onClick={() => setCatalogOpen(true)}
         >
+          <Plus aria-hidden="true" />
           Agregar del catálogo
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import { CalendarClock, CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import {
   Alert,
@@ -88,6 +89,7 @@ export function AlumnosSeguimientoPage() {
 
       {isError && (
         <Alert variant="destructive">
+          <CircleAlert aria-hidden="true" className="text-red-300" />
           <AlertTitle>
             {isAccessError
               ? 'Acceso denegado o sesión expirada'
@@ -108,7 +110,7 @@ export function AlumnosSeguimientoPage() {
       )}
 
       {!isLoading && !isError && items.length === 0 && (
-        <EmptyState title="Sin alumnos en seguimiento" />
+        <EmptyState icon={CalendarClock} title="Sin alumnos en seguimiento" />
       )}
 
       {!isLoading && !isError && items.length > 0 && (

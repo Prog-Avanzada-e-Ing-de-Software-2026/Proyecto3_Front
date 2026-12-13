@@ -1,4 +1,12 @@
 import {
+  ArrowLeft,
+  CircleAlert,
+  CircleCheck,
+  ClipboardList,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
+import {
   Alert,
   AlertDescription,
   AlertTitle,
@@ -68,11 +76,13 @@ export function PlanDetalleSection({
     if (noDisponible) {
       return (
         <EmptyState
+          icon={ClipboardList}
           title="Plan no disponible"
           description="El plan no existe o no tenés acceso para verlo."
           action={
             onVolver ? (
               <Button type="button" variant="outline" onClick={onVolver}>
+                <ArrowLeft aria-hidden="true" />
                 Volver al historial
               </Button>
             ) : undefined
@@ -83,6 +93,7 @@ export function PlanDetalleSection({
 
     return (
       <Alert variant="destructive">
+        <CircleAlert aria-hidden="true" className="text-red-300" />
         <AlertTitle>No se pudo cargar el plan</AlertTitle>
         <AlertDescription className="grid gap-2">
           <span>
@@ -108,6 +119,7 @@ export function PlanDetalleSection({
     <section className="grid gap-4" aria-label="Detalle del plan">
       {mensajeExito && (
         <Alert>
+          <CircleCheck aria-hidden="true" className="text-lime-accent" />
           <AlertTitle>{mensajeExito}</AlertTitle>
         </Alert>
       )}
@@ -115,6 +127,7 @@ export function PlanDetalleSection({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {onVolver ? (
             <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
+              <ArrowLeft aria-hidden="true" />
               Volver al historial
             </Button>
           ) : (
@@ -129,13 +142,20 @@ export function PlanDetalleSection({
                   size="sm"
                   onClick={() => onModificar(data)}
                 >
+                  <Pencil aria-hidden="true" />
                   Modificar
                 </Button>
               )}
               {puedeEliminar && (
                 <ConfirmationDialog
                   trigger={
-                    <Button type="button" variant="outline" size="sm">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="text-red-300 hover:border-red-400/40 hover:text-red-200"
+                    >
+                      <Trash2 aria-hidden="true" />
                       Eliminar
                     </Button>
                   }

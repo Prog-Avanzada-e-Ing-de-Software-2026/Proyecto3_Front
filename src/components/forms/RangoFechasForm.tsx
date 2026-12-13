@@ -1,3 +1,4 @@
+import { ListFilter } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
@@ -93,6 +94,7 @@ export function RangoFechasForm({
         variant="outline"
         className="justify-self-start min-[420px]:col-span-2 sm:mt-7"
       >
+        <ListFilter aria-hidden="true" />
         Aplicar
       </Button>
     </form>

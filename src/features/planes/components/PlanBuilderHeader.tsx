@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '../../../components/ui/Button';
 
@@ -50,6 +50,7 @@ export function PlanBuilderHeader({
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isPending || cargandoCopia}>
+          <Save aria-hidden="true" />
           {isPending ? 'Guardando…' : 'Guardar'}
         </Button>
         {onCancel ? (

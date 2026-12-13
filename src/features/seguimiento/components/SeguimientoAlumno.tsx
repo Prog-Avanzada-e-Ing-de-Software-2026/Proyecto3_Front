@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -48,6 +49,7 @@ export function SeguimientoAlumno({ alumnoId }: { alumnoId: number }) {
             )}
             {ejercicio && (
               <Button variant="outline" onClick={() => setSelector(true)}>
+                <Dumbbell aria-hidden="true" />
                 Cambiar ejercicio
               </Button>
             )}
@@ -73,6 +75,7 @@ export function SeguimientoAlumno({ alumnoId }: { alumnoId: number }) {
             ))}
           {!ejercicio && (
             <EmptyState
+              icon={Dumbbell}
               title={
                 seccion === 'Récord'
                   ? 'Seleccioná un ejercicio para ver el récord'
@@ -80,6 +83,7 @@ export function SeguimientoAlumno({ alumnoId }: { alumnoId: number }) {
               }
               action={
                 <Button variant="outline" onClick={() => setSelector(true)}>
+                  <Dumbbell aria-hidden="true" />
                   Elegir ejercicio
                 </Button>
               }

@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import { useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { QueryFailure } from '../../../components/feedback/QueryFailure';
@@ -80,6 +81,7 @@ function HistorialEntrenamientos({ alumnoId }: { alumnoId: number }) {
                   variant="outline"
                   onClick={() => setEntrenamientoId(id)}
                 >
+                  <Eye aria-hidden="true" />
                   Ver detalle
                 </Button>,
               ],

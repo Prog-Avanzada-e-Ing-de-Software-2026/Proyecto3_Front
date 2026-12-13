@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
@@ -45,6 +46,7 @@ export function PlanHistorialCard({
       </p>
       <div>
         <Button type="button" size="sm" onClick={() => onVerPlan(plan.id)}>
+          <Eye aria-hidden="true" />
           Ver plan
         </Button>
       </div>

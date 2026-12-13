@@ -1,3 +1,4 @@
+import { SearchX, Users } from 'lucide-react';
 import { useState } from 'react';
 import {
   Alert,
@@ -97,6 +98,7 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length === 0 && (
         <EmptyState
+          icon={nombre.trim() ? SearchX : Users}
           title="Sin alumnos"
           description={
             nombre.trim()
@@ -106,6 +108,7 @@ export function MisAlumnosPage() {
           action={
             nombre.trim() ? (
               <Button variant="outline" onClick={() => buscar('')}>
+                <SearchX aria-hidden="true" />
                 Limpiar búsqueda
               </Button>
             ) : undefined

@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
@@ -8,6 +9,7 @@ interface EmptyStateProps extends Omit<
   title: string;
   description?: string;
   action?: ReactNode;
+  icon?: LucideIcon;
 }
 
 /**
@@ -22,6 +24,7 @@ export function EmptyState({
   title,
   description,
   action,
+  icon: Icon,
   className,
   ...props
 }: EmptyStateProps) {
@@ -34,6 +37,9 @@ export function EmptyState({
       )}
       {...props}
     >
+      {Icon && (
+        <Icon aria-hidden="true" className="size-10 shrink-0 text-muted" />
+      )}
       <div data-slot="empty-header" className="grid max-w-sm gap-1">
         <h2 data-slot="empty-title" className="font-semibold text-cream">
           {title}

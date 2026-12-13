@@ -1,6 +1,7 @@
+import { UserCheck, UserMinus } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '../../../components/ui/Button';
 import { ConfirmationDialog } from '../../../components/ui/dialogs/ConfirmationDialog';
+import { IconButton } from '../../../components/ui/IconButton';
 import { isAlumnoStateError } from '../api/alumnos.service';
 import { useDeactivateAlumno } from '../hooks/useDeactivateAlumno';
 import { useReactivateAlumno } from '../hooks/useReactivateAlumno';
@@ -47,13 +48,16 @@ export function AlumnoEstadoAction({
   return (
     <ConfirmationDialog
       trigger={
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label={label + ' a ' + alumno.nombre}
-        >
-          {label}
-        </Button>
+        <IconButton
+          icon={activo ? UserMinus : UserCheck}
+          label={label + ' a ' + alumno.nombre}
+          tooltip={label}
+          className={
+            activo
+              ? 'text-red-400 hover:bg-red-400/10 hover:text-red-300'
+              : 'text-lime-accent hover:bg-lime-accent/10 hover:text-lime-accent'
+          }
+        />
       }
       title={label + ' a ' + alumno.nombre}
       description={
@@ -65,6 +69,9 @@ export function AlumnoEstadoAction({
       pendingLabel={activo ? 'Dando de baja…' : 'Reactivando…'}
       onConfirm={confirm}
       errorMessage={errorMessage}
+      getErrorMessage={(error) =>
+        getAlumnoErrorMessage(error, 'No se pudo completar la acción.')
+      }
     />
   );
 }

@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
@@ -19,12 +20,7 @@ export function SeguimientoInfoButton({
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
       >
-        <span
-          aria-hidden="true"
-          className="flex size-5 items-center justify-center rounded-full border border-current font-serif font-bold"
-        >
-          i
-        </span>
+        <Info aria-hidden="true" />
       </Button>
       {isOpen && (
         <Dialog title={title} onClose={() => setIsOpen(false)}>

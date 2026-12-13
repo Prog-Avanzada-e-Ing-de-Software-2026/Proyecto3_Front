@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Search, SearchX } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
@@ -6,6 +7,7 @@ import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
 import { Button } from '../../../components/ui/Button';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import { Input } from '../../../components/ui/Input';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
 import {
@@ -83,7 +85,7 @@ export function EjercicioSelector({
       return <LoadingCard message="Buscando ejercicios…" />;
     if (!ejercicios.data.items.length)
       return (
-        <p className="text-sm text-muted">No se encontraron ejercicios.</p>
+        <EmptyState icon={SearchX} title="No se encontraron ejercicios." />
       );
 
     return (
@@ -136,6 +138,7 @@ export function EjercicioSelector({
             className="justify-self-start sm:mt-7"
             onClick={() => void handleSubmit(search)()}
           >
+            <Search aria-hidden="true" />
             Buscar
           </Button>
         </div>

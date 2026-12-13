@@ -1,7 +1,7 @@
 import {
+  CalendarClock,
   ChartNoAxesCombined,
   ClipboardList,
-  ClockAlert,
   Dumbbell,
   GraduationCap,
   History,
@@ -48,7 +48,7 @@ export const navigationByRole: readonly {
       {
         path: '/alumnos-sin-plan-o-por-vencer',
         label: 'Alumnos sin plan o por vencer',
-        icon: ClockAlert,
+        icon: CalendarClock,
       },
     ],
   },

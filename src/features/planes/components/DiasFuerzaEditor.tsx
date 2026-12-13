@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { FieldError } from '../../../components/ui/forms/Field';
 import type { Ejercicio } from '../types';
@@ -96,7 +96,8 @@ export function DiasFuerzaEditor({
           onClick={onAgregarDia}
           disabled={dias.length >= MAXIMO_DIAS}
         >
-          + Día
+          <Plus aria-hidden="true" />
+          Día
         </Button>
       </div>
       <FieldError>{errorGeneral}</FieldError>

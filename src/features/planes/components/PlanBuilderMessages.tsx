@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import {
   Alert,
@@ -34,6 +35,7 @@ export function PlanBuilderMessages({
 
       {errorCopia && (
         <Alert variant="destructive">
+          <CircleAlert aria-hidden="true" className="text-red-300" />
           <AlertTitle>No se pudo cargar el plan de origen</AlertTitle>
           <AlertDescription className="grid gap-2">
             <span>Podés empezar desde cero y cargar el plan manualmente.</span>
@@ -51,6 +53,7 @@ export function PlanBuilderMessages({
 
       {errorRoot && (
         <Alert variant="destructive">
+          <CircleAlert aria-hidden="true" className="text-red-300" />
           <AlertTitle>
             {modoEdicion
               ? 'No se pudo modificar el plan'
@@ -62,6 +65,7 @@ export function PlanBuilderMessages({
 
       {registrado && (
         <Alert>
+          <CircleCheck aria-hidden="true" className="text-lime-accent" />
           <AlertTitle>
             {modoEdicion ? 'Plan modificado correctamente' : 'Plan registrado'}
           </AlertTitle>

@@ -1,4 +1,4 @@
-import { GripVertical, Trash2 } from 'lucide-react';
+import { GripVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -46,7 +46,14 @@ export function BloqueEjercicios({
           variant="outline"
           onClick={() => setAbierto((valor) => !valor)}
         >
-          {abierto ? 'Cerrar' : '+ Ejercicio'}
+          {abierto ? (
+            'Cerrar'
+          ) : (
+            <>
+              <Plus aria-hidden="true" />
+              Ejercicio
+            </>
+          )}
         </Button>
       </div>
       {descripcion && <p className="text-sm text-muted">{descripcion}</p>}

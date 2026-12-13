@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useForm } from 'react-hook-form';
@@ -207,6 +208,7 @@ export function RegistroEntrenamientoForm({
               disabled={!canFinalize || isSubmitting}
               className="sm:justify-self-end"
             >
+              <Check aria-hidden="true" />
               Finalizar entrenamiento
             </Button>
           </div>

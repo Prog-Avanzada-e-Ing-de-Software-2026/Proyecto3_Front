@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus, Save } from 'lucide-react';
 import { useId, useRef } from 'react';
 import type { ComponentProps } from 'react';
 import { useForm } from 'react-hook-form';
@@ -156,6 +157,11 @@ export function ProfesorForm({
             Cancelar
           </Button>
           <Button type="submit" disabled={isPending}>
+            {profesor ? (
+              <Save aria-hidden="true" />
+            ) : (
+              <Plus aria-hidden="true" />
+            )}
             {isPending
               ? 'Guardando…'
               : profesor

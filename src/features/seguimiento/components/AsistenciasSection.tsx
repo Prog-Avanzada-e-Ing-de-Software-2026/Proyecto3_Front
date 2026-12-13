@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { LoadingCard } from '../../../components/feedback/LoadingCard';
 import { Table } from '../../../components/ui/Table';
@@ -53,7 +54,10 @@ export function AsistenciasSection({ alumnoId }: { alumnoId: number }) {
       {isSuccess && (
         <>
           {!data.fechas.length && (
-            <EmptyState title="Sin entrenamientos en el período" />
+            <EmptyState
+              icon={CalendarDays}
+              title="Sin entrenamientos en el período"
+            />
           )}
           {intervalos && (
             <ListaGrafico
