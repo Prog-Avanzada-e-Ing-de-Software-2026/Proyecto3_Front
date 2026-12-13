@@ -36,4 +36,8 @@ export const planesService = {
       signal,
     });
   },
+
+  deletePlan(planId: number): Promise<void> {
+    return api.delete<void>(`/planes/${planId}`);
+  },
 };
