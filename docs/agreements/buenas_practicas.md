@@ -126,7 +126,7 @@ La iconografía funcional usa exclusivamente **Lucide React**, con imports nombr
 | Copiar / guardar                | `Copy` / `Save`                                 |
 | Volver                          | `ArrowLeft`                                     |
 | Iniciar / finalizar             | `Play` / `Check`                                |
-| Inicio / profesores / catálogo  | `House` / `GraduationCap` / `LibraryBig`        |
+| Inicio / profesores             | `House` / `GraduationCap`                       |
 | Cerrar sesión                   | `LogOut`                                        |
 | Éxito / error o advertencia     | `CircleCheck` / `CircleAlert` o `TriangleAlert` |
 | Cargando                        | `LoaderCircle` solo donde corresponde           |

@@ -193,18 +193,21 @@ describe('application navigation', () => {
     expect(screen.queryByRole('link', { name: 'Entrenar' })).toBeNull();
   });
 
-  it('does not grant Profesor access to the Catálogo route', async () => {
-    renderApp('/catalogo', {
-      user: { ...user, rol: 'Profesor', permisos: [] },
-    });
-    expect(
-      await screen.findByRole('heading', { name: 'Inicio' }),
-    ).toBeVisible();
-    const navigation = within(screen.getByRole('navigation'));
-    expect(navigation.getByRole('link', { name: 'Mis alumnos' })).toBeVisible();
-    expect(
-      navigation.getByRole('link', { name: 'Alumnos sin plan o por vencer' }),
-    ).toBeVisible();
-    expect(navigation.queryByRole('link', { name: 'Catálogo' })).toBeNull();
-  });
+  it.each([
+    ['Profesor', ['Mis alumnos', 'Alumnos sin plan o por vencer']],
+    ['Administrador', ['Alumnos', 'Profesores']],
+  ] as const)(
+    'does not expose Catálogo to %s and redirects its direct route',
+    async (rol, links) => {
+      renderApp('/catalogo', { user: { ...user, rol, permisos: [] } });
+      expect(
+        await screen.findByRole('heading', { name: 'Inicio' }),
+      ).toBeVisible();
+      const navigation = within(screen.getByRole('navigation'));
+      for (const link of links) {
+        expect(navigation.getByRole('link', { name: link })).toBeVisible();
+      }
+      expect(navigation.queryByRole('link', { name: 'Catálogo' })).toBeNull();
+    },
+  );
 });

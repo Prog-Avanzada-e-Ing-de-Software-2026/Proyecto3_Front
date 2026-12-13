@@ -36,7 +36,7 @@
 
 ## 5. Navegación y autenticación
 
-- [x] 5.1 Alinear `CalendarClock` en `navigation.ts` para «Alumnos sin plan o por vencer» y conservar `LibraryBig` en Catálogo como excepción documentada; verificar rutas, orden y visibilidad por rol con `yarn test`.
+- [x] 5.1 Alinear `CalendarClock` en `navigation.ts` para «Alumnos sin plan o por vencer»; el destino Catálogo se retiró en `remove-catalogo-navigation`. Verificar rutas, orden y visibilidad por rol con `yarn test`.
 - [ ] 5.2 Verificar que `Navbar` y `AppLayout` mantienen icono más texto, tamaño 20 px, estado activo y cierre de sesión; comprobar navegación móvil y escritorio.
 - [x] 5.3 Agregar iconos de acción a los botones principales de autenticación e inicio sin cambiar validaciones ni enlaces; verificar inicio de sesión, restauración y navegación de inicio.
 

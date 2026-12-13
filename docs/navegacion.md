@@ -16,7 +16,7 @@ Los permisos efectivos siguen disponibles en `useCan` para decidir si un compone
 
 ## Destinos y contenido previsto
 
-Las HU corresponden al documento de Historias de Usuario del 14/11. Los detalles, pestañas y acciones se abren dentro de cada destino. La estructura base puede mostrar una vista de sección pendiente hasta que se implemente cada capacidad mediante su propio cambio.
+Las HU corresponden al documento de Historias de Usuario del 14/11. Los detalles, pestañas y acciones se abren dentro de cada destino. La estructura base conserva una vista de sección pendiente como respaldo, aunque los destinos actuales ya tienen su pantalla implementada.
 
 ### Alumno
 
@@ -34,15 +34,14 @@ Las HU corresponden al documento de Historias de Usuario del 14/11. Los detalles
 | Mis alumnos                   | Búsqueda y selección de alumnos asignados (HU 22). En el detalle se consulta el plan vigente (HU 3) y su historial (HU 4), se registra, modifica o elimina un plan según corresponda (HU 1, 6 y 7), y se consultan entrenamientos, asistencias, récords y evolución (HU 9, 11, 12 y 13). |
 | Alumnos sin plan o por vencer | Alumnos asignados sin plan vigente o cuyo plan se acerca al vencimiento (HU 5), con acceso al detalle del alumno.                                                                                                                                                                        |
 
-La ubicación de Alumnos sin plan o por vencer (HU 5) en el menú es provisional hasta resolver `DW-03`. El acceso del Profesor a Catálogo queda pendiente de `D-01a` (`DW-13`).
+La ubicación de Alumnos sin plan o por vencer (HU 5) en el menú es provisional hasta resolver `DW-03`. Las secciones de Catálogo todavía no forman parte de la navegación.
 
 ### Administrador
 
-| Destino    | Contenido previsto                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Alumnos    | Nómina de alumnos (HU 25), alta, modificación, baja, asignación o reasignación y reactivación (HU 16, 18, 20, 23 y 24).               |
-| Profesores | Nómina (HU 30), alta (HU 17), modificación (HU 19), baja (HU 21) y reactivación (HU 31).                                              |
-| Catálogo   | Secciones de Ejercicios (HU 26), Categorías de ejercicios (HU 27), Materiales (HU 28), Unidades (HU 29) y Objetivos de planes (HU 2). |
+| Destino    | Contenido previsto                                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Alumnos    | Nómina de alumnos (HU 25), alta, modificación, baja, asignación o reasignación y reactivación (HU 16, 18, 20, 23 y 24). |
+| Profesores | Nómina (HU 30), alta (HU 17), modificación (HU 19), baja (HU 21) y reactivación (HU 31).                                |
 
 ### Rutas públicas
 

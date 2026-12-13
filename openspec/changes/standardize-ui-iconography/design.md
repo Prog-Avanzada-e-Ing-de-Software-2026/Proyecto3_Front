@@ -69,10 +69,10 @@ Las acciones principales conservan su texto y agregan un icono decorativo (`aria
 
 ### 6. Navegación existente
 
-Se conservan los iconos y textos actuales de `src/app/routes/navigation.ts`. Solo se alinea `ClockAlert` a `CalendarClock` para la semántica de «Alumnos sin plan o por vencer» y se mantiene `LibraryBig` para Catálogo porque no existe una pantalla de categorías.
+Se conservan los iconos y textos actuales de `src/app/routes/navigation.ts`. Solo se alinea `ClockAlert` a `CalendarClock` para la semántica de «Alumnos sin plan o por vencer». El destino Catálogo se retiró en el cambio `remove-catalogo-navigation`, por lo que no requiere icono de navegación.
 
 - **Por qué:** los destinos ya cumplen tamaño, texto y accesibilidad; cambiarlos en masa agrega riesgo sin beneficio.
-- **Excepción documentada:** Catálogo conserva `LibraryBig`; la tabla propuesta usa `Layers` para Categorías, que hoy no es una pantalla.
+- **Excepción documentada:** ninguna en navegación; los iconos de conceptos de catálogo se mantienen para los flujos que los usan (por ejemplo, `Dumbbell` para ejercicios).
 
 ## Rutas, componentes y hooks afectados
 

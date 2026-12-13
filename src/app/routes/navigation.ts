@@ -6,7 +6,6 @@ import {
   GraduationCap,
   History,
   House,
-  LibraryBig,
   Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -57,7 +56,6 @@ export const navigationByRole: readonly {
     destinations: [
       { path: '/alumnos', label: 'Alumnos', icon: Users },
       { path: '/profesores', label: 'Profesores', icon: GraduationCap },
-      { path: '/catalogo', label: 'Catálogo', icon: LibraryBig },
     ],
   },
 ];
