@@ -5,6 +5,7 @@ import type {
   CrearPlanRequest,
   ModificarPlanRequest,
   PlanListado,
+  SeguimientoResponse,
 } from '../types';
 
 export const planesService = {
@@ -29,6 +30,16 @@ export const planesService = {
 
   getPlanVigente(alumnoId: number, signal?: AbortSignal): Promise<PlanDetalle> {
     return api.get<PlanDetalle>(`/planes/vigente/${alumnoId}`, { signal });
+  },
+
+  getSeguimiento(
+    dias: number,
+    signal?: AbortSignal,
+  ): Promise<SeguimientoResponse> {
+    return api.get<SeguimientoResponse>('/planes/seguimiento', {
+      params: { dias },
+      signal,
+    });
   },
 
   deletePlan(planId: number): Promise<void> {
