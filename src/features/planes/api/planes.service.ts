@@ -3,6 +3,7 @@ import type { Page } from '../../../components/pagination/pagination.types';
 import type {
   PlanDetalle,
   CrearPlanRequest,
+  ModificarPlanRequest,
   PlanListado,
   SeguimientoResponse,
 } from '../types';
@@ -10,6 +11,10 @@ import type {
 export const planesService = {
   createPlan(body: CrearPlanRequest): Promise<PlanDetalle> {
     return api.post<PlanDetalle>('/planes', body);
+  },
+
+  updatePlan(planId: number, body: ModificarPlanRequest): Promise<PlanDetalle> {
+    return api.put<PlanDetalle>(`/planes/${planId}`, body);
   },
 
   getPlanes(

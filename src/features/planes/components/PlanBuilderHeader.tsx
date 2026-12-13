@@ -6,12 +6,14 @@ interface PlanBuilderHeaderProps {
   isPending: boolean;
   cargandoCopia: boolean;
   onCancel?: () => void;
+  titulo?: string;
 }
 
 export function PlanBuilderHeader({
   isPending,
   cargandoCopia,
   onCancel,
+  titulo = 'Nuevo plan',
 }: PlanBuilderHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -22,6 +24,17 @@ export function PlanBuilderHeader({
             variant="ghost"
             size="icon"
             onClick={onCancel}
+            disabled={isPending}
+            aria-label="Volver a mis alumnos"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        ) : isPending ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            disabled
             aria-label="Volver a mis alumnos"
           >
             <ArrowLeft aria-hidden="true" />
@@ -33,14 +46,23 @@ export function PlanBuilderHeader({
             </Link>
           </Button>
         )}
-        <h1 className="text-2xl font-bold">Nuevo plan</h1>
+        <h1 className="text-2xl font-bold">{titulo}</h1>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isPending || cargandoCopia}>
           {isPending ? 'Guardando…' : 'Guardar'}
         </Button>
         {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={isPending}
+          >
+            Cancelar
+          </Button>
+        ) : isPending ? (
+          <Button type="button" variant="outline" disabled>
             Cancelar
           </Button>
         ) : (

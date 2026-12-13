@@ -10,11 +10,14 @@ import { ApiError } from '../../../lib/apiError';
 import { useDeletePlan } from '../hooks/useDeletePlan';
 import { usePlanById } from '../hooks/usePlanById';
 import { PlanDetalle } from './PlanDetalle';
+import type { PlanDetalle as PlanDetalleModel } from '../types';
 
 interface PlanDetalleSectionProps {
   planId: number;
   onVolver?: () => void;
+  onModificar?: (plan: PlanDetalleModel) => void;
   onEliminado?: () => void;
+  mensajeExito?: string;
 }
 
 function getDeleteErrorMessage(fallo: unknown, errorMessage: string): string {
@@ -42,12 +45,14 @@ function getDeleteErrorMessage(fallo: unknown, errorMessage: string): string {
 export function PlanDetalleSection({
   planId,
   onVolver,
+  onModificar,
   onEliminado,
+  mensajeExito,
 }: PlanDetalleSectionProps) {
   const { data, isLoading, isError, error, refetch } = usePlanById(planId);
   // El detalle compartido sólo reacciona a que el contenedor le pase el
-  // handler; la ficha del profesor decide el estado del alumno antes de
-  // ofrecer "Eliminar".
+  // handler; la ficha del profesor decide permisos y estado del alumno antes
+  // de ofrecer "Modificar" o "Eliminar".
   const puedeEliminar = onEliminado !== undefined;
   const eliminar = useDeletePlan();
 
@@ -95,9 +100,18 @@ export function PlanDetalleSection({
 
   if (!data) return null;
 
+  const mostrarModificar =
+    onModificar !== undefined && data.situacion !== 'finalizado';
+  const hayAcciones = mostrarModificar || puedeEliminar;
+
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
-      {(onVolver || puedeEliminar) && (
+      {mensajeExito && (
+        <Alert>
+          <AlertTitle>{mensajeExito}</AlertTitle>
+        </Alert>
+      )}
+      {(onVolver || hayAcciones) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {onVolver ? (
             <Button type="button" variant="ghost" size="sm" onClick={onVolver}>
@@ -106,27 +120,41 @@ export function PlanDetalleSection({
           ) : (
             <span />
           )}
-          {puedeEliminar && (
-            <ConfirmationDialog
-              trigger={
-                <Button type="button" variant="outline" size="sm">
-                  Eliminar
+          {hayAcciones && (
+            <div className="flex flex-wrap gap-2">
+              {mostrarModificar && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onModificar(data)}
+                >
+                  Modificar
                 </Button>
-              }
-              title="Eliminar plan"
-              description="¿Eliminar el plan seleccionado? Si tiene entrenamientos asociados, el sistema impedirá la eliminación."
-              confirmLabel="Confirmar eliminación"
-              cancelLabel="Volver"
-              pendingLabel="Eliminando…"
-              errorMessage="No se pudo eliminar el plan."
-              getErrorMessage={(fallo) =>
-                getDeleteErrorMessage(fallo, 'No se pudo eliminar el plan.')
-              }
-              onConfirm={async () => {
-                await eliminar.mutateAsync(planId);
-                onEliminado?.();
-              }}
-            />
+              )}
+              {puedeEliminar && (
+                <ConfirmationDialog
+                  trigger={
+                    <Button type="button" variant="outline" size="sm">
+                      Eliminar
+                    </Button>
+                  }
+                  title="Eliminar plan"
+                  description="¿Eliminar el plan seleccionado? Si tiene entrenamientos asociados, el sistema impedirá la eliminación."
+                  confirmLabel="Confirmar eliminación"
+                  cancelLabel="Volver"
+                  pendingLabel="Eliminando…"
+                  errorMessage="No se pudo eliminar el plan."
+                  getErrorMessage={(fallo) =>
+                    getDeleteErrorMessage(fallo, 'No se pudo eliminar el plan.')
+                  }
+                  onConfirm={async () => {
+                    await eliminar.mutateAsync(planId);
+                    onEliminado?.();
+                  }}
+                />
+              )}
+            </div>
           )}
         </div>
       )}

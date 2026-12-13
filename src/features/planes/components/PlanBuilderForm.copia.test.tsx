@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCreatePlan } from '../hooks/useCreatePlan';
+import { useUpdatePlan } from '../hooks/useUpdatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { usePlanById } from '../hooks/usePlanById';
@@ -17,6 +18,9 @@ vi.mock('../../ejercicios/hooks/useEjercicios', () => ({
 }));
 vi.mock('../hooks/useCreatePlan', () => ({
   useCreatePlan: vi.fn<typeof useCreatePlan>(),
+}));
+vi.mock('../hooks/useUpdatePlan', () => ({
+  useUpdatePlan: vi.fn<typeof useUpdatePlan>(),
 }));
 vi.mock('../hooks/usePlanById', () => ({
   usePlanById: vi.fn<typeof usePlanById>(),
@@ -38,6 +42,7 @@ const detalleCopia: PlanDetalle = {
   core: [{ ejercicioId: 2, nombre: 'Plancha', orden: 1, foto: null }],
   dias: [
     {
+      id: 101,
       orden: 1,
       ejercicios: [
         { ejercicioId: 3, nombre: 'Press de banca', orden: 1, foto: null },
@@ -52,6 +57,7 @@ const detalleCopia: PlanDetalle = {
     rir: 2,
     segundosDeDescanso: 90,
   })),
+  situacion: 'vigente',
 };
 
 const detalleCopia6Semanas: PlanDetalle = {
@@ -94,6 +100,11 @@ beforeEach(() => {
     isPending: false,
     reset: vi.fn<() => void>(),
   } as unknown as ReturnType<typeof useCreatePlan>);
+  vi.mocked(useUpdatePlan).mockReturnValue({
+    mutateAsync: vi.fn<() => Promise<unknown>>(),
+    isPending: false,
+    reset: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof useUpdatePlan>);
   vi.mocked(usePlanById).mockReturnValue({
     data: undefined,
     isLoading: false,

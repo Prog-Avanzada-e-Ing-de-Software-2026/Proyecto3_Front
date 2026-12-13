@@ -62,6 +62,7 @@ const detalle: PlanDetalle = {
   core: [],
   dias: [],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
 
 function consultaPlanes(items: PlanListado[]) {

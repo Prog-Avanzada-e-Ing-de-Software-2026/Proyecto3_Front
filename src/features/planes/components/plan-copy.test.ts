@@ -17,6 +17,7 @@ function detalle(overrides: Partial<PlanDetalle> = {}): PlanDetalle {
     core: [{ ejercicioId: 2, nombre: 'Core', orden: 1, foto: null }],
     dias: [
       {
+        id: 101,
         orden: 1,
         ejercicios: [{ ejercicioId: 3, nombre: 'Press', orden: 1, foto: null }],
       },
@@ -28,6 +29,7 @@ function detalle(overrides: Partial<PlanDetalle> = {}): PlanDetalle {
       rir: 2,
       segundosDeDescanso: 90,
     })),
+    situacion: 'vigente',
     ...overrides,
   };
 }

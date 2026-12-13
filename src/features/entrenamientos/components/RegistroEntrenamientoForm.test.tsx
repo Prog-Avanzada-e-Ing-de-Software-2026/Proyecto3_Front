@@ -1,14 +1,17 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { ApiError } from '../../../lib/apiError';
 import { mockNativeDialog } from '../../../test/mockNativeDialog';
+import {
+  addSentadilla,
+  editor,
+  finalize,
+  renderForm,
+  searchCatalog,
+} from '../../../test/support/registroEntrenamiento';
 import type { PlanDetalle } from '../../planes';
-import type { CrearEntrenamientoRequest } from '../types';
-import { RegistroEntrenamientoForm } from './RegistroEntrenamientoForm';
 
 const sentadilla = {
   id: 9,
@@ -16,12 +19,14 @@ const sentadilla = {
   unidad: 'repeticiones',
   categoria: 'Fuerza',
 };
+
 const ejercicio = {
   ejercicioId: 9,
   nombre: 'Sentadilla',
   orden: 1,
   foto: null,
 };
+
 const plan: PlanDetalle = {
   id: 1,
   numeroPlan: 2,
@@ -34,15 +39,18 @@ const plan: PlanDetalle = {
   objetivo: { id: 1, nombre: 'Fuerza' },
   movilidad: [],
   core: [],
-  dias: [{ orden: 1, ejercicios: [ejercicio] }],
+  dias: [{ id: 101, orden: 1, ejercicios: [ejercicio] }],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
+
 const estocada = {
   ...sentadilla,
   id: 11,
   nombre: 'Estocada',
   foto: '/foto-estocada.png',
 };
+
 const page = (items: unknown[]) => ({
   items,
   page: 1,
@@ -50,54 +58,13 @@ const page = (items: unknown[]) => ({
   totalPages: 1,
 });
 
-function renderForm() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  const onFinalize = vi
-    .fn<(request: CrearEntrenamientoRequest) => Promise<void>>()
-    .mockResolvedValue(undefined);
-  const element = (
-    <RegistroEntrenamientoForm
-      plan={plan}
-      canFinalize
-      onFinalize={onFinalize}
-    />
-  );
-  const router = createMemoryRouter([{ path: '/', element }]);
-  render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-  return onFinalize;
-}
-
-const finalize = () =>
-  screen.getByRole('button', { name: 'Finalizar entrenamiento' });
-const editor = () => within(screen.getByRole('group', { name: 'Sentadilla' }));
-const addSentadilla = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(screen.getByRole('button', { name: 'Agregar Sentadilla' }));
-
-async function searchCatalog(
-  user: ReturnType<typeof userEvent.setup>,
-  query: string,
-) {
-  const catalog = screen.getByRole('button', { name: 'Agregar del catálogo' });
-  await user.click(catalog);
-  const dialog = within(screen.getByRole('dialog'));
-  const search = dialog.getByRole('searchbox', { name: 'Nombre' });
-  await user.type(search, query + '{Enter}');
-  return dialog;
-}
-
 mockNativeDialog();
 afterEach(() => vi.restoreAllMocks());
 
 describe('HU 8 · Formulario de registro', () => {
   it('observa los mínimos y registra series válidas con peso cero y ausente', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ ultimaCarga: null });
-    const submit = renderForm();
+    const submit = renderForm(plan);
     const user = userEvent.setup();
     await user.click(finalize());
     expect(await screen.findByText(/al menos un ejercicio/)).toBeVisible();
@@ -145,7 +112,7 @@ describe('HU 8 · Formulario de registro', () => {
       })
       .mockResolvedValueOnce(page([sentadilla, estocada]))
       .mockRejectedValueOnce(new ApiError('No disponible', 503));
-    renderForm();
+    renderForm(plan);
     const user = userEvent.setup();
     await addSentadilla(user);
     expect(await editor().findByRole('table')).toHaveAccessibleName(
@@ -195,7 +162,7 @@ describe('HU 8 · Formulario de registro', () => {
       .mockResolvedValueOnce({ ultimaCarga: null })
       .mockReturnValueOnce(catalog)
       .mockResolvedValueOnce(page([]));
-    renderForm();
+    renderForm(plan);
     const user = userEvent.setup();
     await addSentadilla(user);
     expect(await editor().findByText(/Todavía no realizaste/)).toBeVisible();

@@ -28,6 +28,7 @@ const detalle: PlanDetalle = {
   core: [],
   dias: [],
   prescripcionesSemanales: [],
+  situacion: 'vigente',
 };
 
 function consulta(overrides: Record<string, unknown> = {}) {
