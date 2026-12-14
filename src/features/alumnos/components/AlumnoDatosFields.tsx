@@ -4,6 +4,10 @@ import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { Input } from '../../../components/ui/Input';
 import { Textarea } from '../../../components/ui/forms/Textarea';
 import {
+  getLocalDateValue,
+  getLocalDateTimeValue,
+} from '../../../lib/fechas-locales';
+import {
   Field,
   FieldDescription,
   FieldError,
@@ -59,6 +63,8 @@ export function AlumnoDatosFields({
 }: AlumnoDatosFieldsProps) {
   const formId = useId();
   const profesorAsignadoId = formId + '-profesor-asignado';
+  const fechaMaxima = getLocalDateValue();
+  const fechaHoraMaxima = getLocalDateTimeValue();
 
   return (
     <>
@@ -66,6 +72,12 @@ export function AlumnoDatosFields({
         {fields.map(({ name, label, type, inputMode, optional }) => {
           const id = formId + '-' + name;
           const error = errors[name]?.message;
+          const max =
+            name === 'fechaNacimiento'
+              ? fechaMaxima
+              : name === 'fechaIngreso'
+                ? fechaHoraMaxima
+                : undefined;
           const ayuda =
             name === 'fechaIngreso'
               ? alumno
@@ -86,6 +98,7 @@ export function AlumnoDatosFields({
                 id={id}
                 type={type}
                 inputMode={inputMode}
+                max={max}
                 {...register(name)}
                 disabled={disabled}
                 required={!optional}

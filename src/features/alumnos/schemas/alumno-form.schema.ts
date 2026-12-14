@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  isDateTimeNotAfterNow,
+  isLocalDateNotAfterToday,
+} from '../../../lib/fechas-locales';
 
 const TELEFONO_REGEX =
   /^\+?(?=(?:[ ()-]*[0-9]){7,15}[ ()-]*$)(?:[0-9]|\([0-9]+\))(?:[ -]*(?:[0-9]|\([0-9]+\)))*$/;
@@ -16,16 +20,34 @@ const datosSchema = z.object({
       TELEFONO_REGEX,
       'Ingresá un teléfono de 7 a 15 dígitos con un formato válido.',
     ),
-  fechaNacimiento: z.iso.date('Ingresá una fecha de nacimiento válida.'),
+  fechaNacimiento: z.iso
+    .date('Ingresá una fecha de nacimiento válida.')
+    .pipe(
+      z
+        .string()
+        .refine(
+          isLocalDateNotAfterToday,
+          'La fecha de nacimiento no puede ser posterior a hoy.',
+        ),
+    ),
   email: z.string().trim().pipe(z.email('Ingresá un email válido.')),
-  fechaIngreso: z.union([
-    z.literal(''),
-    z.iso.datetime({
-      local: true,
-      precision: -1,
-      error: 'Ingresá una fecha y hora de ingreso válidas.',
-    }),
-  ]),
+  fechaIngreso: z
+    .union([
+      z.literal(''),
+      z.iso.datetime({
+        local: true,
+        precision: -1,
+        error: 'Ingresá una fecha y hora de ingreso válidas.',
+      }),
+    ])
+    .pipe(
+      z
+        .string()
+        .refine(
+          (value) => !value || isDateTimeNotAfterNow(value),
+          'La fecha de ingreso no puede ser posterior al momento actual.',
+        ),
+    ),
   observaciones: z
     .string()
     .optional()

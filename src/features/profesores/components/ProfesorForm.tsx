@@ -8,6 +8,10 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
 import {
+  getLocalDateValue,
+  getLocalDateTimeValue,
+} from '../../../lib/fechas-locales';
+import {
   Field,
   FieldDescription,
   FieldError,
@@ -54,6 +58,8 @@ export function ProfesorForm({
   onSaved,
 }: ProfesorFormProps) {
   const formId = useId();
+  const fechaMaxima = getLocalDateValue();
+  const fechaHoraMaxima = getLocalDateTimeValue();
   const submitting = useRef(false);
   const create = useCreateProfesor();
   const update = useUpdateProfesor();
@@ -110,6 +116,12 @@ export function ProfesorForm({
             const id = formId + '-' + name;
             const error = errors[name]?.message;
             const optional = name === 'fechaIngreso';
+            const max =
+              name === 'fechaNacimiento'
+                ? fechaMaxima
+                : name === 'fechaIngreso'
+                  ? fechaHoraMaxima
+                  : undefined;
             const description = [
               optional ? id + '-ayuda' : '',
               error ? id + '-error' : '',
@@ -123,6 +135,7 @@ export function ProfesorForm({
                   id={id}
                   type={type}
                   inputMode={inputMode}
+                  max={max}
                   {...register(name)}
                   readOnly={isPending}
                   required={!optional}
