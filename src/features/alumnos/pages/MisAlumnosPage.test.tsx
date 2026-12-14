@@ -63,6 +63,7 @@ describe('MisAlumnosPage', () => {
 
     expect(screen.getByText('Sofía Pérez')).toBeInTheDocument();
     expect(screen.getByText('Martín Gómez')).toBeInTheDocument();
+    expect(screen.getAllByText('Activo')).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: 'Ver ficha' })).toHaveLength(
       2,
     );
@@ -91,6 +92,7 @@ describe('MisAlumnosPage', () => {
     renderizar();
 
     expect(screen.getByText('Inactivo')).toBeInTheDocument();
+    expect(screen.queryByText('Activo')).not.toBeInTheDocument();
     const filtro = screen.getByRole('checkbox', {
       name: 'Mostrar inactivos',
     });

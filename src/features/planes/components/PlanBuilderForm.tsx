@@ -51,7 +51,10 @@ export function PlanBuilderForm({
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
     defaultValues: modoEdicion
-      ? valoresDesdePlan(initialPlan, { modoEdicion: true })
+      ? valoresDesdePlan(initialPlan, {
+          modoEdicion: true,
+          alumnoId: initialPlan.alumno.id,
+        })
       : valoresIniciales(alumno.id),
   });
   const {
@@ -162,7 +165,7 @@ export function PlanBuilderForm({
   return (
     <FormProvider {...form}>
       <form
-        className="grid gap-6"
+        className="grid gap-4"
         noValidate
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
@@ -171,6 +174,11 @@ export function PlanBuilderForm({
           cargandoCopia={cargandoCopia}
           onCancel={onCancel}
           titulo={modoEdicion ? 'Modificar plan' : 'Nuevo plan'}
+          planes={planes}
+          copiaPlanId={copiaPlanId}
+          copia={copia}
+          onCopiaChange={cambiarCopia}
+          modoEdicion={modoEdicion}
         />
 
         <PlanBuilderMessages
@@ -183,19 +191,15 @@ export function PlanBuilderForm({
           modoEdicion={modoEdicion}
         />
 
-        <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
-          <PlanBaseFields
-            alumno={alumno}
-            alumnos={alumnos}
-            planes={planes}
-            diasCount={diasActual.length}
-            onDiasChange={cambiarCantidadDias}
-            copiaPlanId={copiaPlanId}
-            onCopiaChange={cambiarCopia}
-            copia={copia}
-            modoEdicion={modoEdicion}
-          />
+        <PlanBaseFields
+          alumno={alumno}
+          alumnos={alumnos}
+          diasCount={diasActual.length}
+          onDiasChange={cambiarCantidadDias}
+          modoEdicion={modoEdicion}
+        />
 
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="grid content-start gap-4">
             <BloquesCompartidos
               movilidad={movilidadActual}

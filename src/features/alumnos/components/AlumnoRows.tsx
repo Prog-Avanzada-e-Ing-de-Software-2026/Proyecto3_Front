@@ -19,7 +19,9 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
               <span className="flex flex-col gap-1">
                 <span className="flex items-center gap-2">
                   <span className="font-medium">{alumno.nombre}</span>
-                  {!alumno.activo && <Badge variant="outline">Inactivo</Badge>}
+                  <Badge variant={alumno.activo ? 'default' : 'outline'}>
+                    {alumno.activo ? 'Activo' : 'Inactivo'}
+                  </Badge>
                 </span>
                 {alumno.observaciones && (
                   <span className="text-sm text-muted">

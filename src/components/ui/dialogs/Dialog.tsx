@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../Button';
 
@@ -7,12 +7,29 @@ interface DialogProps {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  /**
+   * Permite conocer el elemento `<dialog>` montado para portar controles
+   * Radix dentro del top layer nativo y que queden por encima del modal.
+   */
+  onDialogElement?: (element: HTMLDialogElement | null) => void;
 }
 
 /** Montar solo al abrir. El diálogo nativo mantiene el foco dentro de la superficie modal. */
-export function Dialog({ title, children, onClose }: DialogProps) {
+export function Dialog({
+  title,
+  children,
+  onClose,
+  onDialogElement,
+}: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const setDialogRef = useCallback(
+    (element: HTMLDialogElement | null) => {
+      dialogRef.current = element;
+      onDialogElement?.(element);
+    },
+    [onDialogElement],
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -30,7 +47,7 @@ export function Dialog({ title, children, onClose }: DialogProps) {
 
   return (
     <dialog
-      ref={dialogRef}
+      ref={setDialogRef}
       aria-labelledby={titleId}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-4 text-cream shadow-xl backdrop:bg-black/65 sm:p-6"
       onCancel={(event) => {
