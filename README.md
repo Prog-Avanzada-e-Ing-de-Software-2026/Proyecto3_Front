@@ -94,7 +94,7 @@ en el puerto **5173** con `strictPort` y proxya `/api` hacia
 `/api/alumnos` llega al backend como `/api/alumnos`. Por eso el backend tiene que
 exponer sus rutas bajo `/api` (ver la advertencia al final de esta sección).
 
-La instancia Axios de `src/lib/api.ts` usa `VITE_API_URL` como `baseURL` y cae en
+El cliente HTTP de `src/lib/api.ts` configura su instancia Axios con `VITE_API_URL` como `baseURL` y cae en
 `/api` cuando la variable no está definida:
 
 ```ts
@@ -124,7 +124,7 @@ Para apuntar al backend desplegado desde tu máquina:
 VITE_API_URL=https://proyecto3-back.herokuapp.com/api
 ```
 
-Sin barra final, pero **con el prefijo `/api`**: la instancia Axios agrega solo la
+Incluí **el prefijo `/api`** y omití la barra final. El cliente HTTP agrega solo la
 ruta del service (`/alumnos`), así que el prefijo tiene que venir en la variable.
 
 > **CORS hoy:** el backend todavía no llama a `enableCors()` en `src/main.ts`. Por
@@ -171,7 +171,7 @@ yarn preview     # sirve dist/ localmente
 servir el build compilado con fallback de SPA (todas las rutas a `index.html`):
 
 ```bash
-yarn prod        # yarn build && serve -s dist
+yarn prod        # compila y ejecuta yarn prod:start
 yarn prod:start  # sirve un dist/ ya compilado
 ```
 
@@ -231,7 +231,7 @@ src/
 ├── App.tsx            # composición raíz y rutas
 ├── index.css          # Tailwind (`@import 'tailwindcss'`)
 ├── lib/
-│   └── api.ts         # instancia única de Axios
+│   └── api.ts         # cliente HTTP compartido
 ├── assets/            # assets del template (no se usan en la aplicación)
 └── test/
     └── setup.ts       # setup de Vitest
@@ -252,7 +252,7 @@ src/
 │   └── types.ts               # tipos del contrato con la API
 ├── components/        # UI compartida: ui/, forms/, feedback/
 ├── permissions/       # helpers de visibilidad por permisos (solo UI)
-├── lib/api.ts         # instancia única de Axios (no es un service)
+├── lib/api.ts         # cliente HTTP compartido
 ├── App.tsx
 ├── main.tsx
 └── test/setup.ts
@@ -363,6 +363,18 @@ Dos advertencias que cuestan un deploy fallido:
 Si no querés depender del build, la alternativa es inyectar la URL en tiempo de
 ejecución (un `config.js` servido junto al `index.html`). Eso reemplaza a `serve`
 por un servidor propio y **no está implementado**: hoy el mecanismo es el build.
+
+### Enlaces de restauración de contraseña
+
+El backend debe emitir enlaces hacia `<origen-del-frontend>/restaurar-contrasena`
+mediante `AUTH_RESTORACION_URL_FRONTEND`. El servidor de desarrollo y
+`yarn prod:start` entregan la SPA con `Referrer-Policy: no-referrer`; para
+producción, `serve.json` aplica la cabecera al documento HTML del fallback y
+el comando desactiva los logs de solicitudes de `serve`.
+
+Si otro servidor, proxy o CDN recibe estos enlaces, debe conservar el fallback
+y la cabecera desde la primera respuesta. No registrar ni enviar a analítica
+la URL original con su query string.
 
 ### Otras plataformas PaaS (Render, Railway)
 

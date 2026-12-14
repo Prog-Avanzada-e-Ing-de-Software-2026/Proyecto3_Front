@@ -40,7 +40,7 @@ src/
 │       └── types.ts
 ├── components/                # UI genérica realmente compartida
 ├── lib/
-│   └── api.ts                 # Instancia Axios centralizada
+│   └── api.ts                 # Cliente HTTP compartido
 ├── permissions/               # Helpers de visibilidad, si hacen falta
 └── test/                      # Configuración y utilidades comunes de prueba
 ```
@@ -99,6 +99,51 @@ Centralizar comprobaciones repetidas cuando sea útil (`ProtectedRoute`, helpers
 - **Pantallas compartidas:** verificar ambas experiencias, incluyendo acciones y estados de carga/error/vacío.
 
 Diseñar componentes comprensibles, cohesivos y accesibles. Evitar reutilización artificial que complique pantallas distintas.
+
+### 4.4 Convenciones visuales e iconografía
+
+La iconografía funcional usa exclusivamente **Lucide React**, con imports nombrados y estáticos. No se importa el catálogo completo ni se crea un registro global de iconos. Los recursos de marca se mantienen cuando corresponden.
+
+**Semántica de acciones.** Una misma acción se representa con el mismo icono en toda la aplicación:
+
+| Acción o concepto               | Icono                                           |
+| ------------------------------- | ----------------------------------------------- |
+| Modificar                       | `Pencil`                                        |
+| Consultar, ver detalle o ficha  | `Eye`                                           |
+| Nuevo, registrar o agregar      | `Plus`                                          |
+| Eliminar                        | `Trash2`                                        |
+| Dar de baja / reactivar persona | `UserMinus` / `UserCheck`                       |
+| Ver alumnos                     | `Users`                                         |
+| Asignar o reasignar profesor    | `UserRoundCog`                                  |
+| Plan de entrenamiento           | `ClipboardList`                                 |
+| Historial                       | `History`                                       |
+| Evolución o estadísticas        | `ChartNoAxesCombined`                           |
+| Récord                          | `Trophy`                                        |
+| Ejercicios                      | `Dumbbell`                                      |
+| Asistencias                     | `CalendarDays`                                  |
+| Buscar / sin resultados         | `Search` / `SearchX`                            |
+| Filtrar                         | `ListFilter`                                    |
+| Copiar / guardar                | `Copy` / `Save`                                 |
+| Volver                          | `ArrowLeft`                                     |
+| Iniciar / finalizar             | `Play` / `Check`                                |
+| Inicio / profesores             | `House` / `GraduationCap`                       |
+| Cerrar sesión                   | `LogOut`                                        |
+| Éxito / error o advertencia     | `CircleCheck` / `CircleAlert` o `TriangleAlert` |
+| Cargando                        | `LoaderCircle` solo donde corresponde           |
+
+Si un icono no está disponible en la versión instalada, se elige un equivalente de Lucide y se documenta el ajuste.
+
+**Tamaños y estilo.** Estilo outline con grosor uniforme de 2 px. Acciones de tablas y botones: SVG de 16 px (`size-4`). Navegación: 20 px (`size-5`). Estados vacíos: 32–48 px. El área interactiva preferida es 44 × 44 px, incluso con un SVG pequeño.
+
+**Colores.** Se usa la paleta de HercFit: `text-muted` o `text-cream` según jerarquía. Las acciones destructivas usan el rojo semántico con contraste suficiente; la reactivación y el éxito usan `lime-accent` cuando corresponde. No se introducen colores arbitrarios por pantalla ni se depende solo del color para transmitir significado.
+
+**Botones exclusivamente icónicos.** Se construyen con `IconButton` (extensión mínima de `Button`) o con `Button variant="ghost" size="icon"`. Siempre llevan `aria-label` que describa la acción y, si hace falta distinguir filas, la entidad. `title` es una ayuda de escritorio, no un tooltip accesible completo. El foco debe ser visible y el botón debe poder activarse por teclado. No se crean tooltips con dependencias nuevas ni se agrega una parada de tabulación por icono.
+
+**Cuándo conservar texto.** Las acciones primarias, los envíos de formulario, las confirmaciones, las cancelaciones relevantes y la navegación conservan texto visible junto al icono. Los iconos junto a texto son decorativos (`aria-hidden="true"`) para no duplicar el anuncio. En acciones poco reconocibles o críticas se mantiene texto visible aunque el control sea compacto.
+
+**Listados.** Las acciones secundarias repetitivas de tablas y tarjetas se agrupan en un contenedor flex horizontal con separación uniforme. Se conserva el orden consulta, modificación, acciones específicas y baja/eliminación, salvo que el orden tenga significado funcional. La tabla mantiene su estrategia de scroll; los tooltips o ayudas no deben ensancharla.
+
+**Feedback.** Los estados vacíos, búsquedas sin resultados, errores y confirmaciones de éxito incorporan un icono contextual reutilizando `EmptyState`, `Alert` y `QueryFailure`, sin reemplazar títulos, descripciones, controles de reintento ni mensajes. La baja de una persona no usa el icono de eliminación de un elemento de catálogo.
 
 ## 5. Pruebas y calidad
 
@@ -184,6 +229,14 @@ Un PR debe permitir conocer **qué se cambió, por qué y cómo se verificó**, 
 ## Resumen de cambios
 
 <!-- Qué se modificó y qué queda fuera del alcance -->
+
+## Trazabilidad
+
+<!-- Obligatorio: lo consume el pipeline de métricas de hercfit-metrics -->
+
+HU: <!-- Número de la historia, solo el número -->
+
+Reglas: <!-- Identificadores de regla en formato RN-nn; "No aplica" si no implementa ninguna -->
 
 ## Validación y pruebas
 

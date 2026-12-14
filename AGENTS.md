@@ -1,6 +1,6 @@
 # AGENTS.md — proyecto3_front
 
-Guía operativa para agentes de IA en este repositorio. La documentación y los artefactos de OpenSpec se escriben en español; el código, los identificadores técnicos y los mensajes de commit se escriben en inglés.
+Guía operativa para agentes de IA en este repositorio. La documentación y los artefactos de OpenSpec se escriben en español; los identificadores técnicos y los mensajes de commit se escriben en inglés. En el código, la acción va en inglés y el concepto de dominio conserva el español del lenguaje ubicuo (§4); el texto visible de la interfaz se escribe en español.
 
 ## 1. Contexto del proyecto
 
@@ -8,7 +8,7 @@ Frontend de una aplicación de gestión de gimnasio: los profesores arman planes
 
 El dominio no se define acá: la fuente de verdad son los documentos del backend, en el repositorio oficial `Prog-Avanzada-e-Ing-de-Software-2026/Proyecto3_Back` (`docs/dominio/`) y en los contratos aprobados del proyecto. Este frontend los consume; cuando una regla de negocio no está escrita, es una decisión abierta y no se inventa.
 
-Mantener el **lenguaje ubicuo** del dominio: no traducir ni renombrar sus términos en el código sin justificación.
+Mantener el **lenguaje ubicuo** del dominio: no traducir ni renombrar sus términos en el código sin justificación. El reparto concreto entre qué se escribe en inglés y qué conserva el español está en §4; renombrar un concepto del dominio se aprueba primero en la documentación de dominio del backend mediante un cambio de OpenSpec, nunca solo en el código.
 
 **Documentación de referencia.** Qué resuelve cada documento del repositorio:
 
@@ -26,7 +26,7 @@ Antes de proponer o implementar cualquier pedido, leer [`docs/agreements/estruct
 
 - la organización **feature-first** y el árbol de carpetas de referencia (`app/`, `features/<capacidad>/`, `components/`, `lib/`, `permissions/`, `test/`);
 - qué debe y qué no debe contener cada carpeta (`estructura.md` §3), incluidas las variantes condicionales `app/layouts/`, `app/guards/` y `app/routes/`, que solo se crean cuando la funcionalidad lo necesita;
-- la convención **`api/<capacidad>.service.ts`** para el acceso HTTP de cada feature (`estructura.md` §3.1), manteniendo `src/lib/api.ts` como instancia Axios compartida;
+- la convención **`api/<capacidad>.service.ts`** para el acceso HTTP de cada feature (`estructura.md` §3.1), usando el cliente compartido de `src/lib/api.ts`;
 - el flujo de datos `Page → Hook → Feature Service → lib/api.ts` (`estructura.md` §4) y las dependencias permitidas entre carpetas (`estructura.md` §6);
 - la nomenclatura (`estructura.md` §7) y la correspondencia entre archivo probado y test unitario (`estructura.md` §8.1).
 
@@ -71,7 +71,7 @@ Es una guía de criterio, no una autorización: no habilita crear carpetas, refa
 
 ### 2.1 Entorno y API
 
-- `src/lib/api.ts` es la instancia Axios compartida: toma `baseURL` de `VITE_API_URL` y cae en `/api` cuando la variable no está definida.
+- `src/lib/api.ts` exporta el cliente HTTP compartido. Internamente usa una sola instancia Axios con `baseURL` configurada mediante `VITE_API_URL`.
 - La plantilla `env.example` se copia a `.env` (`cp env.example .env`) y documenta las variables. `.env` está ignorado por git: nunca se commitea.
 - El proxy de `yarn dev` reenvía `/api/*` a `http://localhost:3000/api/*` **conservando el prefijo**. Ese proxy vive solo en `vite.config.ts`: **no viaja al build de producción**.
 - Las variables `VITE_*` se incrustan en el bundle **en tiempo de build**: después de cambiarlas hay que volver a compilar, y nunca contienen secretos (ver §12). En Heroku son config vars del build: cambiarlas reinicia la dyno pero no reconstruye el slug.
@@ -151,7 +151,7 @@ Solo los cambios sin efecto en comportamiento, contratos, esquema o código (typ
       forms/                      # primitivas compartidas de formularios
       feedback/                   # carga, error, vacío, confirmaciones
     permissions/                  # helpers y componentes de visibilidad (condicional)
-    lib/api.ts                    # instancia única de axios (no es un service)
+    lib/api.ts                    # cliente HTTP compartido
     App.tsx                       # composición raíz
     main.tsx                      # providers globales (QueryClient, Router)
     test/setup.ts                 # setup de Vitest
@@ -160,6 +160,13 @@ Solo los cambios sin efecto en comportamiento, contratos, esquema o código (typ
 - **Estructura condicional, no preventiva:** `app/`, `permissions/` y las subcarpetas de `components/` se crean cuando la funcionalidad lo exige. `App.tsx` y `main.tsx` conservan hoy la composición de rutas y providers; extraer `app/routes/`, `app/providers/` o `lib/query-client.ts` es un cambio propio con su aprobación, no una limpieza. No abrir las subcarpetas de una feature que todavía no las necesita.
 
 - **Componentes:** presentacional vs. contenedor. El presentacional recibe props y no conoce la API; el contenedor usa los hooks de la capacidad. Sin componentes de más de ~150 líneas: si crece, se parte por responsabilidad. Los 150 son el objetivo de diseño; el lint recién advierte a las 200 (`max-lines`, sin contar líneas en blanco ni comentarios), así que pasarse no lo frena nada y sigue siendo señal de que hay que partir el componente.
+- **Idioma de los identificadores:** la **acción técnica va en inglés** y el **concepto de dominio conserva el español** del lenguaje ubicuo. El frontend no tiene comportamientos de dominio con nombre propio como el backend —acá no hay métodos de entidad—, así que la frontera es una sola: se traduce la operación, nunca el término del gimnasio.
+  - Acción técnica en inglés, sustantivo de dominio sin traducir: `usePlanes`, `useCreatePlan`, `getPlanById`, `createPlan`, `planes.service.ts`, `entrenamientos.service.ts`, `planSchema`, `AlumnoLayout`.
+  - Conceptos del dominio con la grafía del lenguaje ubicuo, también en carpetas y rutas de feature: `Plan`, `Entrenamiento`, `Alumno`, `Profesor`, `planes/`, `alumnos/`. No se renombran a `WorkoutPlan`, `Student` ni `Teacher`.
+  - Afijos y utilidades técnicas transversales en inglés: `Page`, `Layout`, `Schema`, `use`, `get`/`create`/`update`, `id`, `isLoading`, `data`, `error`, `onSubmit`.
+  - **Los campos del contrato conservan el nombre que expone el backend.** El service puede adaptar la forma —aplanar un anidado, derivar un valor, validar con Zod—, pero no traduce los conceptos: si la respuesta trae `fechaDesde`, `cantidadObjetivo` o `prescripcionesSemanales`, esos nombres se repiten en `types.ts`, en los `schemas/` y en la función de mapeo. Renombrarlos a `startDate` o `targetAmount` rompe la trazabilidad con el contrato y es un defecto, no una mejora.
+  - **El texto visible de la interfaz se escribe en español:** etiquetas, mensajes de error, estados vacíos y textos de accesibilidad (§7). Un identificador en inglés nunca se muestra al usuario.
+  - Los nombres ya fijados por el equipo no se renombran en masa: la convención rige el código nuevo y lo que se reescriba por otro motivo, igual que el resto de `estructura.md` §7.
 - **Nombres:** componentes y páginas en `PascalCase` (`PlanBuilderPage.tsx`), layouts en `PascalCase` + `Layout.tsx` (`StaffLayout.tsx`), hooks en `useCamelCase` (`usePlanes.ts`), esquemas con identificador `camelCase` + `Schema` (`planSchema`, `planFormSchema`) en archivo `<descriptivo>.schema.ts` (`plan.schema.ts`, `plan-form.schema.ts`), y archivos HTTP de feature `<capacidad>.service.ts` (`planes.service.ts`). Un archivo exporta un componente de React (`react/only-export-components`, activa).
 - **Formato:** Prettier (`singleQuote`, `trailingComma: all`, plugin de Tailwind) y oxlint. No introducir reglas nuevas de lint sin justificarlo.
 - **Lint y lo que no cubre:** `.oxlintrc.json` automatiza parte de estos acuerdos. Solo `import/no-cycle` y `react/rules-of-hooks` son `error`; el resto son `warn`: un solo componente exportado por archivo, tamaño de archivo, `any` explícito, sufijo de los tests y `label` asociado a su control. `yarn lint` sale con código 0 aunque haya warnings, así que esos avisos no frenan nada por sí solos: un warning nuevo es una observación a resolver, no ruido. No cubre los límites entre features (`estructura.md` §6): con imports relativos esos siguen siendo revisión de código. No desactivar reglas sin justificarlo en el mismo cambio.
@@ -169,7 +176,7 @@ Solo los cambios sin efecto en comportamiento, contratos, esquema o código (typ
 
 - **TanStack Query es la única fuente de estado del servidor.** No copiar respuestas de la API a `useState` ni a un store global; ese patrón duplica la verdad y desincroniza la caché.
 - `useState`/`useReducer` quedan para estado de interfaz (abrir/cerrar, filtros locales, pasos de un formulario).
-- **Toda llamada HTTP de una feature pasa por su `api/<capacidad>.service.ts` y de ahí por la instancia compartida `src/lib/api.ts`.** No usar `axios` ni `fetch` sueltos en páginas, layouts, hooks ni componentes.
+- **Toda llamada HTTP de una feature pasa por su `api/<capacidad>.service.ts` y de ahí por el cliente compartido de `src/lib/api.ts`.** No usar `axios` ni `fetch` sueltos en páginas, layouts, hooks ni componentes.
 - **Claves de query:** array que empieza por la capacidad y sigue con los parámetros reales. `['plans']`, `['plans', { studentId }]`, `['plans', planId]`. Sin claves ad-hoc por componente.
 - **Mutations:** invalidar en `onSuccess` las claves afectadas (`queryClient.invalidateQueries({ queryKey: ['plans'] })`). No actualizar la caché a mano salvo que el `design.md` del cambio lo justifique.
 - **Configuración global** en `src/main.tsx` (`staleTime` 60 s, `retry` 1, sin refetch al enfocar). No reconfigurar por componente sin justificación.
@@ -183,7 +190,7 @@ Solo los cambios sin efecto en comportamiento, contratos, esquema o código (typ
 
 - El service construye la petición y adapta el contrato con funciones explícitas (`getPlans`, `getPlanById`, `createPlan`), sin JSX, sin hooks, sin navegación, sin mensajes visuales ni estado de formulario.
 - No administra caché ni invalidaciones: eso corresponde a los `hooks/`.
-- Usa la instancia `api` de `src/lib/api.ts`; no crear una instancia Axios por feature sin decisión aprobada.
+- Usa el cliente `api` de `src/lib/api.ts`. Sus métodos devuelven directamente el cuerpo tipado de la respuesta. No crear una instancia Axios por feature sin decisión aprobada.
 - `src/lib/api.ts` conserva su nombre y **no** es un service de feature.
 - Devuelve valores y errores tipados según el contrato real: no inventar endpoints ni formas de respuesta.
 
@@ -313,6 +320,7 @@ test(plans): cover duplicate exercise name
 - Revisar `git diff` completo antes de cada commit; no commitear archivos generados (`dist/`, `node_modules/`) ni secretos.
 - No usar `--no-verify` para saltear hooks.
 - El push, la creación de PR y el merge son decisiones del usuario.
+- **Trazabilidad en el PR:** todo PR declara en su sección _Trazabilidad_ la historia que implementa (`HU: <n>`) y las reglas de negocio afectadas (`Reglas: RN-nn`). La línea `HU:` es la que permite calcular el Lead Time, que termina con el merge del PR a `develop`. La plantilla vive en el repositorio y en `buenas_practicas.md` §6.3.
 - Cuando el usuario pida una PR, el contenido sigue la plantilla de `buenas_practicas.md` §6.3.
 
 ## 11. CodeGraph

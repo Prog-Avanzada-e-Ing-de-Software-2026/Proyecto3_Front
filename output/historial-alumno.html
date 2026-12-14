@@ -1,0 +1,227 @@
+<div id="hercfit-historial-preview" class="history-screen">
+  <style>
+    #hercfit-historial-preview {
+      --canvas: #121214;
+      --surface: #1e1f23;
+      --line: #3b3d43;
+      --ink: #f4f1ec;
+      --secondary-ink: #b6b2ac;
+      --lime: #c8f25c;
+      color-scheme: dark;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 400 14px/1.45 system-ui, sans-serif;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #hercfit-historial-preview *, #hercfit-historial-preview *::before,
+    #hercfit-historial-preview *::after { box-sizing: border-box; }
+    #hercfit-historial-preview :where(h1,h2,h3,p) { margin: 0; }
+    #hercfit-historial-preview h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.1; }
+    #hercfit-historial-preview h2 { font-size: 18px; }
+    #hercfit-historial-preview h3 { font-size: 16px; }
+    #hercfit-historial-preview [hidden] { display: none; }
+    #hercfit-historial-preview .top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px clamp(12px, 3vw, 26px); border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    #hercfit-historial-preview .brand { font-size: 20px; font-weight: 750; }
+    #hercfit-historial-preview .brand span { color: var(--lime); }
+    #hercfit-historial-preview .shell { display: grid; grid-template-columns: 148px minmax(0, 1fr); }
+    #hercfit-historial-preview .nav-sample {
+      display: flex; flex-direction: column; gap: 6px; padding: 14px 10px;
+      background: var(--surface); border-right: 1px solid var(--line);
+    }
+    #hercfit-historial-preview .destination {
+      display: flex; align-items: center; gap: 7px; padding: 8px; border-radius: 8px;
+      color: var(--secondary-ink); overflow-wrap: anywhere;
+    }
+    #hercfit-historial-preview .destination[aria-current] { color: var(--canvas); background: var(--lime); font-weight: 700; }
+    #hercfit-historial-preview .main { display: grid; gap: 18px; min-width: 0; padding: clamp(12px, 3vw, 26px); }
+    #hercfit-historial-preview .panel {
+      min-width: 0; display: grid; gap: 12px; padding: clamp(10px, 2.3vw, 17px);
+      border: 1px solid var(--line); background: var(--surface); border-radius: 14px;
+    }
+    #hercfit-historial-preview .heading, #hercfit-historial-preview .actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #hercfit-historial-preview .secondary { color: var(--secondary-ink); }
+    #hercfit-historial-preview :where(button,input) {
+      min-height: 38px; max-width: 100%; font: inherit; border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 9px; color: var(--ink); background: var(--canvas);
+    }
+    #hercfit-historial-preview button:not(:disabled) { cursor: pointer; }
+    #hercfit-historial-preview button:disabled { opacity: .5; }
+    #hercfit-historial-preview .main-action { background: var(--lime); color: var(--canvas); font-weight: 700; }
+    #hercfit-historial-preview .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    #hercfit-historial-preview label { display: grid; gap: 4px; min-width: 0; }
+    #hercfit-historial-preview table { width: 100%; border-collapse: collapse; text-align: left; }
+    #hercfit-historial-preview th, #hercfit-historial-preview td { padding: 7px 5px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    #hercfit-historial-preview th { color: var(--secondary-ink); font-size: 12px; }
+    #hercfit-historial-preview .date, #hercfit-historial-preview .numbers { font-variant-numeric: tabular-nums; }
+    #hercfit-historial-preview .series { display: flex; flex-wrap: wrap; gap: 6px; }
+    #hercfit-historial-preview .series span { background: var(--canvas); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+    #hercfit-historial-preview dialog { width: min(490px, calc(100% - 20px)); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+    #hercfit-historial-preview dialog::backdrop { background: #121214bb; }
+    #hercfit-historial-preview dialog .panel { border: 0; padding: 3px; }
+    #hercfit-historial-preview .result { padding-block: 9px; border-block-start: 1px solid var(--line); }
+    #hercfit-historial-preview .result p { margin-block: 4px; }
+    #hercfit-historial-preview .screen-reader { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    @media (max-width: 650px) {
+      #hercfit-historial-preview .shell { display: flex; flex-direction: column-reverse; }
+      #hercfit-historial-preview .nav-sample { flex-direction: row; justify-content: space-between; gap: 2px; border: 0; border-top: 1px solid var(--line); padding: 6px; }
+      #hercfit-historial-preview .destination { flex: 1; min-width: 0; flex-direction: column; text-align: center; padding: 5px 2px; font-size: 11px; }
+    }
+    @media (pointer: coarse) {
+      #hercfit-historial-preview :where(button,input) { min-height: 44px; }
+      #hercfit-historial-preview input { font-size: 16px; }
+    }
+  </style>
+  <header class="top">
+    <span class="brand">Herc<span>Fit</span></span>
+    <span class="secondary">Mi cuenta</span>
+  </header>
+  <div class="shell">
+    <nav aria-label="Navegación de ejemplo" class="nav-sample">
+      <span class="destination"><i data-lucide="house" aria-hidden="true"></i>Inicio</span>
+      <span class="destination"><i data-lucide="dumbbell" aria-hidden="true"></i>Entrenar</span>
+      <span class="destination"><i data-lucide="clipboard-list" aria-hidden="true"></i>Mi plan</span>
+      <span class="destination" aria-current="page"><i data-lucide="history" aria-hidden="true"></i>Historial</span>
+      <span class="destination"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>Seguimiento</span>
+    </nav>
+    <main class="main">
+      <h1>Historial</h1>
+      <section class="panel" aria-labelledby="demo-latest-title">
+        <div class="heading">
+          <h2 id="demo-latest-title">Última carga</h2>
+          <button type="button" class="main-action" data-open-selector>Elegir ejercicio</button>
+        </div>
+        <div aria-live="polite">
+          <p class="secondary" data-selection-message>Elegí un ejercicio para consultar su última carga.</p>
+          <div data-last-load hidden>
+            <strong data-exercise-name></strong>
+            <p class="secondary" data-last-date>Última vez · 1 dic 2026</p>
+            <div class="series numbers" data-series>
+              <span>8 × 60 kg</span><span>8 × 60 kg</span><span>6 × 65 kg</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="demo-history-title">
+        <h2 id="demo-history-title">Entrenamientos</h2>
+        <form class="filters" data-date-form>
+          <label>Desde <input type="date" name="desde"></label>
+          <label>Hasta <input type="date" name="hasta"></label>
+          <button type="submit">Aplicar</button>
+        </form>
+        <p role="status" class="secondary" data-history-message hidden></p>
+        <table>
+          <thead><tr><th scope="col">Fecha</th><th scope="col">Plan</th><th scope="col">Acción</th></tr></thead>
+          <tbody>
+            <tr data-date="2026-12-01"><td class="date">1 dic 2026</td><td>Plan 12</td><td><button type="button" data-open-training>Ver detalle</button></td></tr>
+            <tr data-date="2026-11-28"><td class="date">28 nov 2026</td><td>Plan 12</td><td><button type="button" data-open-training>Ver detalle</button></td></tr>
+            <tr data-date="2026-11-26"><td class="date">26 nov 2026</td><td>Plan 11</td><td><button type="button" data-open-training>Ver detalle</button></td></tr>
+          </tbody>
+        </table>
+        <div class="actions">
+          <span class="secondary">10 por página</span>
+          <span class="secondary">Página 1 de 1</span>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog data-selector aria-labelledby="demo-selector-title">
+    <div class="panel">
+      <div class="heading"><h2 id="demo-selector-title">Elegir ejercicio</h2><form method="dialog"><button>Cerrar</button></form></div>
+      <form class="filters" data-exercise-form>
+        <label>Nombre <input type="search" name="nombre" placeholder="Ej. Sentadilla"></label>
+        <button type="submit" class="main-action">Buscar</button>
+      </form>
+      <p class="secondary">Filtro por categoría no disponible.</p>
+      <p role="status" class="secondary" data-search-message>Escribí un nombre para buscar ejercicios.</p>
+      <div class="result" data-sample-exercise="Sentadilla con barra" hidden>
+        <div class="heading"><h3>Sentadilla con barra</h3><button type="button" data-select>Seleccionar</button></div>
+        <p class="secondary">#17 · Fuerza · Repeticiones</p>
+        <details><summary>Ficha del ejercicio</summary><p>Material · Barra</p><p>Flexión y extensión de piernas con barra.</p></details>
+      </div>
+      <div class="result" data-sample-exercise="Sentadilla goblet" hidden>
+        <div class="heading"><h3>Sentadilla goblet</h3><button type="button" data-select>Seleccionar</button></div>
+        <p class="secondary">#32 · Fuerza · Repeticiones</p>
+        <details><summary>Ficha del ejercicio</summary><p>Material · Mancuerna</p></details>
+      </div>
+    </div>
+  </dialog>
+  <dialog data-training aria-labelledby="demo-training-title">
+    <div class="panel">
+      <div class="heading"><h2 id="demo-training-title">Detalle del entrenamiento</h2><form method="dialog"><button>Cerrar</button></form></div>
+      <p class="secondary" data-training-date></p>
+      <h3>Sentadilla con barra</h3>
+      <table>
+        <thead><tr><th scope="col">Serie</th><th scope="col">Cantidad</th><th scope="col">Peso</th></tr></thead>
+        <tbody><tr><td>1</td><td>8</td><td>60 kg</td></tr><tr><td>2</td><td>8</td><td>60 kg</td></tr><tr><td>3</td><td>6</td><td>65 kg</td></tr></tbody>
+      </table>
+      <div><h3>Comentario</h3><p>Subí la carga en la última serie.</p></div>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const root = document.getElementById('hercfit-historial-preview');
+      const find = (selector) => root.querySelector(selector);
+      const picker = find('[data-selector]');
+      const training = find('[data-training]');
+      const searchMessage = find('[data-search-message]');
+      const cards = [...root.querySelectorAll('[data-sample-exercise]')];
+      const normalize = (text) => text.trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      find('[data-open-selector]').addEventListener('click', () => picker.showModal());
+      find('[data-exercise-form]').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = normalize(event.currentTarget.elements.nombre.value);
+        let count = 0;
+        for (const card of cards) {
+          const matches = name.length > 0 && normalize(card.dataset.sampleExercise).includes(name);
+          card.hidden = !matches;
+          if (matches) count += 1;
+        }
+        searchMessage.textContent = !name ? 'Escribí un nombre para buscar ejercicios.' : count ? '' : 'No se encontraron ejercicios.';
+      });
+      for (const card of cards) {
+        card.querySelector('[data-select]').addEventListener('click', () => {
+          const name = card.dataset.sampleExercise;
+          const hasLoad = name === 'Sentadilla con barra';
+          find('[data-selection-message]').hidden = true;
+          find('[data-last-load]').hidden = false;
+          find('[data-exercise-name]').textContent = name;
+          find('[data-last-date]').textContent = hasLoad ? 'Última vez · 1 dic 2026' : 'Todavía no realizaste este ejercicio.';
+          find('[data-series]').hidden = !hasLoad;
+          picker.close();
+        });
+      }
+      const rows = [...root.querySelectorAll('tr[data-date]')];
+      const filterMessage = find('[data-history-message]');
+      find('[data-date-form]').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const { desde, hasta } = event.currentTarget.elements;
+        filterMessage.hidden = false;
+        if (desde.value && hasta.value && desde.value > hasta.value) {
+          filterMessage.textContent = 'La fecha Desde debe ser anterior o igual a Hasta.';
+          return;
+        }
+        let count = 0;
+        for (const row of rows) {
+          row.hidden = (desde.value && row.dataset.date < desde.value) || (hasta.value && row.dataset.date > hasta.value);
+          if (!row.hidden) count += 1;
+        }
+        filterMessage.hidden = count !== 0;
+        filterMessage.textContent = count ? '' : 'No hay entrenamientos en ese rango.';
+      });
+      for (const row of rows) {
+        row.querySelector('[data-open-training]').addEventListener('click', () => {
+          find('[data-training-date]').textContent = Array.from(row.cells).slice(0, 2).map((cell) => cell.textContent).join(' · ');
+          training.showModal();
+        });
+      }
+    })();
+  </script>
+</div>
