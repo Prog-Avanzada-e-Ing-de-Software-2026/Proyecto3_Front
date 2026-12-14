@@ -2,27 +2,28 @@
 
 ## Why
 
-En el constructor de plan, la sección «Configuración» ocupa una columna lateral angosta y la «Prescripción semanal» se presenta en una tabla o grilla comprimida donde los valores numéricos no se leen con comodidad. El equipo pidió reacomodar ambas secciones sin cambiar el comportamiento del formulario: configuración como barra horizontal arriba de los ejercicios y prescripción semanal con una fila por semana.
+En el constructor de plan («Nuevo plan»), la configuración ocupaba una columna lateral, los bloques de ejercicios desperdiciaban altura y la prescripción semanal no siempre quedaba visible en una pantalla desktop de 1920x1080 sin scrollear. Además, «Copiar de» y «Comentario» competían por espacio dentro de la configuración en lugar de estar accesibles desde la cabecera. El equipo pidió un refactor de layout desktop-first que muestre las tres secciones completas sin perder comportamiento ni estética.
 
 ## What Changes
 
-- Pasar «Configuración» de una columna lateral a una barra horizontal de ancho completo arriba de la sección de ejercicios, con sus campos distribuidos en grilla adaptable.
-- Mostrar «Prescripción semanal» debajo de los bloques de ejercicios con una fila por cada semana; cada fila presenta la etiqueta «Semana N» y los cuatro campos Series, Cantidad, RIR y Descanso (s) acomodados horizontalmente a lo ancho de la fila.
-- En pantallas angostas, los campos de cada fila se apilan en dos columnas para conservar la legibilidad.
-- Conservar los mismos nombres de campo, validaciones, mensajes de error, `aria-label` y valores del formulario; no cambia el contrato con la API.
+- **Cabecera:** mantener «← Nuevo plan» a la izquierda y agrupar a la derecha `Copiar de`, `Comentario`, `Cancelar` y `Guardar` en una sola línea. `Copiar de` abre un diálogo con el selector de planes propios y su texto de ayuda; `Comentario` abre un diálogo con el textarea de comentario opcional. Cada botón muestra un indicador visual cuando su campo tiene contenido.
+- **Configuración:** barra compacta de una sola fila con `Alumno`, `Objetivo`, `Fecha desde`, `Duración` y `Días` (`grid-cols-5`, `gap-3`, controles de altura reducida y título discreto).
+- **Área principal en dos columnas:** a la izquierda, `Movilidad` y `Core` lado a lado y debajo la barra de días con el bloque de fuerza activo; a la derecha, `Prescripción semanal` en una columna fija con `position: sticky`.
+- **Prescripción semanal:** tabla compacta de cinco columnas (`Sem`, `Series`, `Cantidad`, `RIR`, `Desc. (s)`) con filas `S1` a `S12`, inputs compactos e internos al ancho de la columna, contenedor con scroll vertical máximo y encabezado fijo.
+- Conservar nombres de campo, validaciones, mensajes de error, `aria-label` y payload del formulario.
 
 ### Fuera de alcance
 
 - Cambios de dominio, reglas de negocio, esquemas Zod, contratos HTTP, endpoints, permisos o envío del plan.
-- Modificar `BloquesCompartidos`, `DiasFuerzaEditor`, `PlanDetalle` u otras pantallas.
-- Agregar dependencias, componentes compartidos nuevos o estilos globales.
+- Optimización mobile-first; el flujo queda optimizado para escritorio de 1280 px o más, manteniendo un apilado utilizable en pantallas angostas.
+- Agregar dependencias o estilos globales.
 - Cambiar la estructura de datos de `prescripcionesSemanales` o la forma en que se copia un plan.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `interfaz-prescripcion-semanal`: presentación legible y responsive de la configuración y el editor de prescripción semanal en el constructor de plan, conservando su comportamiento y validación.
+- `interfaz-prescripcion-semanal`: presentación desktop-first del constructor de plan, incluida la cabecera con acciones secundarias, la barra de configuración y la tabla de prescripción semanal con columna fija.
 
 ### Modified Capabilities
 
@@ -30,8 +31,8 @@ Ninguna: los requisitos funcionales de la configuración y la prescripción sema
 
 ## Impact
 
-- **Código:** `src/features/planes/components/PlanBaseFields.tsx`, `src/features/planes/components/PlanBuilderForm.tsx` y `src/features/planes/components/PrescripcionesEditor.tsx`.
+- **Código:** `PlanBuilderForm.tsx`, `PlanBuilderHeader.tsx`, `PlanBaseFields.tsx`, `BloquesCompartidos.tsx`, `BloqueEjercicios.tsx` y `PrescripcionesEditor.tsx`.
 - **Contratos y API:** sin cambios; se conservan `prescripcionesSemanales` y sus campos `series`, `cantidadObjetivo`, `rir` y `segundosDeDescanso`.
-- **Dependencias:** ninguna; se reutilizan `Card`, `Input`, `FieldError` y Tailwind CSS 4.
-- **Accesibilidad:** cada semana es un `fieldset` con `legend` «Semana N»; cada campo tiene etiqueta propia y conserva su `aria-label` descriptivo y `aria-invalid`.
-- **Pruebas:** se ejecuta la suite existente del constructor; el cambio es de presentación y no altera el comportamiento observable ya cubierto.
+- **Dependencias:** ninguna; se reutilizan `Card`, `Input`, `Button`, `Dialog`, `FieldError`, `CopiaOrigenField`, `ComentarioField` y Tailwind CSS 4.
+- **Accesibilidad:** los diálogos usan el `Dialog` nativo existente; cada celda de la tabla conserva su `aria-label` descriptivo y `aria-invalid`; las acciones de la cabecera siguen siendo alcanzables por teclado.
+- **Pruebas:** se actualizan las pruebas existentes del constructor para abrir los diálogos de copia y comentario y para el nuevo rótulo `S1`/`S6` de la tabla; se ejecuta la suite completa.

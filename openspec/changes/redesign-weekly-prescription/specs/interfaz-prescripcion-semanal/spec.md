@@ -2,59 +2,99 @@
 
 ## Purpose
 
-Define cómo se presentan la configuración y el editor de prescripción semanal del constructor de plan para que sus valores sean legibles en móvil y escritorio, conservando el comportamiento y la validación de HU 1 y RN-01 a RN-07.
+Define la presentación desktop-first del constructor de plan («Nuevo plan») para que configuración, ejercicios y prescripción semanal entren completos en una pantalla de escritorio, conservando el comportamiento y la validación de HU 1 y RN-01 a RN-07.
 
 ## ADDED Requirements
 
-### Requirement: Configuración en barra horizontal
+### Requirement: Acciones secundarias en la cabecera
 
-En el constructor de plan, la sección «Configuración» SHALL mostrarse como una barra horizontal de ancho completo arriba de la sección de ejercicios. Sus campos MUST distribuirse en grilla adaptable: varias columnas en escritorio y hasta dos columnas en móvil.
+La cabecera SHALL mantener «← Nuevo plan» a la izquierda y agrupar a la derecha los botones `Copiar de`, `Comentario`, `Cancelar` y `Guardar` en una sola línea. `Copiar de` MUST abrir un diálogo con el selector de planes propios y su texto de ayuda; `Comentario` MUST abrir un diálogo con el textarea de «Comentario (opcional)». Cada botón MUST mostrar un indicador visual cuando su campo tenga contenido.
 
-#### Scenario: Constructor en escritorio
+#### Scenario: Abrir y usar Copiar de
 
-- **GIVEN** un profesor con el constructor de plan abierto en escritorio
+- **GIVEN** un profesor en «Nuevo plan» con planes propios disponibles
+- **WHEN** pulsa `Copiar de` y elige un plan en el diálogo
+- **THEN** el formulario precarga la estructura y las prescripciones del plan elegido
+- **AND** el diálogo se cierra y el botón `Copiar de` muestra un indicador visual
+
+#### Scenario: Abrir y usar Comentario
+
+- **GIVEN** un profesor en «Nuevo plan»
+- **WHEN** pulsa `Comentario`, escribe un texto y cierra el diálogo
+- **THEN** el texto permanece en el formulario y se envía al guardar
+- **AND** el botón `Comentario` muestra un indicador visual mientras haya contenido
+
+#### Scenario: Cancelar y Guardar
+
+- **WHEN** el profesor recorre la cabecera por teclado
+- **THEN** alcanza `Cancelar` y `Guardar` al final de la fila de acciones
+- **AND** `Guardar` conserva su comportamiento de envío
+
+### Requirement: Configuración en una fila compacta
+
+La sección «Configuración» SHALL mostrarse arriba del área principal como una barra compacta de una sola fila en escritorio con los campos `Alumno`, `Objetivo`, `Fecha desde`, `Duración` y `Días`, distribuidos en cinco columnas con separación uniforme. Los controles MUST conservar sus etiquetas, validaciones y comportamiento.
+
+#### Scenario: Barra de configuración en escritorio
+
+- **GIVEN** un profesor con el constructor abierto en un viewport de escritorio
 - **WHEN** la pantalla se renderiza
-- **THEN** «Configuración» aparece a lo ancho del formulario, encima de los bloques de movilidad, core y días de fuerza
-- **AND** sus campos se acomodan horizontalmente en lugar de una columna lateral
+- **THEN** los cinco campos de configuración aparecen en una única fila horizontal debajo de la cabecera
+- **AND** la barra ocupa una altura reducida
 
-#### Scenario: Constructor en móvil
+#### Scenario: Validación de configuración
 
-- **GIVEN** un profesor con el constructor de plan abierto en móvil
-- **WHEN** recorre el formulario
-- **THEN** «Configuración» aparece primero, con sus campos apilados en hasta dos columnas legibles
-- **AND** los ejercicios se muestran debajo
+- **GIVEN** el formulario incompleto
+- **WHEN** el profesor intenta guardar
+- **THEN** se muestran los mismos mensajes de validación que antes por campo
 
-### Requirement: Una fila legible por semana
+### Requirement: Área principal en dos columnas
 
-La sección «Prescripción semanal» SHALL mostrarse debajo de la sección de ejercicios y presentar una fila por cada semana del plan, identificada con «Semana N» en orden creciente. En cada fila, los cuatro campos Series, Cantidad, RIR y Descanso (s) MUST acomodarse horizontalmente a lo ancho de la fila, cada uno con etiqueta visible y un input numérico editable.
+Debajo de la configuración, el constructor SHALL dividir el espacio en dos columnas alineadas arriba: a la izquierda, `Movilidad` y `Core` lado a lado y debajo la barra de días con el bloque de fuerza activo; a la derecha, `Prescripción semanal` con ancho fijo y posición fija al hacer scroll (`sticky`).
+
+#### Scenario: Movilidad y Core lado a lado
+
+- **GIVEN** el constructor en escritorio
+- **WHEN** se muestra la columna izquierda
+- **THEN** `Movilidad` y `Core` aparecen en dos columnas dentro de la misma fila
+- **AND** la barra de días y el bloque `Fuerza · Día X` ocupan todo el ancho debajo
+
+#### Scenario: Columna derecha fija
+
+- **GIVEN** el constructor con contenido que excede el alto de la pantalla
+- **WHEN** el profesor hace scroll en la página
+- **THEN** la tarjeta de prescripción semanal permanece visible en la columna derecha
+
+### Requirement: Tabla compacta de prescripción semanal
+
+La sección «Prescripción semanal» SHALL mostrar el título, el subtítulo «Igual para todos los ejercicios.» y una tabla compacta con las columnas `Sem`, `Series`, `Cantidad`, `RIR` y `Desc. (s)`. Cada semana MUST ocupar una fila identificada como `S1` a `S12` y cada celda editable MUST contener un input numérico compacto. La tabla MUST envolverse en un contenedor con altura máxima y scroll vertical, manteniendo el encabezado fijo al desplazarse.
 
 #### Scenario: Semanas de la prescripción
 
 - **GIVEN** un plan de seis semanas
 - **WHEN** se muestra la prescripción semanal
-- **THEN** aparecen seis filas identificadas desde «Semana 1» hasta «Semana 6»
-- **AND** cada fila muestra los cuatro campos con sus valores actuales a lo ancho
+- **THEN** aparecen seis filas identificadas desde `S1` hasta `S6`
+- **AND** cada fila muestra los cuatro campos con sus valores actuales
 
-#### Scenario: Acomodo adaptable
+#### Scenario: Cambio de duración
 
-- **GIVEN** el constructor abierto en un ancho de escritorio
-- **WHEN** se muestran las filas de semana
-- **THEN** la etiqueta de semana y los cuatro campos comparten la misma fila
-- **AND** en pantallas angostas los cuatro campos se distribuyen en dos columnas dentro de la fila
+- **GIVEN** un plan con prescripción semanal visible
+- **WHEN** el profesor cambia `Duración` de 4 a 12 semanas
+- **THEN** la tabla muestra las filas `S1` a `S12` dentro de la columna derecha
+- **AND** la tabla se desplaza internamente sin ensanchar la página ni empujar las otras secciones
 
 ### Requirement: Conservar el comportamiento del formulario
 
-La configuración y la prescripción semanal SHALL conservar los nombres de campo, la edición de valores, la validación y los mensajes de error existentes. Cada input de prescripción MUST mantener su nombre accesible descriptivo (`Series de la semana N`, `Cantidad objetivo de la semana N`, `RIR de la semana N`, `Descanso de la semana N`) y MUST marcar `aria-invalid` cuando corresponde.
+La cabecera, la configuración y la prescripción semanal SHALL conservar los nombres de campo, la edición de valores, la validación y los mensajes de error existentes. Cada input de prescripción MUST mantener su nombre accesible descriptivo (`Series de la semana N`, `Cantidad objetivo de la semana N`, `RIR de la semana N`, `Descanso de la semana N`) y MUST marcar `aria-invalid` cuando corresponde.
 
 #### Scenario: Editar valores y enviar
 
-- **GIVEN** una prescripción semanal válida
+- **GIVEN** una prescripción semanal válida y un comentario cargado
 - **WHEN** el profesor modifica series, cantidad objetivo, RIR o descanso y envía el plan
-- **THEN** el plan se envía con los valores editados
+- **THEN** el plan se envía con los valores editados y el comentario
 
 #### Scenario: Valor inválido
 
 - **GIVEN** el profesor ingresa un valor fuera de rango en un campo de una semana
 - **WHEN** intenta enviar el plan
-- **THEN** la fila de esa semana muestra el mensaje de validación del campo
+- **THEN** la celda de esa semana muestra el mensaje de validación del campo
 - **AND** el campo queda marcado como inválido para lectores de pantalla

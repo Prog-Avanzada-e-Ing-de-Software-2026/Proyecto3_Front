@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useCreatePlan } from '../hooks/useCreatePlan';
 import { useUpdatePlan } from '../hooks/useUpdatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
@@ -74,6 +75,8 @@ const detalleCopia6Semanas: PlanDetalle = {
 let mutateAsync: ReturnType<
   typeof vi.fn<(body: CrearPlanRequest) => Promise<{ numeroPlan: number }>>
 >;
+
+mockNativeDialog();
 
 beforeEach(() => {
   vi.mocked(useObjetivosPlan).mockReturnValue({
@@ -165,11 +168,18 @@ describe('PlanBuilderForm con copia', () => {
 
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
     expect(screen.getByLabelText('Fecha desde')).toHaveValue('');
+
+    await user.click(screen.getByRole('button', { name: 'Copiar de' }));
     expect(screen.getAllByText(/Plan #3 · Fuerza/).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+
+    await user.click(screen.getByRole('button', { name: 'Comentario' }));
     expect(screen.getByLabelText('Comentario (opcional)')).toHaveValue(
       'Plan base',
     );
-    expect(screen.getByText('Semana 1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+
+    expect(screen.getByText('S1')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
       target: { value: '2027-01-01' },
@@ -197,7 +207,7 @@ describe('PlanBuilderForm con copia', () => {
     const user = userEvent.setup();
     renderizar(9);
 
-    expect(await screen.findByText('Semana 6')).toBeInTheDocument();
+    expect(await screen.findByText('S6')).toBeInTheDocument();
     expect(screen.getByLabelText('Series de la semana 5')).toHaveValue(5);
     expect(
       screen.getByLabelText('Cantidad objetivo de la semana 5'),
@@ -276,6 +286,7 @@ describe('PlanBuilderForm con copia', () => {
     expect(
       screen.queryByText('No se pudo cargar el plan de origen'),
     ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copiar de' }));
     expect(
       screen.getByRole('combobox', { name: 'Copiar de' }),
     ).toBeInTheDocument();
@@ -293,12 +304,14 @@ describe('PlanBuilderForm con copia', () => {
     const user = userEvent.setup();
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Copiar de' }));
     await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
     await user.click(
       await screen.findByRole('option', { name: '— desde cero —' }),
     );
     expect(screen.queryByText('Movilidad de cadera')).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Copiar de' }));
     await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
     await user.click(await screen.findByRole('option', { name: /Plan #3/ }));
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();

@@ -200,9 +200,11 @@ describe('PlanBuilderForm', () => {
     renderizar();
     await completarFormulario(user);
 
+    await user.click(screen.getByRole('button', { name: 'Comentario' }));
     fireEvent.change(screen.getByLabelText('Comentario (opcional)'), {
       target: { value: '  foco en técnica  ' },
     });
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
     expect(mutateAsync).toHaveBeenCalledWith(
@@ -259,7 +261,7 @@ describe('PlanBuilderForm', () => {
     await user.click(screen.getByRole('combobox', { name: 'Duración' }));
     await user.click(await screen.findByRole('option', { name: '6 semanas' }));
 
-    expect(await screen.findByText('Semana 6')).toBeInTheDocument();
+    expect(await screen.findByText('S6')).toBeInTheDocument();
   });
 
   it('permite recorrer el encabezado del formulario por teclado', async () => {
@@ -270,6 +272,15 @@ describe('PlanBuilderForm', () => {
     expect(
       screen.getByRole('link', { name: 'Volver a mis alumnos' }),
     ).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Copiar de' })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Comentario' })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveFocus();
 
     await user.tab();
     expect(screen.getByRole('button', { name: 'Guardar' })).toHaveFocus();

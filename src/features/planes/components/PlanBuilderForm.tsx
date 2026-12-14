@@ -162,7 +162,7 @@ export function PlanBuilderForm({
   return (
     <FormProvider {...form}>
       <form
-        className="grid gap-6"
+        className="grid gap-4"
         noValidate
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
@@ -171,6 +171,11 @@ export function PlanBuilderForm({
           cargandoCopia={cargandoCopia}
           onCancel={onCancel}
           titulo={modoEdicion ? 'Modificar plan' : 'Nuevo plan'}
+          planes={planes}
+          copiaPlanId={copiaPlanId}
+          copia={copia}
+          onCopiaChange={cambiarCopia}
+          modoEdicion={modoEdicion}
         />
 
         <PlanBuilderMessages
@@ -186,56 +191,54 @@ export function PlanBuilderForm({
         <PlanBaseFields
           alumno={alumno}
           alumnos={alumnos}
-          planes={planes}
           diasCount={diasActual.length}
           onDiasChange={cambiarCantidadDias}
-          copiaPlanId={copiaPlanId}
-          onCopiaChange={cambiarCopia}
-          copia={copia}
           modoEdicion={modoEdicion}
         />
 
-        <div className="grid content-start gap-4">
-          <BloquesCompartidos
-            movilidad={movilidadActual}
-            core={coreActual}
-            dias={diasActual}
-            onAgregarMovilidad={agregarMovilidad}
-            onQuitarMovilidad={(indice) => movilidad.remove(indice)}
-            onMoverMovilidad={(desde, hasta) => movilidad.move(desde, hasta)}
-            onAgregarCore={agregarCore}
-            onQuitarCore={(indice) => core.remove(indice)}
-            onMoverCore={(desde, hasta) => core.move(desde, hasta)}
-            duplicado={duplicado}
-            errorMovilidad={errors.movilidad?.message}
-            errorCore={errors.core?.message}
-          />
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="grid content-start gap-4">
+            <BloquesCompartidos
+              movilidad={movilidadActual}
+              core={coreActual}
+              dias={diasActual}
+              onAgregarMovilidad={agregarMovilidad}
+              onQuitarMovilidad={(indice) => movilidad.remove(indice)}
+              onMoverMovilidad={(desde, hasta) => movilidad.move(desde, hasta)}
+              onAgregarCore={agregarCore}
+              onQuitarCore={(indice) => core.remove(indice)}
+              onMoverCore={(desde, hasta) => core.move(desde, hasta)}
+              duplicado={duplicado}
+              errorMovilidad={errors.movilidad?.message}
+              errorCore={errors.core?.message}
+            />
 
-          <DiasFuerzaEditor
-            dias={diasActual.map((dia, indice) => ({
-              id: dias.fields[indice]?.key ?? String(indice),
-              fuerza: dia.fuerza,
-            }))}
-            indiceActivo={diaActivo}
-            onActivar={(indice) => setDiaActivo(indice)}
-            onAgregarDia={agregarDia}
-            onMoverDia={(desde, hasta) => {
-              dias.move(desde, hasta);
-              setDiaActivo(hasta);
-            }}
-            movilidad={movilidadActual}
-            core={coreActual}
-            onAgregarEjercicio={agregarEjercicioAlDia}
-            onQuitarEjercicio={quitarEjercicioDelDia}
-            onMoverEjercicio={moverEjercicioDelDia}
-            errorGeneral={errors.dias?.message}
-            erroresPorDia={diasActual.map(
-              (_, indice) => errors.dias?.[indice]?.fuerza?.message,
-            )}
-          />
+            <DiasFuerzaEditor
+              dias={diasActual.map((dia, indice) => ({
+                id: dias.fields[indice]?.key ?? String(indice),
+                fuerza: dia.fuerza,
+              }))}
+              indiceActivo={diaActivo}
+              onActivar={(indice) => setDiaActivo(indice)}
+              onAgregarDia={agregarDia}
+              onMoverDia={(desde, hasta) => {
+                dias.move(desde, hasta);
+                setDiaActivo(hasta);
+              }}
+              movilidad={movilidadActual}
+              core={coreActual}
+              onAgregarEjercicio={agregarEjercicioAlDia}
+              onQuitarEjercicio={quitarEjercicioDelDia}
+              onMoverEjercicio={moverEjercicioDelDia}
+              errorGeneral={errors.dias?.message}
+              erroresPorDia={diasActual.map(
+                (_, indice) => errors.dias?.[indice]?.fuerza?.message,
+              )}
+            />
+          </div>
+
+          <PrescripcionesEditor fields={prescripciones.fields} />
         </div>
-
-        <PrescripcionesEditor fields={prescripciones.fields} />
 
         <output className="sr-only">{isPending && 'Guardando plan…'}</output>
       </form>

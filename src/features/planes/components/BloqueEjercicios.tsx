@@ -33,10 +33,10 @@ export function BloqueEjercicios({
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <fieldset className="grid gap-3 rounded-2xl border border-line bg-surface p-4">
+    <fieldset className="grid gap-2 rounded-2xl border border-line bg-surface p-3">
       <legend className="sr-only">{titulo}</legend>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-lg font-semibold">
+        <h3 className="flex items-center gap-2 text-base font-semibold">
           {titulo}
           {badge && <Badge variant="secondary">{badge}</Badge>}
         </h3>
@@ -59,11 +59,11 @@ export function BloqueEjercicios({
       {descripcion && <p className="text-sm text-muted">{descripcion}</p>}
 
       {ejercicios.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line px-3 py-4 text-sm text-muted">
+        <p className="rounded-xl border border-dashed border-line px-3 py-2.5 text-sm text-muted">
           Todavía no agregaste ejercicios.
         </p>
       ) : (
-        <ol className="grid gap-2">
+        <ol className="grid gap-1.5">
           {ejercicios.map((ejercicio, indice) => (
             /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions -- el arrastre es una mejora de puntero; el menú ofrece mover arriba/abajo como alternativa accesible. */
             <li
@@ -87,15 +87,15 @@ export function BloqueEjercicios({
                   onMover(desde, indice);
                 }
               }}
-              className="flex cursor-grab items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2"
+              className="flex cursor-grab items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-1.5"
             >
-              <span className="flex min-w-0 items-center gap-3">
+              <span className="flex min-w-0 items-center gap-2">
                 <span className="w-4 text-sm text-muted">{indice + 1}</span>
                 {ejercicio.foto && (
                   <img
                     src={ejercicio.foto}
                     alt=""
-                    className="size-8 rounded-lg object-cover"
+                    className="size-7 rounded-lg object-cover"
                   />
                 )}
                 <span className="truncate text-sm font-medium">
@@ -112,7 +112,7 @@ export function BloqueEjercicios({
                   variant="ghost"
                   size="icon"
                   aria-label={`Quitar ${ejercicio.nombre}`}
-                  className="text-red-400 hover:bg-red-400/10 hover:text-red-300"
+                  className="size-8 text-red-400 hover:bg-red-400/10 hover:text-red-300"
                   onClick={() => onQuitar(indice)}
                 >
                   <Trash2 aria-hidden="true" />

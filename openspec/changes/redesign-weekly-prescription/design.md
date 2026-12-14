@@ -2,32 +2,38 @@
 
 ## Contexto
 
-`PlanBuilderForm` ubicaba `PlanBaseFields` en una columna lateral de `280px` y `PrescripcionesEditor` en una tercera columna de `320px` con una tabla de cinco columnas. Los campos numéricos quedaban comprimidos y el formulario ocupaba tres columnas con poco ancho útil para leer valores.
+El constructor de plan distribuía configuración y prescripción semanal en columnas laterales y usaba tarjetas por semana para la prescripción. En 1920x1080 la prescripción no siempre entraba en la vista y las acciones de copia y comentario ocupaban espacio dentro de la configuración.
 
 ## Decisión
 
-1. **Configuración como barra:** `PlanBaseFields` se renderiza a ancho completo encima del bloque de ejercicios. Su grilla interna pasa de una columna estrecha a `md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5`; Comentario y Copia de origen ocupan dos columnas para conservar su legibilidad.
-2. **Ejercicios debajo:** `BloquesCompartidos` y `DiasFuerzaEditor` quedan en una columna de ancho completo debajo de la configuración.
-3. **Prescripción con una fila por semana:** `PrescripcionesEditor` debajo de los ejercicios muestra un `fieldset` por semana con `legend` «Semana N». En escritorio cada fila usa `md:grid-cols-4` para repartir los cuatro campos a lo ancho. En móvil los campos se reparten en dos columnas.
-4. **Formulario intacto:** se conservan `register` con los mismos paths (`prescripcionesSemanales.{indice}.{campo}`), `valueAsNumber`, validaciones de Zod, `FieldError` y los `aria-label` que usan los tests existentes. Los campos se extraen a un componente local `CampoPrescripcion` para no repetir markup.
+1. **Cabecera con diálogos:** `PlanBuilderHeader` conserva el volver y el título a la izquierda. A la derecha agrupa `Copiar de`, `Comentario`, `Cancelar` y `Guardar`. `Copiar de` y `Comentario` abren el `Dialog` nativo compartido con `CopiaOrigenField` y `ComentarioField`, reutilizando el `useFormContext` del formulario. El header observa el valor de `comentario` con `useWatch` y recibe `copiaPlanId` para mostrar un punto lima cuando hay contenido.
+2. **Configuración en barra:** `PlanBaseFields` quitó `Comentario` y `Copiar de`; queda un `Card` compacto (`px-4 py-3`) con un `h2` accesible solo para lectores y una grilla `grid-cols-2 lg:grid-cols-5 gap-3`. Los SelectTrigger e Input usan altura `h-9` y las etiquetas quedan a `gap-1.5` para que la barra mida menos de 95 px.
+3. **Dos columnas:** `PlanBuilderForm` usa `xl:grid-cols-[minmax(0,1fr)_420px] items-start gap-4`. La columna izquierda apila `BloquesCompartidos` (con `md:grid-cols-2 gap-3` para Movilidad y Core) y `DiasFuerzaEditor`. La derecha contiene `PrescripcionesEditor` con `xl:sticky xl:top-4`.
+4. **Tabla de prescripción:** `PrescripcionesEditor` reemplaza las tarjetas por una tabla semántica `table-fixed` de cinco columnas (`Sem`, `Series`, `Cantidad`, `RIR`, `Desc. (s)`), filas `S1`..`S12`, inputs `h-8` con `aria-label` por semana y errores bajo la celda. El contenedor tiene `max-h-[calc(100vh-260px)] overflow-auto` y `thead` con `sticky top-0 bg-surface` para mantener la cabecera visible.
+5. **Compactación de bloques:** `BloqueEjercicios` reduce paddings (`p-3`), altura de filas, foto (`size-7`) y botón de quitar (`size-8`), preservando drag and drop, botones y nombres accesibles.
 
 ## Alternativas descartadas
 
-- **Mantener la columna lateral de configuración:** deja poco ancho para el editor de ejercicios y no cumple el reacomodo pedido.
-- **Volver a una tabla de prescripción:** con cinco columnas los inputs quedan apretados; filas con cuatro campos repartidos a lo ancho conservan legibilidad.
-- **Duplicar markup para móvil y escritorio:** dos inputs con el mismo `name` compiten en react-hook-form; se descarta.
+- **Mantener popovers propios:** el repo ya tiene un `Dialog` accesible con manejo de foco; se reutiliza en lugar de introducir un componente nuevo.
+- **Mantener la tabla con tarjetas por semana:** consume más altura y no entra cómodamente junto al resto en 1080p.
+- **Fijar la tabla con `overflow-y` en la página completa:** la columna derecha sticky y el scroll interno acotado mantienen el resto del formulario visible.
 
 ## Archivos afectados
 
-- `src/features/planes/components/PlanBaseFields.tsx`: grilla horizontal adaptable de la configuración.
-- `src/features/planes/components/PlanBuilderForm.tsx`: configuración arriba de ejercicios; prescripción debajo.
-- `src/features/planes/components/PrescripcionesEditor.tsx`: una fila por semana con los cuatro campos a lo ancho.
+- `src/features/planes/components/PlanBuilderHeader.tsx`
+- `src/features/planes/components/PlanBaseFields.tsx`
+- `src/features/planes/components/PlanBuilderForm.tsx`
+- `src/features/planes/components/BloquesCompartidos.tsx`
+- `src/features/planes/components/BloqueEjercicios.tsx`
+- `src/features/planes/components/PrescripcionesEditor.tsx`
+- pruebas del constructor en `PlanBuilderForm.test.tsx` y `PlanBuilderForm.copia.test.tsx`
 
 ## Riesgos
 
-- **Pérdida de accesibilidad o de nombres usados por tests:** se conservan `aria-label`, `FieldError`, agrupación por semana y el orden de tabulación; se verifica con la suite existente.
-- **Regresión en móvil:** configuración y filas de prescripción usan hasta dos columnas en pantallas angostas; se revisa que no haya recortes ni scroll horizontal.
+- **Campos ocultos en diálogos y pruebas existentes:** las pruebas se actualizaron para abrir `Copiar de` y `Comentario`; el estado sigue en react-hook-form y persiste al cerrar.
+- **Estabilidad de la tabla en columnas angostas:** `table-fixed` con `colgroup` evita que los inputs ensanchen la tabla y generen scroll horizontal en escritorio.
+- **Cabecera en modo edición:** `Copiar de` solo se ofrece en alta, igual que antes.
 
 ## Estrategia de pruebas
 
-El cambio es de presentación y no altera el comportamiento del formulario. Se ejecutan `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` y `yarn build`, y se verifica que las pruebas existentes de edición y copia de prescripciones siguen pasando.
+Se actualizan las pruebas de constructor para el nuevo recorrido de cabecera, la apertura de los diálogos y los rótulos `S1`/`S6`. Se ejecutan `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` y `yarn build`.
