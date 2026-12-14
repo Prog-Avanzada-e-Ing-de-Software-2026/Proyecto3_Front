@@ -51,7 +51,10 @@ export function PlanBuilderForm({
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
     defaultValues: modoEdicion
-      ? valoresDesdePlan(initialPlan, { modoEdicion: true })
+      ? valoresDesdePlan(initialPlan, {
+          modoEdicion: true,
+          alumnoId: initialPlan.alumno.id,
+        })
       : valoresIniciales(alumno.id),
   });
   const {

@@ -27,7 +27,11 @@ export function usePlanCopia({
       return;
     }
     if (!consulta.data || aplicada.current === copiaPlanId) return;
-    form.reset(valoresDesdePlan(consulta.data));
+    form.reset(
+      valoresDesdePlan(consulta.data, {
+        alumnoId: form.getValues('alumnoId'),
+      }),
+    );
     setDiaActivo(0);
     aplicada.current = copiaPlanId;
   }, [copiaPlanId, consulta.data, form, setDiaActivo]);

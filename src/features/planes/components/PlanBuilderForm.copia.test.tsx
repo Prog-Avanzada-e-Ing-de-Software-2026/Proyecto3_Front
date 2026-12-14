@@ -197,6 +197,55 @@ describe('PlanBuilderForm con copia', () => {
     expect(body).not.toHaveProperty('copiaPlanId');
   });
 
+  it('conserva el alumno elegido al copiar un plan de otro alumno', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: {
+        ...detalleCopia,
+        alumno: { id: 99, nombre: 'Alumno del origen' },
+      },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          alumnos={[
+            { id: 20, nombre: 'Alumno Uno' },
+            { id: 21, nombre: 'Alumno Dos' },
+          ]}
+          planes={[origenListado]}
+        />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Alumno' }));
+    await user.click(await screen.findByRole('option', { name: 'Alumno Dos' }));
+    await user.click(screen.getByRole('button', { name: 'Copiar de' }));
+    const dialogoCopia = screen.getByRole('dialog', { name: 'Copiar de' });
+    await user.click(
+      within(dialogoCopia).getByRole('combobox', { name: 'Copiar de' }),
+    );
+    await user.click(
+      await within(dialogoCopia).findByRole('option', { name: /Plan #3/ }),
+    );
+
+    expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Alumno' })).toHaveTextContent(
+      'Alumno Dos',
+    );
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2027-01-01' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ alumnoId: 21 }),
+    );
+  });
+
   it('conserva las prescripciones de un origen de 6 semanas', async () => {
     vi.mocked(usePlanById).mockReturnValue({
       data: detalleCopia6Semanas,
