@@ -305,15 +305,27 @@ describe('PlanBuilderForm con copia', () => {
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Copiar de' }));
-    await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
+    const dialogoCopia = screen.getByRole('dialog', { name: 'Copiar de' });
     await user.click(
-      await screen.findByRole('option', { name: '— desde cero —' }),
+      within(dialogoCopia).getByRole('combobox', { name: 'Copiar de' }),
+    );
+    await user.click(
+      await within(dialogoCopia).findByRole('option', {
+        name: '— desde cero —',
+      }),
     );
     expect(screen.queryByText('Movilidad de cadera')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Copiar de' }));
-    await user.click(screen.getByRole('combobox', { name: 'Copiar de' }));
-    await user.click(await screen.findByRole('option', { name: /Plan #3/ }));
+    const dialogoCopiaNuevo = screen.getByRole('dialog', {
+      name: 'Copiar de',
+    });
+    await user.click(
+      within(dialogoCopiaNuevo).getByRole('combobox', { name: 'Copiar de' }),
+    );
+    await user.click(
+      await within(dialogoCopiaNuevo).findByRole('option', { name: /Plan #3/ }),
+    );
     expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
   });
 });

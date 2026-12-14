@@ -37,6 +37,8 @@ export function PlanBuilderHeader({
   const { control } = useFormContext<PlanFormValues>();
   const comentario = useWatch({ control, name: 'comentario' });
   const [dialogo, setDialogo] = useState<DialogoAbierto>(null);
+  const [copiaDialogElement, setCopiaDialogElement] =
+    useState<HTMLDialogElement | null>(null);
   const tieneCopia = copiaPlanId !== undefined;
   const tieneComentario = Boolean(comentario?.trim());
 
@@ -137,11 +139,16 @@ export function PlanBuilderHeader({
       </div>
 
       {dialogo === 'copia' && onCopiaChange && (
-        <Dialog title="Copiar de" onClose={() => setDialogo(null)}>
+        <Dialog
+          title="Copiar de"
+          onClose={() => setDialogo(null)}
+          onDialogElement={setCopiaDialogElement}
+        >
           <CopiaOrigenField
             planes={planes}
             copiaPlanId={copiaPlanId}
             copia={copia}
+            portalContainer={copiaDialogElement}
             onChange={(id) => {
               onCopiaChange(id);
               setDialogo(null);

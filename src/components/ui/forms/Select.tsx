@@ -79,10 +79,14 @@ export function SelectContent({
   className,
   position = 'popper',
   sideOffset = 4,
+  container,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Content>) {
+}: ComponentProps<typeof SelectPrimitive.Content> & {
+  /** Contenedor del portal; por defecto Radix usa `document.body`. */
+  container?: HTMLElement | null;
+}) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Content
         data-slot="select-content"
         position={position}
