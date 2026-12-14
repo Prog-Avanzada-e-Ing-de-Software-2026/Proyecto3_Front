@@ -55,7 +55,7 @@ export function PlanBaseFields({
   return (
     <Card className="p-4">
       <h2 className="text-lg font-semibold">Configuración</h2>
-      <div className="mt-4 grid gap-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
         <Field data-invalid={Boolean(errors.alumnoId)}>
           <FieldLabel htmlFor="plan-alumno">Alumno</FieldLabel>
           <Controller
@@ -214,15 +214,19 @@ export function PlanBaseFields({
           </Select>
         </Field>
 
-        <ComentarioField />
+        <div className="md:col-span-2">
+          <ComentarioField />
+        </div>
 
         {!modoEdicion && (
-          <CopiaOrigenField
-            planes={planes}
-            copiaPlanId={copiaPlanId}
-            copia={copia}
-            onChange={onCopiaChange}
-          />
+          <div className="md:col-span-2">
+            <CopiaOrigenField
+              planes={planes}
+              copiaPlanId={copiaPlanId}
+              copia={copia}
+              onChange={onCopiaChange}
+            />
+          </div>
         )}
       </div>
     </Card>

@@ -259,7 +259,7 @@ describe('PlanBuilderForm', () => {
     await user.click(screen.getByRole('combobox', { name: 'Duración' }));
     await user.click(await screen.findByRole('option', { name: '6 semanas' }));
 
-    expect(await screen.findByText('Sem 6')).toBeInTheDocument();
+    expect(await screen.findByText('Semana 6')).toBeInTheDocument();
   });
 
   it('permite recorrer el encabezado del formulario por teclado', async () => {

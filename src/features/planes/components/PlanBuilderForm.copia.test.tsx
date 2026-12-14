@@ -169,7 +169,7 @@ describe('PlanBuilderForm con copia', () => {
     expect(screen.getByLabelText('Comentario (opcional)')).toHaveValue(
       'Plan base',
     );
-    expect(screen.getByText('Sem 1')).toBeInTheDocument();
+    expect(screen.getByText('Semana 1')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
       target: { value: '2027-01-01' },
@@ -197,7 +197,7 @@ describe('PlanBuilderForm con copia', () => {
     const user = userEvent.setup();
     renderizar(9);
 
-    expect(await screen.findByText('Sem 6')).toBeInTheDocument();
+    expect(await screen.findByText('Semana 6')).toBeInTheDocument();
     expect(screen.getByLabelText('Series de la semana 5')).toHaveValue(5);
     expect(
       screen.getByLabelText('Cantidad objetivo de la semana 5'),
