@@ -5,6 +5,7 @@ import { Table } from '../../../components/ui/Table';
 import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
 import type { AlumnoNomina } from '../types';
 import { AlumnoEstadoAction } from './AlumnoEstadoAction';
+import { AlumnoObservaciones } from './AlumnoObservaciones';
 
 interface AlumnosTableProps {
   alumnos: AlumnoNomina[];
@@ -59,9 +60,13 @@ export function AlumnosTable({
               {alumno.email}
             </span>,
             observaciones ? (
-              <span key="observaciones" className="block max-w-56 break-words">
-                {observaciones}
-              </span>
+              <AlumnoObservaciones
+                key="observaciones"
+                observaciones={alumno.observaciones}
+                variant="dialog"
+                nombreAlumno={alumno.nombre}
+                className="max-w-56"
+              />
             ) : (
               <span key="observaciones" className="text-muted">
                 Sin observaciones
