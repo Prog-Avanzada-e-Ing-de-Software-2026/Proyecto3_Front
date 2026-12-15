@@ -27,6 +27,7 @@ const pageSizes = [10, 25, 50, 100];
 
 export function AlumnosPage() {
   const [nombre, setNombre] = useState('');
+  const [nombreAplicado, setNombreAplicado] = useState('');
   const [activo, setActivo] = useState<'true' | 'false' | ''>('');
   const [conProfesor, setConProfesor] = useState<'true' | 'false' | ''>('');
   const [form, setForm] = useState<{ alumno?: AlumnoNomina } | null>(null);
@@ -42,7 +43,7 @@ export function AlumnosPage() {
     useAlumnosNomina({
       page,
       limit,
-      ...(nombre.trim() ? { nombre: nombre.trim() } : {}),
+      ...(nombreAplicado ? { nombre: nombreAplicado } : {}),
       ...(activo ? { activo } : {}),
       ...(conProfesor ? { conProfesor } : {}),
     });
@@ -52,10 +53,11 @@ export function AlumnosPage() {
     if (data && !isPlaceholderData && page > lastPage) goToPage(lastPage);
   }, [data, isPlaceholderData, page, lastPage, goToPage]);
 
-  const hayFiltros = Boolean(nombre.trim() || activo || conProfesor);
+  const hayFiltros = Boolean(nombreAplicado || activo || conProfesor);
 
   function limpiarFiltros() {
     setNombre('');
+    setNombreAplicado('');
     setActivo('');
     setConProfesor('');
     resetPagination();
@@ -79,8 +81,9 @@ export function AlumnosPage() {
         nombre={nombre}
         activo={activo}
         conProfesor={conProfesor}
-        onNombreChange={(value) => {
-          setNombre(value);
+        onNombreChange={setNombre}
+        onNombreSubmit={(value) => {
+          setNombreAplicado(value);
           resetPagination();
         }}
         onActivoChange={(value) => {

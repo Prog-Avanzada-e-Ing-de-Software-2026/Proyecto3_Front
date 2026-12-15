@@ -15,6 +15,7 @@ interface AlumnosFiltersProps {
   activo: FiltroEstadoAlumno;
   conProfesor: FiltroEstadoAlumno;
   onNombreChange: (nombre: string) => void;
+  onNombreSubmit: (nombre: string) => void;
   onActivoChange: (activo: FiltroEstadoAlumno) => void;
   onConProfesorChange: (conProfesor: FiltroEstadoAlumno) => void;
 }
@@ -24,6 +25,7 @@ export function AlumnosFilters({
   activo,
   conProfesor,
   onNombreChange,
+  onNombreSubmit,
   onActivoChange,
   onConProfesorChange,
 }: AlumnosFiltersProps) {
@@ -34,8 +36,14 @@ export function AlumnosFilters({
         <Input
           id="alumnos-nombre"
           type="search"
+          enterKeyHint="search"
           value={nombre}
           onChange={(event) => onNombreChange(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            onNombreSubmit(event.currentTarget.value.trim());
+          }}
         />
       </Field>
       <Field>
