@@ -14,21 +14,18 @@ export function AlumnoRows({ alumnos, onAbrir }: AlumnoRowsProps) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {alumnos.map((alumno) => (
-        <li key={alumno.id}>
+        <li key={alumno.id} className="relative focus-within:z-20">
           <Card className="p-0">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="flex min-w-0 flex-wrap items-center gap-2">
-                  <span className="font-medium">{alumno.nombre}</span>
-                  <Badge variant={alumno.activo ? 'default' : 'outline'}>
-                    {alumno.activo ? 'Activo' : 'Inactivo'}
-                  </Badge>
-                </span>
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span className="font-medium">{alumno.nombre}</span>
+                <Badge variant={alumno.activo ? 'default' : 'outline'}>
+                  {alumno.activo ? 'Activo' : 'Inactivo'}
+                </Badge>
                 <AlumnoObservaciones
                   observaciones={alumno.observaciones}
-                  variant="inline"
+                  variant="button-dialog"
                   nombreAlumno={alumno.nombre}
-                  className="text-sm text-muted"
                 />
               </span>
               <Button type="button" size="sm" onClick={() => onAbrir(alumno)}>

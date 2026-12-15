@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import { MisAlumnosPage } from './MisAlumnosPage';
+
+beforeAll(mockNativeDialog);
 
 vi.mock('../hooks/useAlumnosAsignados', () => ({
   useAlumnosAsignados: vi.fn<typeof useAlumnosAsignados>(),
@@ -67,6 +70,9 @@ describe('MisAlumnosPage', () => {
     expect(screen.getAllByRole('button', { name: 'Ver ficha' })).toHaveLength(
       2,
     );
+    expect(
+      screen.queryByRole('button', { name: /Ver observación/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('muestra los inactivos y envía el filtro al activarlo', async () => {
@@ -167,7 +173,7 @@ describe('MisAlumnosPage', () => {
     });
   });
 
-  it('muestra las observaciones de cada alumno', () => {
+  it('muestra Ver observación solo para alumnos con observaciones y la abre en el diálogo', async () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
@@ -178,6 +184,12 @@ describe('MisAlumnosPage', () => {
               observaciones: 'Lesión de rodilla',
               activo: true,
             },
+            {
+              id: 3,
+              nombre: 'Martín Gómez',
+              observaciones: null,
+              activo: true,
+            },
           ],
           page: 1,
           limit: 10,
@@ -185,9 +197,26 @@ describe('MisAlumnosPage', () => {
         },
       }),
     );
+    const user = userEvent.setup();
 
     renderizar();
 
-    expect(screen.getByText('Lesión de rodilla')).toBeInTheDocument();
+    expect(screen.queryByText('Lesión de rodilla')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: 'Ver observación de Martín Gómez',
+      }),
+    ).not.toBeInTheDocument();
+    const boton = screen.getByRole('button', {
+      name: 'Ver observación de Sofía Pérez',
+    });
+    expect(boton).toHaveTextContent('Ver observación');
+
+    await user.click(boton);
+
+    const dialogo = screen.getByRole('dialog', {
+      name: 'Observaciones de Sofía Pérez',
+    });
+    expect(dialogo).toHaveTextContent('Lesión de rodilla');
   });
 });
