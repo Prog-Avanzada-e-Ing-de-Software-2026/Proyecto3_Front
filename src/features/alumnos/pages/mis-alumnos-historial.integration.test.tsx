@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../../../App';
 import { api } from '../../../lib/api';
@@ -64,6 +64,9 @@ function renderMisAlumnos({
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: ['/mis-alumnos'],
+  });
   render(
     <QueryClientProvider client={client}>
       <AuthContext
@@ -80,9 +83,7 @@ function renderMisAlumnos({
           updateSession: vi.fn<() => void>(),
         }}
       >
-        <MemoryRouter initialEntries={['/mis-alumnos']}>
-          <App />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </AuthContext>
     </QueryClientProvider>,
   );

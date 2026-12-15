@@ -59,6 +59,7 @@ export function AlumnoEstadoAction({
           }
         />
       }
+      destructive={activo}
       title={label + ' a ' + alumno.nombre}
       description={
         activo

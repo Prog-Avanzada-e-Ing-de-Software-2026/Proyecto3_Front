@@ -1,7 +1,7 @@
 import { formatFechaArgentina } from '../../lib/formatFechaArgentina';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { api } from '../../lib/api';
 import App from '../../App';
 import { AuthContext } from '../auth/context/AuthContext';
@@ -54,6 +54,9 @@ export function renderSeguimiento(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: [rol === 'Profesor' ? '/mis-alumnos' : '/seguimiento'],
+  });
   render(
     <QueryClientProvider client={client}>
       <AuthContext
@@ -65,13 +68,7 @@ export function renderSeguimiento(
           updateSession: vi.fn<() => void>(),
         }}
       >
-        <MemoryRouter
-          initialEntries={[
-            rol === 'Profesor' ? '/mis-alumnos' : '/seguimiento',
-          ]}
-        >
-          <App />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </AuthContext>
     </QueryClientProvider>,
   );

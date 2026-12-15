@@ -4,13 +4,21 @@ import { QueryFailure } from '../../../components/feedback/QueryFailure';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ApiError } from '../../../lib/apiError';
 import { usePlanVigente } from '../hooks/usePlanVigente';
+import { PlanAcciones } from './PlanAcciones';
 import { PlanDetalle } from './PlanDetalle';
+import type { PlanDetalle as PlanDetalleModel } from '../types';
 
 interface PlanVigenteSectionProps {
   alumnoId: number;
+  onModificar?: (plan: PlanDetalleModel) => void;
+  onEliminado?: () => void;
 }
 
-export function PlanVigenteSection({ alumnoId }: PlanVigenteSectionProps) {
+export function PlanVigenteSection({
+  alumnoId,
+  onModificar,
+  onEliminado,
+}: PlanVigenteSectionProps) {
   const vigente = usePlanVigente(alumnoId);
 
   if (vigente.isPending) {
@@ -51,8 +59,21 @@ export function PlanVigenteSection({ alumnoId }: PlanVigenteSectionProps) {
     );
   }
 
+  const hayAcciones =
+    (onModificar !== undefined && vigente.data.situacion !== 'finalizado') ||
+    onEliminado !== undefined;
+
   return (
     <section className="grid gap-4" aria-label="Detalle del plan">
+      {hayAcciones && (
+        <div className="flex justify-end">
+          <PlanAcciones
+            plan={vigente.data}
+            onModificar={onModificar}
+            onEliminado={onEliminado}
+          />
+        </div>
+      )}
       <PlanDetalle plan={vigente.data} />
     </section>
   );

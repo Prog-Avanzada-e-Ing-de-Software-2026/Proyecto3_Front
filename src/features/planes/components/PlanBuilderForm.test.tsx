@@ -332,6 +332,103 @@ describe('PlanBuilderForm', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('pide confirmación antes de cancelar con cambios sin guardar', async () => {
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2026-01-05' },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    const dialogo = await screen.findByRole('alertdialog');
+    expect(dialogo).toHaveTextContent(/se perderá/i);
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Seguir editando' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Salir y descartar' }),
+    );
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('pide confirmación antes de volver con la flecha del constructor', async () => {
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '2026-01-05' },
+    });
+
+    await user.click(
+      screen.getByRole('button', { name: 'Volver a mis alumnos' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Salir y descartar' }),
+    );
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('no pide confirmación al cancelar sin cambios', async () => {
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('no pide confirmación al salir después de guardar', async () => {
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+    await completarFormulario(user);
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/N.º 7/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('permite editar el descanso semanal y lo envía', async () => {
     const user = userEvent.setup();
     renderizar();
