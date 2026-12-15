@@ -8,40 +8,16 @@ import {
   addSentadilla,
   editor,
   finalize,
+  registroPlan,
   renderForm,
   searchCatalog,
 } from '../../../test/support/registroEntrenamiento';
-import type { PlanDetalle } from '../../planes';
 
 const sentadilla = {
   id: 9,
   nombre: 'Sentadilla',
   unidad: 'repeticiones',
   categoria: 'Fuerza',
-};
-
-const ejercicio = {
-  ejercicioId: 9,
-  nombre: 'Sentadilla',
-  orden: 1,
-  foto: null,
-};
-
-const plan: PlanDetalle = {
-  id: 1,
-  numeroPlan: 2,
-  fechaDesde: '2026-12-01',
-  fechaHasta: '2026-12-28',
-  fechaRegistro: '2026-11-30T12:00:00Z',
-  comentario: null,
-  alumno: { id: 42, nombre: 'Alumno de prueba' },
-  profesorId: 1,
-  objetivo: { id: 1, nombre: 'Fuerza' },
-  movilidad: [],
-  core: [],
-  dias: [{ id: 101, orden: 1, ejercicios: [ejercicio] }],
-  prescripcionesSemanales: [],
-  situacion: 'vigente',
 };
 
 const estocada = {
@@ -64,7 +40,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('HU 8 · Formulario de registro', () => {
   it('observa los mínimos y registra series válidas con peso cero y ausente', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ ultimaCarga: null });
-    const submit = renderForm(plan);
+    const submit = renderForm(registroPlan);
     const user = userEvent.setup();
     await user.click(finalize());
     expect(await screen.findByText(/al menos un ejercicio/)).toBeVisible();
@@ -112,15 +88,23 @@ describe('HU 8 · Formulario de registro', () => {
       })
       .mockResolvedValueOnce(page([sentadilla, estocada]))
       .mockRejectedValueOnce(new ApiError('No disponible', 503));
-    renderForm(plan);
+    renderForm(registroPlan);
     const user = userEvent.setup();
     await addSentadilla(user);
+    const carga = editor().getByRole('button', { name: 'Ver última carga' });
+    expect(carga).toHaveAttribute('aria-expanded', 'false');
+    expect(editor().queryByRole('table')).toBeNull();
+    await user.click(carga);
     expect(await editor().findByRole('table')).toHaveAccessibleName(
       'Última carga de Sentadilla',
     );
     expect(editor().getByText('3 dic 2026')).toBeVisible();
     expect(editor().getByRole('cell', { name: '11 kg' })).toBeVisible();
     expect(editor().getByRole('cell', { name: '7' })).toBeVisible();
+    await user.click(
+      editor().getByRole('button', { name: 'Ocultar última carga' }),
+    );
+    expect(editor().queryByRole('table')).toBeNull();
 
     const dialog = await searchCatalog(user, 'ta');
     expect(
@@ -137,6 +121,9 @@ describe('HU 8 · Formulario de registro', () => {
     expect(
       await selected.findByRole('img', { name: 'Foto de Estocada' }),
     ).toHaveAttribute('src', '/foto-estocada.png');
+    await user.click(
+      selected.getByRole('button', { name: 'Ver última carga' }),
+    );
     expect(await selected.findByText(/No se pudo consultar/)).toBeVisible();
     await user.type(selected.getByLabelText('Cantidad (repeticiones)'), '12');
     expect(get).toHaveBeenCalledWith(
@@ -162,9 +149,12 @@ describe('HU 8 · Formulario de registro', () => {
       .mockResolvedValueOnce({ ultimaCarga: null })
       .mockReturnValueOnce(catalog)
       .mockResolvedValueOnce(page([]));
-    renderForm(plan);
+    renderForm(registroPlan);
     const user = userEvent.setup();
     await addSentadilla(user);
+    await user.click(
+      editor().getByRole('button', { name: 'Ver última carga' }),
+    );
     expect(await editor().findByText(/Todavía no realizaste/)).toBeVisible();
     await user.type(editor().getByLabelText('Cantidad'), '9');
     const dialog = await searchCatalog(user, 'inexistente');
@@ -176,6 +166,24 @@ describe('HU 8 · Formulario de registro', () => {
       await dialog.findByText(/No se encontraron ejercicios/),
     ).toBeVisible();
     await user.click(dialog.getByRole('button', { name: 'Cerrar' }));
+    expect(editor().getByLabelText('Cantidad')).toHaveValue(9);
+  });
+
+  it('permite editar series mientras se consulta la última carga', async () => {
+    const get = vi.spyOn(api, 'get').mockReturnValue(new Promise(() => {}));
+    renderForm(registroPlan);
+    const user = userEvent.setup();
+    await addSentadilla(user);
+    expect(get).toHaveBeenCalledWith(
+      '/entrenamientos/ultima-carga/9',
+      expect.anything(),
+    );
+    expect(editor().getByText(/Consultando la última carga/)).not.toBeVisible();
+    await user.click(
+      editor().getByRole('button', { name: 'Ver última carga' }),
+    );
+    expect(editor().getByText(/Consultando la última carga/)).toBeVisible();
+    await user.type(editor().getByLabelText('Cantidad'), '9');
     expect(editor().getByLabelText('Cantidad')).toHaveValue(9);
   });
 });

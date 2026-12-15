@@ -40,16 +40,16 @@ export function RegistroEntrenamientoForm({
   canFinalize,
   onFinalize,
 }: RegistroEntrenamientoFormProps) {
-  // Vincula la etiqueta de comentario con su campo.
   const commentId = useId();
   const submitButton = useRef<HTMLButtonElement>(null);
   const formElement = useRef<HTMLFormElement>(null);
   const focusValidationError = useRef(false);
   const [confirmation, setConfirmation] =
     useState<RegistroEntrenamiento | null>(null);
-  const [isGuiaExpanded, setIsGuiaExpanded] = useState(true);
-  // Los tipos de useForm representan los valores de los campos, el contexto
-  // del validador (acá no se usa) y los valores que Zod ya convirtió para finalize.
+  // Coincide con el punto de quiebre xl de la guía lateral.
+  const [isGuiaExpanded, setIsGuiaExpanded] = useState(
+    () => window.matchMedia?.('(min-width: 80rem)').matches ?? true,
+  );
   const form = useForm<
     RegistroEntrenamientoInput,
     unknown,
@@ -69,9 +69,8 @@ export function RegistroEntrenamientoForm({
     // reset limpia al guardar, setError muestra rechazos y formState informa el estado.
     reset,
     setError,
-    formState,
+    formState: { errors, isDirty, isSubmitting },
   } = form;
-  const { errors, isDirty, isSubmitting } = formState;
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'ejercicios',
