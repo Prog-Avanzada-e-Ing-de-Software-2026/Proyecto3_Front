@@ -7,6 +7,7 @@ import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import type { AlumnoAsignado } from '../types';
 import { useCan } from '../../auth';
 import { HistorialEntrenamientosTable } from '../../entrenamientos';
+import { AlumnoObservaciones } from './AlumnoObservaciones';
 import type { PlanDetalle } from '../../planes';
 import {
   PlanBuilderForm,
@@ -114,8 +115,20 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
         </div>
       </div>
 
-      {alumno.observaciones && (
-        <p className="text-sm text-muted">{alumno.observaciones}</p>
+      {alumno.observaciones?.trim() && (
+        <div className="grid min-w-0 gap-1">
+          <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
+            Observaciones
+          </h2>
+          <AlumnoObservaciones
+            key={alumno.id}
+            observaciones={alumno.observaciones}
+            variant="inline"
+            lines={3}
+            nombreAlumno={alumno.nombre}
+            className="text-sm text-muted"
+          />
+        </div>
       )}
 
       {!alumno.activo && (
