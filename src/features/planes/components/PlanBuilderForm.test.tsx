@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
-import { getLocalDateValue } from '../../../lib/fechas-locales';
 import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useCreatePlan } from '../hooks/useCreatePlan';
 import { useUpdatePlan } from '../hooks/useUpdatePlan';
@@ -125,9 +124,12 @@ async function agregarEjercicio(
   );
 }
 
-async function completarFormulario(user: ReturnType<typeof userEvent.setup>) {
+async function completarFormulario(
+  user: ReturnType<typeof userEvent.setup>,
+  fechaDesde = '05/01/2099',
+) {
   fireEvent.change(screen.getByLabelText('Fecha desde'), {
-    target: { value: '05/01/2099' },
+    target: { value: fechaDesde },
   });
   await user.click(screen.getByRole('combobox', { name: 'Objetivo' }));
   await user.click(await screen.findByRole('option', { name: 'Fuerza' }));
@@ -453,30 +455,18 @@ describe('PlanBuilderForm', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('bloquea en el calendario las fechas anteriores a hoy', () => {
-    renderizar();
-
-    expect(screen.getByLabelText('Fecha desde')).toHaveAttribute(
-      'min',
-      getLocalDateValue(),
-    );
-  });
-
-  it('rechaza una fecha de inicio anterior a hoy', async () => {
+  it('permite guardar un plan con fecha de inicio anterior a hoy', async () => {
     const user = userEvent.setup();
     renderizar();
-    fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '01/01/2020' },
-    });
+    expect(screen.getByLabelText('Fecha desde')).not.toHaveAttribute('min');
+    await completarFormulario(user, '01/01/2020');
 
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(
-      await screen.findByText(
-        'La fecha de inicio no puede ser anterior a hoy.',
-      ),
-    ).toBeInTheDocument();
-    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(await screen.findByText(/N.º 7/)).toBeInTheDocument();
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ fechaDesde: '2020-01-01' }),
+    );
   });
 
   it('entrega el plan guardado al callback de éxito', async () => {

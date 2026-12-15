@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  formatDateDisplay,
-  getLocalDateValue,
-} from '../../../lib/fechas-locales';
-import {
-  crearPlanFormSchemaParaEdicion,
-  planFormSchema,
-  prescripcionPorDefecto,
-} from './plan.schema';
-
-function fechaRelativa(dias: number) {
-  const fecha = new Date();
-  fecha.setDate(fecha.getDate() + dias);
-  return formatDateDisplay(getLocalDateValue(fecha));
-}
+import { planFormSchema, prescripcionPorDefecto } from './plan.schema';
 
 const ejercicio = {
   id: 1,
@@ -70,32 +56,14 @@ describe('planFormSchema', () => {
     ).toContain('La cantidad de semanas debe ser menor o igual a 12.');
   });
 
-  it('rechaza una fecha de inicio anterior a hoy y acepta hoy o futura', () => {
-    expect(
-      mensajes(
-        planFormSchema.safeParse(valores({ fechaDesde: fechaRelativa(-1) })),
-      ),
-    ).toContain('La fecha de inicio no puede ser anterior a hoy.');
-    expect(
-      planFormSchema.safeParse(valores({ fechaDesde: fechaRelativa(0) }))
-        .success,
-    ).toBe(true);
-    expect(
-      planFormSchema.safeParse(valores({ fechaDesde: fechaRelativa(1) }))
-        .success,
-    ).toBe(true);
-  });
-
-  it('permite conservar la fecha original al modificar un plan', () => {
-    const schema = crearPlanFormSchemaParaEdicion('2020-01-01');
-    const conservada = schema.safeParse(valores({ fechaDesde: '01/01/2020' }));
-    expect(conservada.success).toBe(true);
-    expect(conservada.success ? conservada.data.fechaDesde : null).toBe(
+  it('acepta una fecha de inicio anterior a hoy', () => {
+    const resultado = planFormSchema.safeParse(
+      valores({ fechaDesde: '01/01/2020' }),
+    );
+    expect(resultado.success).toBe(true);
+    expect(resultado.success ? resultado.data.fechaDesde : null).toBe(
       '2020-01-01',
     );
-    expect(
-      mensajes(schema.safeParse(valores({ fechaDesde: '02/01/2020' }))),
-    ).toContain('La fecha de inicio no puede ser anterior a hoy.');
   });
 
   it('exige movilidad, core y al menos un día con fuerza', () => {

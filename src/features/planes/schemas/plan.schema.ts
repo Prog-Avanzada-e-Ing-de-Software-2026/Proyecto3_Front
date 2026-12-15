@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  getLocalDateValue,
-  parseDateDisplay,
-} from '../../../lib/fechas-locales';
+import { parseDateDisplay } from '../../../lib/fechas-locales';
 
 // El formulario conserva el ejercicio elegido con nombre y foto para mostrarlo
 // sin volver al catálogo; el alta lo reduce a su identificador.
@@ -44,7 +41,7 @@ export const prescripcionPorDefecto = {
 
 const DISPLAY_DATE = /^\d{2}\/\d{2}\/\d{4}$/;
 
-function crearFechaDesdeSchema(fechaDesdeOriginal?: string) {
+function crearFechaDesdeSchema() {
   return z
     .string()
     .trim()
@@ -69,22 +66,15 @@ function crearFechaDesdeSchema(fechaDesdeOriginal?: string) {
           code: 'custom',
           message: 'Ingresá una fecha válida.',
         });
-        return;
-      }
-      if (iso !== fechaDesdeOriginal && iso < getLocalDateValue()) {
-        ctx.addIssue({
-          code: 'custom',
-          message: 'La fecha de inicio no puede ser anterior a hoy.',
-        });
       }
     })
     .transform((value) => parseDateDisplay(value));
 }
 
-function crearPlanSchema(fechaDesdeOriginal?: string) {
+function crearPlanSchema() {
   return z
     .object({
-      fechaDesde: crearFechaDesdeSchema(fechaDesdeOriginal),
+      fechaDesde: crearFechaDesdeSchema(),
       cantidadSemanas: z
         .number('Ingresá la cantidad de semanas.')
         .int('La cantidad de semanas debe ser un número entero.')
@@ -136,10 +126,6 @@ function crearPlanSchema(fechaDesdeOriginal?: string) {
 }
 
 export const planFormSchema = crearPlanSchema();
-
-export function crearPlanFormSchemaParaEdicion(fechaDesdeOriginal: string) {
-  return crearPlanSchema(fechaDesdeOriginal);
-}
 
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type PrescripcionFormValue = z.infer<typeof prescripcionFormSchema>;

@@ -4,7 +4,6 @@ import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
 import {
   formatDateDisplay,
-  getLocalDateValue,
   parseDateDisplay,
 } from '../../../lib/fechas-locales';
 import {
@@ -162,7 +161,6 @@ export function PlanBaseFields({
                 shouldValidate: true,
               })
             }
-            min={getLocalDateValue()}
             className={triggerClassName}
             aria-invalid={Boolean(errors.fechaDesde)}
             aria-describedby={

@@ -50,30 +50,18 @@ Al crear un plan desde la ficha de un alumno, si el Profesor cambia el destinata
 - **WHEN** cambia el selector «Alumno» a otro alumno asignado
 - **THEN** el nombre mostrado en el encabezado de la ficha pasa a ser el del alumno elegido.
 
-### Requirement: Rechazar fechas de inicio anteriores a hoy
+### Requirement: Permitir fechas de inicio pasadas
 
-El alta de un plan SHALL rechazar una fecha de inicio anterior a la fecha actual con un mensaje de validación, sin enviar la solicitud (HU 1). Al modificar un plan SHALL permitirse conservar la fecha original aunque sea anterior a hoy, pero MUST rechazarse cualquier otra fecha anterior (HU 6).
+La interfaz SHALL permitir registrar y modificar planes con una fecha de inicio anterior a hoy, tanto desde el calendario como desde la validación del formulario, para cargar planes históricos y usarlos como origen de copia (HU 1, HU 6).
 
 #### Scenario: Alta con fecha pasada
 
 - **GIVEN** un Profesor completando un plan nuevo con fecha de inicio anterior a hoy
-- **WHEN** intenta guardar
-- **THEN** ve el mensaje «La fecha de inicio no puede ser anterior a hoy.» y no se envía el alta.
-
-#### Scenario: El calendario bloquea fechas anteriores
-
-- **GIVEN** el constructor de plan con la fecha de hoy como mínimo
-- **WHEN** el Profesor abre el calendario de «Fecha desde»
-- **THEN** los días anteriores a hoy no se pueden seleccionar.
-
-#### Scenario: Alta con fecha de hoy o futura
-
-- **GIVEN** un Profesor completando un plan nuevo con fecha de inicio igual o posterior a hoy
 - **WHEN** guarda con el resto de los datos válidos
-- **THEN** el alta se envía correctamente.
+- **THEN** el alta se envía correctamente con esa fecha.
 
-#### Scenario: Modificar conservando la fecha original
+#### Scenario: Calendario sin restricción de fechas pasadas
 
-- **GIVEN** un Profesor modificando un plan existente iniciado antes de hoy
-- **WHEN** guarda sin cambiar la fecha de inicio
-- **THEN** la modificación se envía correctamente.
+- **GIVEN** el constructor de plan con una fecha de inicio anterior a hoy
+- **WHEN** el Profesor abre el calendario de «Fecha desde»
+- **THEN** los días anteriores a hoy siguen disponibles para seleccionar.

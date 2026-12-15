@@ -11,7 +11,6 @@ import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
 import {
-  crearPlanFormSchemaParaEdicion,
   planFormSchema,
   prescripcionPorDefecto,
   type PlanFormValues,
@@ -64,15 +63,8 @@ export function PlanBuilderForm({
     JSON.stringify(valoresInicialesForm),
   );
   const [salidaPendiente, setSalidaPendiente] = useState(false);
-  const [resolver] = useState(() =>
-    zodResolver(
-      initialPlan !== undefined
-        ? crearPlanFormSchemaParaEdicion(initialPlan.fechaDesde)
-        : planFormSchema,
-    ),
-  );
   const form = useForm<PlanFormValues>({
-    resolver,
+    resolver: zodResolver(planFormSchema),
     defaultValues: valoresInicialesForm,
   });
   const {

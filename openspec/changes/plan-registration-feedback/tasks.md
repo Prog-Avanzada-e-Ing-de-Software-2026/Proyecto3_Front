@@ -7,7 +7,7 @@
 
 ## 1.bis Fecha pasada y encabezado del alumno
 
-- [x] 1.3 Probar primero y rechazar fechas de inicio anteriores a hoy en el alta, conservando la fecha original en la edición (Rechazar fechas de inicio anteriores a hoy).
+- [x] 1.3 Probar primero que el calendario y la validación permitan fechas de inicio anteriores a hoy (Permitir fechas de inicio pasadas).
 - [x] 1.4 Probar primero y actualizar el nombre del alumno en el encabezado de la ficha al cambiarlo en el selector del constructor (Actualizar el nombre del alumno en el constructor).
 
 ## 2. Redirección y mensaje de éxito
@@ -24,5 +24,5 @@
 - `openspec validate plan-registration-feedback --strict`: válido.
 - `yarn typecheck`: sin errores.
 - `yarn lint`: sin errores; se mantienen avisos de `max-lines` en archivos preexistentes y en los que crecieron (`PlanBaseFields`, `AlumnoFicha`, `MisAlumnosPage.test`, `PlanBuilderForm.test`, `AlumnoFicha.test`).
-- `yarn test --maxWorkers=2`: 62 archivos y 261 pruebas en verde.
+- `yarn test --maxWorkers=2`: 62 archivos y 259 pruebas en verde (verificado nuevamente tras quitar el bloqueo de fechas pasadas).
 - `yarn format:check`: en verde.
