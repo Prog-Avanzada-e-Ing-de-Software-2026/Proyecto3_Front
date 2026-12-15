@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import type { FechaIngresoCompleta } from '../../../components/forms/useFechaIngresoCompleta';
 import { Input } from '../../../components/ui/Input';
 import { Textarea } from '../../../components/ui/forms/Textarea';
 import {
@@ -51,6 +52,7 @@ interface AlumnoDatosFieldsProps {
   errors: FieldErrors<AlumnoFormFields>;
   disabled: boolean;
   alumno?: AlumnoNomina;
+  fechaIngresoCompleta?: FechaIngresoCompleta;
   children?: ReactNode;
 }
 
@@ -59,6 +61,7 @@ export function AlumnoDatosFields({
   errors,
   disabled,
   alumno,
+  fechaIngresoCompleta,
   children,
 }: AlumnoDatosFieldsProps) {
   const formId = useId();
@@ -90,6 +93,22 @@ export function AlumnoDatosFields({
           ]
             .filter(Boolean)
             .join(' ');
+          const registration = register(
+            name,
+            name === 'fechaIngreso' && fechaIngresoCompleta
+              ? {
+                  onChange: fechaIngresoCompleta.onChange,
+                  onBlur: fechaIngresoCompleta.onBlur,
+                }
+              : undefined,
+          );
+          const inputRef =
+            name === 'fechaIngreso' && fechaIngresoCompleta
+              ? (node: HTMLInputElement | null) => {
+                  registration.ref(node);
+                  fechaIngresoCompleta.setRef(node);
+                }
+              : registration.ref;
 
           return (
             <Field key={name} data-invalid={Boolean(error)}>
@@ -99,7 +118,8 @@ export function AlumnoDatosFields({
                 type={type}
                 inputMode={inputMode}
                 max={max}
-                {...register(name)}
+                {...registration}
+                ref={inputRef}
                 disabled={disabled}
                 required={!optional}
                 aria-invalid={Boolean(error)}

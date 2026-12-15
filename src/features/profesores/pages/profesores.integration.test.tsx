@@ -182,7 +182,7 @@ describe('Gestión de profesores', () => {
     const dialog = within(screen.getByRole('dialog'));
     await user.type(dialog.getByLabelText('Nombre'), 'Ana Pérez');
     await user.type(dialog.getByLabelText('Número de documento'), '00123456');
-    await user.type(dialog.getByLabelText('Número de teléfono'), '1234');
+    await user.type(dialog.getByLabelText('Número de teléfono'), '12345678');
     fireEvent.change(dialog.getByLabelText('Fecha de nacimiento'), {
       target: { value: '1994-03-01' },
     });
@@ -197,7 +197,7 @@ describe('Gestión de profesores', () => {
     expect(post).toHaveBeenCalledWith('/profesores', {
       nombre: 'Ana Pérez',
       numeroDocumento: '00123456',
-      numeroTelefono: '1234',
+      numeroTelefono: '12345678',
       email: 'ana@example.test',
       fechaNacimiento: '1994-03-01',
       fechaIngreso: new Date('2026-12-07T10:00').toISOString(),
