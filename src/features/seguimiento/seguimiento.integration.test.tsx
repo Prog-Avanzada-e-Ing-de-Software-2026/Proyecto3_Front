@@ -271,7 +271,29 @@ it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', as
     },
   });
   await selectEjercicio('Evolución');
-  await userEvent.selectOptions(screen.getByLabelText('Agrupar por'), 'mes');
+  const tabla = () =>
+    screen.getByRole('table', { name: 'Mejores series del período' });
+  const fecha = formatFechaArgentina(mejorSerie.fecha);
+  await screen.findByRole('cell', { name: fecha });
+
+  get.mockResolvedValueOnce({
+    series: [
+      {
+        ...mejorSerie,
+        intervalo: { desde: '2026-11-30', hasta: '2026-12-01' },
+      },
+    ],
+    primera: mejorSerie,
+    ultima: mejorSerie,
+  });
+  const agrupar = screen.getByLabelText('Agrupar por');
+  await userEvent.selectOptions(agrupar, 'semana');
+  await screen.findByText('Semana · 30/11/2026 al 01/12/2026');
+  expect(within(tabla()).getByText(fecha)).toBeVisible();
+
+  await userEvent.selectOptions(agrupar, 'mes');
+  await screen.findByText('Mes · 10/11/2026 al 30/11/2026');
+  expect(within(tabla()).getByText(fecha)).toBeVisible();
   expect(
     (await screen.findByText('Mejor serie del primer entrenamiento'))
       .nextElementSibling,
@@ -281,7 +303,7 @@ it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', as
   ).toHaveTextContent('9 repeticiones · 65 kg');
   await userEvent.click(screen.getByRole('button', { name: 'Gráfico' }));
   const grafico = await screen.findByRole('application');
-  const intervalo = `${formatFechaArgentina(mejorSerie.fecha)} · Del 10/11/2026 al 30/11/2026`;
+  const intervalo = `${fecha} · Del 10/11/2026 al 30/11/2026`;
   expect(screen.queryByText(intervalo)).not.toBeInTheDocument();
   const contenedor = grafico.parentElement!;
   vi.spyOn(contenedor, 'getBoundingClientRect').mockReturnValue(

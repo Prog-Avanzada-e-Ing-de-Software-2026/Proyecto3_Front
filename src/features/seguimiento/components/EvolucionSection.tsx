@@ -84,6 +84,7 @@ export function EvolucionSection({
               }
             >
               <MejoresSeriesTable
+                agruparPor={periodo.agruparPor}
                 titulo="Mejores series del período"
                 mejoresSeries={data.series}
                 unidad={ejercicio.unidad}
