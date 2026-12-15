@@ -2,6 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Save } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import {
+  FECHA_INGRESO_INCOMPLETA,
+  useFechaIngresoCompleta,
+} from '../../../components/forms/useFechaIngresoCompleta';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
@@ -74,6 +78,14 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
       profesorId: undefined,
     },
   });
+  const fechaIngresoCompleta = useFechaIngresoCompleta({
+    onIncompleta: () =>
+      setError('fechaIngreso', {
+        type: 'manual',
+        message: FECHA_INGRESO_INCOMPLETA,
+      }),
+    onValida: () => clearErrors('fechaIngreso'),
+  });
 
   function handleClose() {
     if (!submitting.current) onClose();
@@ -99,6 +111,7 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
   async function submit(values: AlumnoFormValues) {
     if (submitting.current) return;
     clearErrors('root');
+    if (!fechaIngresoCompleta.validate()) return;
     submitting.current = true;
     try {
       const datos = construirDatos(values);
@@ -145,6 +158,7 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
           errors={errors}
           disabled={isPending}
           alumno={alumno}
+          fechaIngresoCompleta={fechaIngresoCompleta}
         >
           {!alumno && (
             <Controller
