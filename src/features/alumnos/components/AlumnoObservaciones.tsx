@@ -1,3 +1,4 @@
+import { StickyNote } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
@@ -10,7 +11,7 @@ const LINE_CLAMP = {
 
 interface AlumnoObservacionesProps {
   observaciones?: string | null;
-  variant?: 'inline' | 'dialog';
+  variant?: 'inline' | 'dialog' | 'button-dialog';
   lines?: 2 | 3;
   nombreAlumno?: string;
   className?: string;
@@ -21,6 +22,65 @@ interface ObservacionesContenidoProps {
   variant: 'inline' | 'dialog';
   lines: 2 | 3;
   sufijo: string;
+}
+
+interface ObservacionesDialogProps {
+  texto: string;
+  sufijo: string;
+  onClose: () => void;
+}
+
+function ObservacionesDialog({
+  texto,
+  sufijo,
+  onClose,
+}: ObservacionesDialogProps) {
+  return (
+    <Dialog title={`Observaciones${sufijo}`} onClose={onClose}>
+      <p className="max-h-[60vh] overflow-y-auto text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap text-cream">
+        {texto}
+      </p>
+    </Dialog>
+  );
+}
+
+interface ObservacionBotonDialogProps {
+  texto: string;
+  sufijo: string;
+  className?: string;
+}
+
+function ObservacionBotonDialog({
+  texto,
+  sufijo,
+  className,
+}: ObservacionBotonDialogProps) {
+  const [dialogAbierto, setDialogAbierto] = useState(false);
+
+  return (
+    <div className={cn('inline-flex', className)}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="min-h-7 rounded-full px-2.5 py-0.5 text-xs font-medium text-muted hover:text-cream [&_svg]:size-3.5"
+        aria-label={`Ver observación${sufijo}`}
+        aria-haspopup="dialog"
+        onClick={() => setDialogAbierto(true)}
+      >
+        <StickyNote aria-hidden="true" />
+        Ver observación
+      </Button>
+
+      {dialogAbierto && (
+        <ObservacionesDialog
+          texto={texto}
+          sufijo={sufijo}
+          onClose={() => setDialogAbierto(false)}
+        />
+      )}
+    </div>
+  );
 }
 
 function ObservacionesContenido({
@@ -96,14 +156,11 @@ function ObservacionesContenido({
       )}
 
       {variant === 'dialog' && dialogAbierto && (
-        <Dialog
-          title={`Observaciones${sufijo}`}
+        <ObservacionesDialog
+          texto={texto}
+          sufijo={sufijo}
           onClose={() => setDialogAbierto(false)}
-        >
-          <p className="max-h-[60vh] overflow-y-auto text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap text-cream">
-            {texto}
-          </p>
-        </Dialog>
+        />
       )}
     </>
   );
@@ -120,6 +177,16 @@ export function AlumnoObservaciones({
   if (!texto) return null;
 
   const sufijo = nombreAlumno ? ` de ${nombreAlumno}` : '';
+
+  if (variant === 'button-dialog') {
+    return (
+      <ObservacionBotonDialog
+        texto={texto}
+        sufijo={sufijo}
+        className={className}
+      />
+    );
+  }
 
   return (
     <div className={cn('min-w-0', className)}>

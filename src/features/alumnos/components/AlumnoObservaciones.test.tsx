@@ -88,6 +88,51 @@ describe('AlumnoObservaciones', () => {
     ).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('no muestra el botón de observación cuando no hay texto', () => {
+    render(<AlumnoObservaciones observaciones="   " variant="button-dialog" />);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('abre el diálogo compartido con el texto completo solo al pulsar el botón', async () => {
+    const user = userEvent.setup();
+    const observacion = 'Lesión de rodilla\nRehabilitación en curso';
+
+    render(
+      <AlumnoObservaciones
+        observaciones={observacion}
+        variant="button-dialog"
+        nombreAlumno="Sofía Pérez"
+      />,
+    );
+
+    expect(screen.queryByText(/Lesión de rodilla/)).not.toBeInTheDocument();
+    const boton = screen.getByRole('button', {
+      name: 'Ver observación de Sofía Pérez',
+    });
+    expect(boton).toHaveTextContent('Ver observación');
+    expect(boton).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(boton);
+
+    const dialogo = screen.getByRole('dialog', {
+      name: 'Observaciones de Sofía Pérez',
+    });
+    expect(dialogo).toHaveTextContent(
+      'Lesión de rodilla Rehabilitación en curso',
+    );
+
+    await user.click(within(dialogo).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(boton);
+    expect(
+      screen.getByRole('dialog', { name: 'Observaciones de Sofía Pérez' }),
+    ).toBeInTheDocument();
+  });
+
   it('abre las observaciones completas en un diálogo y lo cierra', async () => {
     simularMedidas(120, 40);
     const user = userEvent.setup();
