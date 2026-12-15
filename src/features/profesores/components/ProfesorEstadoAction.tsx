@@ -64,6 +64,7 @@ export function ProfesorEstadoAction({
           }
         />
       }
+      destructive={isActivo}
       title={label + ' a ' + profesor.nombre}
       description={
         isActivo

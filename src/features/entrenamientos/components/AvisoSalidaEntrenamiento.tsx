@@ -68,6 +68,7 @@ export function AvisoSalidaEntrenamiento({
         <AlertDialogFooter>
           <AlertDialogCancel>Seguir editando</AlertDialogCancel>
           <AlertDialogAction
+            className="bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-400"
             onClick={(event) => {
               // Continuamos hacia el destino que React Router había dejado pendiente.
               event.preventDefault();

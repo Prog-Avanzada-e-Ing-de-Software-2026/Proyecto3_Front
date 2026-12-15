@@ -341,6 +341,64 @@ describe('PlanBuilderForm con copia', () => {
     ).toBeInTheDocument();
   });
 
+  it('pide confirmación al salir con un plan copiado sin guardar', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: detalleCopia,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          copiaPlanId={9}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Movilidad de cadera')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+      /se perderá/i,
+    );
+    expect(onCancel).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Salir y descartar' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('no pide confirmación al salir después de empezar desde cero', async () => {
+    vi.mocked(usePlanById).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof usePlanById>);
+    const onCancel = vi.fn<() => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          copiaPlanId={9}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Empezar desde cero' }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
   it('permite volver a copiar después de pasar por «desde cero»', async () => {
     vi.mocked(usePlanById).mockReturnValue({
       data: detalleCopia,
