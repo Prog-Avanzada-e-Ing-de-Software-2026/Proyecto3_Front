@@ -1,7 +1,7 @@
 import { z } from 'zod';
-
-const TELEFONO_REGEX =
-  /^\+?(?=(?:[ ()-]*[0-9]){7,15}[ ()-]*$)(?:[0-9]|\([0-9]+\))(?:[ -]*(?:[0-9]|\([0-9]+\)))*$/;
+import { isDateTimeNotAfterNow } from '../../../lib/fechas-locales';
+import { fechaNacimientoSchema } from '../../../lib/fecha-nacimiento.schema';
+import { telefonoSchema } from '../../../lib/telefono.schema';
 
 const datosSchema = z.object({
   nombre: z.string().trim().min(1, 'Ingresá el nombre.'),
@@ -9,23 +9,26 @@ const datosSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{7,8}$/, 'Ingresá un DNI de 7 u 8 dígitos sin separadores.'),
-  numeroTelefono: z
-    .string()
-    .trim()
-    .regex(
-      TELEFONO_REGEX,
-      'Ingresá un teléfono de 7 a 15 dígitos con un formato válido.',
-    ),
-  fechaNacimiento: z.iso.date('Ingresá una fecha de nacimiento válida.'),
+  numeroTelefono: telefonoSchema,
+  fechaNacimiento: fechaNacimientoSchema,
   email: z.string().trim().pipe(z.email('Ingresá un email válido.')),
-  fechaIngreso: z.union([
-    z.literal(''),
-    z.iso.datetime({
-      local: true,
-      precision: -1,
-      error: 'Ingresá una fecha y hora de ingreso válidas.',
-    }),
-  ]),
+  fechaIngreso: z
+    .union([
+      z.literal(''),
+      z.iso.datetime({
+        local: true,
+        precision: -1,
+        error: 'Ingresá una fecha y hora de ingreso válidas.',
+      }),
+    ])
+    .pipe(
+      z
+        .string()
+        .refine(
+          (value) => !value || isDateTimeNotAfterNow(value),
+          'La fecha de ingreso no puede ser posterior al momento actual.',
+        ),
+    ),
   observaciones: z
     .string()
     .optional()

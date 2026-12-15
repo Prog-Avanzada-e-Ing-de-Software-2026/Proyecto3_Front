@@ -1,12 +1,42 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
 import { MisAlumnosPage } from './MisAlumnosPage';
 
+beforeAll(mockNativeDialog);
+
 vi.mock('../hooks/useAlumnosAsignados', () => ({
   useAlumnosAsignados: vi.fn<typeof useAlumnosAsignados>(),
+}));
+vi.mock('../components/AlumnoFicha', () => ({
+  AlumnoFicha: ({
+    alumno,
+    onPlanRegistrado,
+  }: {
+    alumno: { nombre: string };
+    onPlanRegistrado?: (plan: {
+      numeroPlan: number;
+      alumno: { id: number; nombre: string };
+    }) => void;
+  }) => (
+    <div>
+      <h1>Ficha de {alumno.nombre}</h1>
+      <button
+        type="button"
+        onClick={() =>
+          onPlanRegistrado?.({
+            numeroPlan: 7,
+            alumno: { id: 2, nombre: alumno.nombre },
+          })
+        }
+      >
+        Simular alta
+      </button>
+    </div>
+  ),
 }));
 
 function consulta(overrides: Record<string, unknown> = {}) {
@@ -29,6 +59,41 @@ function renderizar() {
 }
 
 describe('MisAlumnosPage', () => {
+  it('al registrar un plan vuelve al listado y muestra el mensaje de éxito', async () => {
+    vi.mocked(useAlumnosAsignados).mockReturnValue(
+      consulta({
+        data: {
+          items: [
+            { id: 2, nombre: 'Sofía Pérez', observaciones: null, activo: true },
+          ],
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderizar();
+
+    await user.click(screen.getByRole('button', { name: 'Ver ficha' }));
+    expect(
+      screen.getByRole('heading', { name: 'Ficha de Sofía Pérez' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simular alta' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Mis alumnos' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText('Se registró el plan N.º 7 para Sofía Pérez.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Ver ficha' }));
+    expect(
+      screen.queryByText('Se registró el plan N.º 7 para Sofía Pérez.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('muestra el estado de carga', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({ isLoading: true }),
@@ -63,9 +128,13 @@ describe('MisAlumnosPage', () => {
 
     expect(screen.getByText('Sofía Pérez')).toBeInTheDocument();
     expect(screen.getByText('Martín Gómez')).toBeInTheDocument();
+    expect(screen.getAllByText('Activo')).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: 'Ver ficha' })).toHaveLength(
       2,
     );
+    expect(
+      screen.queryByRole('button', { name: /Ver observación/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('muestra los inactivos y envía el filtro al activarlo', async () => {
@@ -91,6 +160,7 @@ describe('MisAlumnosPage', () => {
     renderizar();
 
     expect(screen.getByText('Inactivo')).toBeInTheDocument();
+    expect(screen.queryByText('Activo')).not.toBeInTheDocument();
     const filtro = screen.getByRole('checkbox', {
       name: 'Mostrar inactivos',
     });
@@ -153,19 +223,22 @@ describe('MisAlumnosPage', () => {
 
     renderizar();
 
+    await user.click(screen.getByLabelText('Mostrar inactivos'));
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await user.type(screen.getByLabelText('Buscar por nombre'), ' so ');
     expect(vi.mocked(useAlumnosAsignados).mock.lastCall?.[0]).toMatchObject({
+      nombre: '',
       page: 2,
     });
-
-    await user.type(screen.getByLabelText('Buscar por nombre'), 'so');
+    await user.keyboard('{Enter}');
     expect(vi.mocked(useAlumnosAsignados).mock.lastCall?.[0]).toMatchObject({
       nombre: 'so',
       page: 1,
+      incluirInactivos: true,
     });
   });
 
-  it('muestra las observaciones de cada alumno', () => {
+  it('muestra Ver observación solo para alumnos con observaciones y la abre en el diálogo', async () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({
         data: {
@@ -176,6 +249,12 @@ describe('MisAlumnosPage', () => {
               observaciones: 'Lesión de rodilla',
               activo: true,
             },
+            {
+              id: 3,
+              nombre: 'Martín Gómez',
+              observaciones: null,
+              activo: true,
+            },
           ],
           page: 1,
           limit: 10,
@@ -183,9 +262,26 @@ describe('MisAlumnosPage', () => {
         },
       }),
     );
+    const user = userEvent.setup();
 
     renderizar();
 
-    expect(screen.getByText('Lesión de rodilla')).toBeInTheDocument();
+    expect(screen.queryByText('Lesión de rodilla')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: 'Ver observación de Martín Gómez',
+      }),
+    ).not.toBeInTheDocument();
+    const boton = screen.getByRole('button', {
+      name: 'Ver observación de Sofía Pérez',
+    });
+    expect(boton).toHaveTextContent('Ver observación');
+
+    await user.click(boton);
+
+    const dialogo = screen.getByRole('dialog', {
+      name: 'Observaciones de Sofía Pérez',
+    });
+    expect(dialogo).toHaveTextContent('Lesión de rodilla');
   });
 });

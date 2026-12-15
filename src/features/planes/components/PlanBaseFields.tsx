@@ -1,6 +1,11 @@
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { FechaInput } from '../../../components/forms/FechaInput';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
+import {
+  formatDateDisplay,
+  parseDateDisplay,
+} from '../../../lib/fechas-locales';
 import {
   Field,
   FieldDescription,
@@ -15,48 +20,48 @@ import {
   SelectValue,
 } from '../../../components/ui/forms/Select';
 import { useObjetivosPlan } from '../../objetivos-plan';
+import { calcularFechaHasta } from './plan-format';
 import type { PlanFormValues } from '../schemas/plan.schema';
-import type { AlumnoSeleccionable, PlanListado } from '../types';
-
-import { ComentarioField } from './ComentarioField';
-import { CopiaOrigenField } from './CopiaOrigenField';
+import type { AlumnoSeleccionable } from '../types';
 
 interface PlanBaseFieldsProps {
   alumno: AlumnoSeleccionable;
   alumnos: readonly AlumnoSeleccionable[];
-  planes: readonly PlanListado[];
   diasCount: number;
   onDiasChange: (cantidad: number) => void;
-  copiaPlanId?: number;
-  onCopiaChange: (id?: number) => void;
-  copia?: { numeroPlan: number; objetivo: string };
   modoEdicion?: boolean;
 }
+
+const triggerClassName = 'h-9 min-h-9 py-1';
 
 export function PlanBaseFields({
   alumno,
   alumnos,
-  planes,
   diasCount,
   onDiasChange,
-  copiaPlanId,
-  onCopiaChange,
-  copia,
   modoEdicion = false,
 }: PlanBaseFieldsProps) {
   const {
     register,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useFormContext<PlanFormValues>();
   const objetivos = useObjetivosPlan({ page: 1, limit: 100 });
+  const fechaDesde = useWatch({ control, name: 'fechaDesde' });
+  const cantidadSemanas = useWatch({ control, name: 'cantidadSemanas' });
+  const fechaHasta =
+    calcularFechaHasta(parseDateDisplay(fechaDesde ?? ''), cantidadSemanas) ??
+    '';
+  const fechaHastaDisplay = fechaHasta ? formatDateDisplay(fechaHasta) : '';
   const opciones = [alumno, ...alumnos.filter((item) => item.id !== alumno.id)];
 
   return (
-    <Card className="p-4">
-      <h2 className="text-lg font-semibold">Configuración</h2>
-      <div className="mt-4 grid gap-4">
-        <Field data-invalid={Boolean(errors.alumnoId)}>
+    <Card className="px-4 py-3">
+      <h2 className="sr-only">Configuración</h2>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Field className="gap-1.5" data-invalid={Boolean(errors.alumnoId)}>
           <FieldLabel htmlFor="plan-alumno">Alumno</FieldLabel>
           <Controller
             control={control}
@@ -76,6 +81,7 @@ export function PlanBaseFields({
                   aria-describedby={
                     errors.alumnoId ? 'plan-alumno-error' : undefined
                   }
+                  className={triggerClassName}
                 >
                   <SelectValue placeholder="Elegí un alumno" />
                 </SelectTrigger>
@@ -94,7 +100,7 @@ export function PlanBaseFields({
           </FieldError>
         </Field>
 
-        <Field data-invalid={Boolean(errors.objetivoId)}>
+        <Field className="gap-1.5" data-invalid={Boolean(errors.objetivoId)}>
           <FieldLabel htmlFor="plan-objetivo">Objetivo</FieldLabel>
           <Controller
             control={control}
@@ -114,6 +120,7 @@ export function PlanBaseFields({
                   aria-describedby={
                     errors.objetivoId ? 'plan-objetivo-error' : undefined
                   }
+                  className={triggerClassName}
                 >
                   <SelectValue
                     placeholder={
@@ -143,11 +150,18 @@ export function PlanBaseFields({
           )}
         </Field>
 
-        <Field data-invalid={Boolean(errors.fechaDesde)}>
+        <Field className="gap-1.5" data-invalid={Boolean(errors.fechaDesde)}>
           <FieldLabel htmlFor="plan-fecha-desde">Fecha desde</FieldLabel>
-          <Input
+          <FechaInput
             id="plan-fecha-desde"
-            type="date"
+            getValue={() => getValues('fechaDesde') ?? ''}
+            onPick={(fecha) =>
+              setValue('fechaDesde', fecha, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+            className={triggerClassName}
             aria-invalid={Boolean(errors.fechaDesde)}
             aria-describedby={
               errors.fechaDesde ? 'plan-fecha-desde-error' : undefined
@@ -159,7 +173,10 @@ export function PlanBaseFields({
           </FieldError>
         </Field>
 
-        <Field data-invalid={Boolean(errors.cantidadSemanas)}>
+        <Field
+          className="gap-1.5"
+          data-invalid={Boolean(errors.cantidadSemanas)}
+        >
           <FieldLabel htmlFor="plan-semanas">Duración</FieldLabel>
           <Controller
             control={control}
@@ -175,6 +192,7 @@ export function PlanBaseFields({
                   ref={field.ref}
                   onBlur={field.onBlur}
                   aria-invalid={Boolean(errors.cantidadSemanas)}
+                  className={triggerClassName}
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -195,13 +213,24 @@ export function PlanBaseFields({
           </FieldError>
         </Field>
 
-        <Field>
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="plan-fecha-hasta">Fecha hasta</FieldLabel>
+          <Input
+            id="plan-fecha-hasta"
+            type="text"
+            className={triggerClassName}
+            value={fechaHastaDisplay}
+            readOnly
+          />
+        </Field>
+
+        <Field className="gap-1.5">
           <FieldLabel htmlFor="plan-dias">Días</FieldLabel>
           <Select
             value={String(diasCount)}
             onValueChange={(valor) => onDiasChange(Number(valor))}
           >
-            <SelectTrigger id="plan-dias">
+            <SelectTrigger id="plan-dias" className={triggerClassName}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -213,17 +242,6 @@ export function PlanBaseFields({
             </SelectContent>
           </Select>
         </Field>
-
-        <ComentarioField />
-
-        {!modoEdicion && (
-          <CopiaOrigenField
-            planes={planes}
-            copiaPlanId={copiaPlanId}
-            copia={copia}
-            onChange={onCopiaChange}
-          />
-        )}
       </div>
     </Card>
   );

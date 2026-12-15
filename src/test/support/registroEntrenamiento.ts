@@ -8,6 +8,30 @@ import { RegistroEntrenamientoForm } from '../../features/entrenamientos/compone
 import type { CrearEntrenamientoRequest } from '../../features/entrenamientos/types';
 import type { PlanDetalle } from '../../features/planes';
 
+const ejercicio = {
+  ejercicioId: 9,
+  nombre: 'Sentadilla',
+  orden: 1,
+  foto: null,
+};
+
+export const registroPlan: PlanDetalle = {
+  id: 1,
+  numeroPlan: 2,
+  fechaDesde: '2026-12-01',
+  fechaHasta: '2026-12-28',
+  fechaRegistro: '2026-11-30T12:00:00Z',
+  comentario: null,
+  alumno: { id: 42, nombre: 'Alumno de prueba' },
+  profesorId: 1,
+  objetivo: { id: 1, nombre: 'Fuerza' },
+  movilidad: [],
+  core: [],
+  dias: [{ id: 101, orden: 1, ejercicios: [ejercicio] }],
+  prescripcionesSemanales: [],
+  situacion: 'vigente',
+};
+
 export function renderForm(plan: PlanDetalle) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },

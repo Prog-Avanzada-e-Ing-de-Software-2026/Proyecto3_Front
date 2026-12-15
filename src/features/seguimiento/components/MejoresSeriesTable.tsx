@@ -1,12 +1,20 @@
 import { Table } from '../../../components/ui/Table';
-import { formatFechaArgentina } from '../../../lib/formatFechaArgentina';
-import type { MejorSerie } from '../types';
+import {
+  formatDiaCalendarioArgentina,
+  formatFechaArgentina,
+} from '../../../lib/formatFechaArgentina';
+import type { Agrupamiento, Evolucion } from '../types';
+
+const rotulosIntervalo = { semana: 'Semana', mes: 'Mes' };
+
 export function MejoresSeriesTable({
+  agruparPor = 'ninguno',
   mejoresSeries,
   unidad,
   titulo,
 }: {
-  mejoresSeries: MejorSerie[];
+  agruparPor?: Agrupamiento;
+  mejoresSeries: Evolucion['series'];
   unidad: string;
   titulo: string;
 }) {
@@ -17,7 +25,16 @@ export function MejoresSeriesTable({
       rows={mejoresSeries.map((mejorSerie, i) => ({
         id: i,
         cells: [
-          formatFechaArgentina(mejorSerie.fecha),
+          <>
+            <span>{formatFechaArgentina(mejorSerie.fecha)}</span>
+            {agruparPor !== 'ninguno' && mejorSerie.intervalo && (
+              <span className="mt-1 block text-xs leading-relaxed text-muted">
+                {rotulosIntervalo[agruparPor]} ·{' '}
+                {formatDiaCalendarioArgentina(mejorSerie.intervalo.desde)} al{' '}
+                {formatDiaCalendarioArgentina(mejorSerie.intervalo.hasta)}
+              </span>
+            )}
+          </>,
           `${mejorSerie.cantidad} ${unidad}`,
           mejorSerie.peso === null
             ? 'Sin peso registrado'

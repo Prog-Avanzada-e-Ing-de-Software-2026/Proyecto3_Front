@@ -1,21 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Save } from 'lucide-react';
-import { useId, useRef } from 'react';
-import type { ComponentProps } from 'react';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
+import {
+  FECHA_INGRESO_INCOMPLETA,
+  useFechaIngresoCompleta,
+} from '../../../components/forms/useFechaIngresoCompleta';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '../../../components/ui/forms/Field';
+import { formatDateDisplay } from '../../../lib/fechas-locales';
 import { useCreateProfesor } from '../hooks/useCreateProfesor';
 import { useUpdateProfesor } from '../hooks/useUpdateProfesor';
 import { setProfesorFormErrors } from './profesor-errors';
+import { ProfesorDatosFields } from './ProfesorDatosFields';
 import { profesorFormSchema } from '../schemas/profesor-form.schema';
 import type {
   ProfesorFormFields,
@@ -29,39 +27,22 @@ interface ProfesorFormProps {
   onSaved: (mensaje: string) => void;
 }
 
-const fields: ReadonlyArray<{
-  name: keyof ProfesorFormFields;
-  label: string;
-  type: ComponentProps<typeof Input>['type'];
-  inputMode?: ComponentProps<typeof Input>['inputMode'];
-}> = [
-  { name: 'nombre', label: 'Nombre', type: 'text' },
-  {
-    name: 'numeroDocumento',
-    label: 'Número de documento',
-    type: 'text',
-    inputMode: 'numeric',
-  },
-  { name: 'numeroTelefono', label: 'Número de teléfono', type: 'tel' },
-  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'date' },
-  { name: 'email', label: 'Email', type: 'email' },
-  { name: 'fechaIngreso', label: 'Fecha de ingreso', type: 'datetime-local' },
-];
-
 export function ProfesorForm({
   profesor,
   onClose,
   onSaved,
 }: ProfesorFormProps) {
-  const formId = useId();
   const submitting = useRef(false);
   const create = useCreateProfesor();
   const update = useUpdateProfesor();
   const isPending = create.isPending || update.isPending;
   const {
     register,
+    getValues,
+    setValue,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ProfesorFormFields, unknown, ProfesorFormValues>({
     resolver: zodResolver(profesorFormSchema),
@@ -69,10 +50,20 @@ export function ProfesorForm({
       nombre: profesor?.nombre ?? '',
       numeroDocumento: profesor?.numeroDocumento ?? '',
       numeroTelefono: profesor?.numeroTelefono ?? '',
-      fechaNacimiento: profesor?.fechaNacimiento ?? '',
+      fechaNacimiento: profesor
+        ? formatDateDisplay(profesor.fechaNacimiento)
+        : '',
       email: profesor?.email ?? '',
       fechaIngreso: '',
     },
+  });
+  const fechaIngresoCompleta = useFechaIngresoCompleta({
+    onIncompleta: () =>
+      setError('fechaIngreso', {
+        type: 'manual',
+        message: FECHA_INGRESO_INCOMPLETA,
+      }),
+    onValida: () => clearErrors('fechaIngreso'),
   });
 
   function handleClose() {
@@ -81,6 +72,7 @@ export function ProfesorForm({
 
   async function submit({ fechaIngreso, ...required }: ProfesorFormValues) {
     if (submitting.current) return;
+    if (!fechaIngresoCompleta.validate()) return;
     submitting.current = true;
     try {
       const input = fechaIngreso ? { ...required, fechaIngreso } : required;
@@ -105,43 +97,15 @@ export function ProfesorForm({
         className="grid gap-4"
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          {fields.map(({ name, label, type, inputMode }) => {
-            const id = formId + '-' + name;
-            const error = errors[name]?.message;
-            const optional = name === 'fechaIngreso';
-            const description = [
-              optional ? id + '-ayuda' : '',
-              error ? id + '-error' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            return (
-              <Field key={name} data-invalid={Boolean(error)}>
-                <FieldLabel htmlFor={id}>{label}</FieldLabel>
-                <Input
-                  id={id}
-                  type={type}
-                  inputMode={inputMode}
-                  {...register(name)}
-                  readOnly={isPending}
-                  required={!optional}
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={description || undefined}
-                />
-                {optional && (
-                  <FieldDescription id={id + '-ayuda'}>
-                    {profesor
-                      ? 'Dejala vacía para conservar la fecha registrada.'
-                      : 'Dejala vacía para usar el momento del alta.'}
-                    {' Si la completás, se usa la hora local.'}
-                  </FieldDescription>
-                )}
-                <FieldError id={id + '-error'}>{error}</FieldError>
-              </Field>
-            );
-          })}
-        </div>
+        <ProfesorDatosFields
+          register={register}
+          getValues={getValues}
+          setValue={setValue}
+          errors={errors}
+          disabled={isPending}
+          profesor={profesor}
+          fechaIngresoCompleta={fechaIngresoCompleta}
+        />
         {errors.root?.message && (
           <Alert variant="destructive" role="alert">
             {errors.root.message}

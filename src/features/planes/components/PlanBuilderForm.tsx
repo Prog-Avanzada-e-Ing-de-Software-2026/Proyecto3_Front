@@ -16,6 +16,7 @@ import {
   type PlanFormValues,
 } from '../schemas/plan.schema';
 import type { AlumnoSeleccionable, PlanDetalle, PlanListado } from '../types';
+import { AvisoSalidaPlan } from './AvisoSalidaPlan';
 import { BloquesCompartidos } from './BloquesCompartidos';
 import { DiasFuerzaEditor } from './DiasFuerzaEditor';
 import { PlanBuilderHeader } from './PlanBuilderHeader';
@@ -30,8 +31,10 @@ interface PlanBuilderFormProps {
   copiaPlanId?: number;
   onCancel?: () => void;
   initialPlan?: PlanDetalle;
-  onGuardado?: () => void;
+  onGuardado?: (plan: PlanDetalle) => void;
   onSavingChange?: (saving: boolean) => void;
+  onUnsavedChange?: (unsaved: boolean) => void;
+  onAlumnoSeleccionadoChange?: (alumnoId: number) => void;
 }
 
 export function PlanBuilderForm({
@@ -43,16 +46,26 @@ export function PlanBuilderForm({
   initialPlan,
   onGuardado,
   onSavingChange,
+  onUnsavedChange,
+  onAlumnoSeleccionadoChange,
 }: PlanBuilderFormProps) {
   const modoEdicion = initialPlan !== undefined;
   const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
     copiaPlanIdInicial,
   );
+  const valoresInicialesForm = modoEdicion
+    ? valoresDesdePlan(initialPlan, {
+        modoEdicion: true,
+        alumnoId: initialPlan.alumno.id,
+      })
+    : valoresIniciales(alumno.id);
+  const [lineaBase, setLineaBase] = useState(() =>
+    JSON.stringify(valoresInicialesForm),
+  );
+  const [salidaPendiente, setSalidaPendiente] = useState(false);
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: modoEdicion
-      ? valoresDesdePlan(initialPlan, { modoEdicion: true })
-      : valoresIniciales(alumno.id),
+    defaultValues: valoresInicialesForm,
   });
   const {
     control,
@@ -76,6 +89,10 @@ export function PlanBuilderForm({
     keyName: 'key',
   });
 
+  const valoresActuales = useWatch({ control });
+  const hayCambios =
+    valoresActuales !== undefined &&
+    JSON.stringify(valoresActuales) !== lineaBase;
   const semanas = useWatch({ control, name: 'cantidadSemanas' });
   const alumnoIdSeleccionado = useWatch({ control, name: 'alumnoId' });
   const movilidadActual = useWatch({ control, name: 'movilidad' }) ?? [];
@@ -149,7 +166,12 @@ export function PlanBuilderForm({
   });
   const { submit, isPending, registrado } = usePlanSubmit(setError, {
     planId: initialPlan?.id,
-    onSuccess: onGuardado,
+    onSuccess: (plan) => {
+      // Después de guardar, lo que quedó en el formulario pasa a ser la nueva
+      // referencia: salir ya no pierde cambios sin guardar.
+      setLineaBase(JSON.stringify(getValues()));
+      onGuardado?.(plan);
+    },
   });
   const alumnoSeleccionado =
     alumnos.find((item) => item.id === alumnoIdSeleccionado) ?? alumno;
@@ -159,18 +181,59 @@ export function PlanBuilderForm({
     return () => onSavingChange?.(false);
   }, [isPending, onSavingChange]);
 
+  useEffect(() => {
+    onUnsavedChange?.(hayCambios);
+  }, [hayCambios, onUnsavedChange]);
+
+  useEffect(() => {
+    onAlumnoSeleccionadoChange?.(alumnoSeleccionado.id);
+  }, [alumnoSeleccionado.id, onAlumnoSeleccionadoChange]);
+
+  useEffect(
+    () => () => {
+      onUnsavedChange?.(false);
+    },
+    [onUnsavedChange],
+  );
+
+  function intentarCancelar() {
+    if (onCancel === undefined) return;
+    if (hayCambios) {
+      setSalidaPendiente(true);
+      return;
+    }
+    onCancel();
+  }
+
+  function descartarCambios() {
+    setSalidaPendiente(false);
+    onCancel?.();
+  }
+
   return (
     <FormProvider {...form}>
       <form
-        className="grid gap-6"
+        className="grid gap-4"
         noValidate
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
+        {salidaPendiente && (
+          <AvisoSalidaPlan
+            onSeguirEditando={() => setSalidaPendiente(false)}
+            onSalir={descartarCambios}
+          />
+        )}
+
         <PlanBuilderHeader
           isPending={isPending}
           cargandoCopia={cargandoCopia}
-          onCancel={onCancel}
+          onCancel={onCancel === undefined ? undefined : intentarCancelar}
           titulo={modoEdicion ? 'Modificar plan' : 'Nuevo plan'}
+          planes={planes}
+          copiaPlanId={copiaPlanId}
+          copia={copia}
+          onCopiaChange={cambiarCopia}
+          modoEdicion={modoEdicion}
         />
 
         <PlanBuilderMessages
@@ -183,19 +246,15 @@ export function PlanBuilderForm({
           modoEdicion={modoEdicion}
         />
 
-        <div className="grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
-          <PlanBaseFields
-            alumno={alumno}
-            alumnos={alumnos}
-            planes={planes}
-            diasCount={diasActual.length}
-            onDiasChange={cambiarCantidadDias}
-            copiaPlanId={copiaPlanId}
-            onCopiaChange={cambiarCopia}
-            copia={copia}
-            modoEdicion={modoEdicion}
-          />
+        <PlanBaseFields
+          alumno={alumno}
+          alumnos={alumnos}
+          diasCount={diasActual.length}
+          onDiasChange={cambiarCantidadDias}
+          modoEdicion={modoEdicion}
+        />
 
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="grid content-start gap-4">
             <BloquesCompartidos
               movilidad={movilidadActual}

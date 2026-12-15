@@ -1,4 +1,4 @@
-import { SearchX, Users } from 'lucide-react';
+import { CircleCheck, SearchX, Users } from 'lucide-react';
 import { useState } from 'react';
 import {
   Alert,
@@ -11,6 +11,7 @@ import { Input } from '../../../components/ui/Input';
 import { Field, FieldLabel } from '../../../components/ui/forms/Field';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
+import type { PlanDetalle } from '../../planes';
 import { AlumnoFicha } from '../components/AlumnoFicha';
 import { AlumnoRows } from '../components/AlumnoRows';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
@@ -18,19 +19,21 @@ import type { AlumnoAsignado } from '../types';
 
 export function MisAlumnosPage() {
   const [nombre, setNombre] = useState('');
+  const [nombreAplicado, setNombreAplicado] = useState('');
   const [incluirInactivos, setIncluirInactivos] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] =
     useState<AlumnoAsignado | null>(null);
+  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const { page, limit, goToPage, changeLimit } = usePagination(10);
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
-    nombre,
+    nombre: nombreAplicado,
     incluirInactivos,
     page,
     limit,
   });
 
   function buscar(valor: string) {
-    setNombre(valor);
+    setNombreAplicado(valor.trim());
     goToPage(1);
   }
 
@@ -39,11 +42,24 @@ export function MisAlumnosPage() {
     goToPage(1);
   }
 
+  function abrirAlumno(alumno: AlumnoAsignado) {
+    setMensajeExito(null);
+    setAlumnoSeleccionado(alumno);
+  }
+
+  function registrarPlan(plan: PlanDetalle) {
+    setAlumnoSeleccionado(null);
+    setMensajeExito(
+      `Se registró el plan N.º ${plan.numeroPlan} para ${plan.alumno.nombre}.`,
+    );
+  }
+
   if (alumnoSeleccionado) {
     return (
       <AlumnoFicha
         alumno={alumnoSeleccionado}
         onVolver={() => setAlumnoSeleccionado(null)}
+        onPlanRegistrado={registrarPlan}
       />
     );
   }
@@ -51,14 +67,28 @@ export function MisAlumnosPage() {
   return (
     <>
       <h1 className="mb-5 text-2xl font-bold">Mis alumnos</h1>
+      {mensajeExito && (
+        <Alert className="mb-5">
+          <CircleCheck aria-hidden="true" className="text-lime-accent" />
+          <AlertTitle>Plan registrado</AlertTitle>
+          <AlertDescription>{mensajeExito}</AlertDescription>
+        </Alert>
+      )}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <Field className="w-full max-w-md flex-1">
           <FieldLabel htmlFor="alumnos-busqueda">Buscar por nombre</FieldLabel>
           <Input
             id="alumnos-busqueda"
             type="search"
+            enterKeyHint="search"
             value={nombre}
-            onChange={(event) => buscar(event.target.value)}
+            onChange={(event) => setNombre(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing)
+                return;
+              event.preventDefault();
+              buscar(event.currentTarget.value);
+            }}
             placeholder="Escribí un nombre"
           />
         </Field>
@@ -98,16 +128,22 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length === 0 && (
         <EmptyState
-          icon={nombre.trim() ? SearchX : Users}
+          icon={nombreAplicado ? SearchX : Users}
           title="Sin alumnos"
           description={
-            nombre.trim()
+            nombreAplicado
               ? 'No encontramos alumnos con ese nombre.'
               : 'Todavía no tenés alumnos asignados.'
           }
           action={
-            nombre.trim() ? (
-              <Button variant="outline" onClick={() => buscar('')}>
+            nombreAplicado ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setNombre('');
+                  buscar('');
+                }}
+              >
                 <SearchX aria-hidden="true" />
                 Limpiar búsqueda
               </Button>
@@ -118,7 +154,7 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length > 0 && (
         <>
-          <AlumnoRows alumnos={data.items} onAbrir={setAlumnoSeleccionado} />
+          <AlumnoRows alumnos={data.items} onAbrir={abrirAlumno} />
           <div className="mt-5">
             <Pagination
               page={data.page}

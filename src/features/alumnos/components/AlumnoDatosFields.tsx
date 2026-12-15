@@ -1,8 +1,19 @@
 import { useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
-import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import type {
+  FieldErrors,
+  UseFormGetValues,
+  UseFormRegister,
+  UseFormSetValue,
+} from 'react-hook-form';
+import { FechaInput } from '../../../components/forms/FechaInput';
+import type { FechaIngresoCompleta } from '../../../components/forms/useFechaIngresoCompleta';
 import { Input } from '../../../components/ui/Input';
 import { Textarea } from '../../../components/ui/forms/Textarea';
+import {
+  getLocalDateValue,
+  getLocalDateTimeValue,
+} from '../../../lib/fechas-locales';
 import {
   Field,
   FieldDescription,
@@ -20,7 +31,7 @@ type CampoDatos = Exclude<
 const fields: ReadonlyArray<{
   name: CampoDatos;
   label: string;
-  type: ComponentProps<typeof Input>['type'];
+  type: ComponentProps<typeof Input>['type'] | 'calendar';
   inputMode?: ComponentProps<typeof Input>['inputMode'];
   optional?: boolean;
 }> = [
@@ -32,7 +43,7 @@ const fields: ReadonlyArray<{
     inputMode: 'numeric',
   },
   { name: 'numeroTelefono', label: 'Número de teléfono', type: 'tel' },
-  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'date' },
+  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'calendar' },
   { name: 'email', label: 'Email', type: 'email' },
   {
     name: 'fechaIngreso',
@@ -44,21 +55,29 @@ const fields: ReadonlyArray<{
 
 interface AlumnoDatosFieldsProps {
   register: UseFormRegister<AlumnoFormFields>;
+  getValues: UseFormGetValues<AlumnoFormFields>;
+  setValue: UseFormSetValue<AlumnoFormFields>;
   errors: FieldErrors<AlumnoFormFields>;
   disabled: boolean;
   alumno?: AlumnoNomina;
+  fechaIngresoCompleta?: FechaIngresoCompleta;
   children?: ReactNode;
 }
 
 export function AlumnoDatosFields({
   register,
+  getValues,
+  setValue,
   errors,
   disabled,
   alumno,
+  fechaIngresoCompleta,
   children,
 }: AlumnoDatosFieldsProps) {
   const formId = useId();
   const profesorAsignadoId = formId + '-profesor-asignado';
+  const fechaMaxima = getLocalDateValue();
+  const fechaHoraMaxima = getLocalDateTimeValue();
 
   return (
     <>
@@ -66,6 +85,12 @@ export function AlumnoDatosFields({
         {fields.map(({ name, label, type, inputMode, optional }) => {
           const id = formId + '-' + name;
           const error = errors[name]?.message;
+          const max =
+            name === 'fechaNacimiento'
+              ? fechaMaxima
+              : name === 'fechaIngreso'
+                ? fechaHoraMaxima
+                : undefined;
           const ayuda =
             name === 'fechaIngreso'
               ? alumno
@@ -78,20 +103,57 @@ export function AlumnoDatosFields({
           ]
             .filter(Boolean)
             .join(' ');
+          const registration = register(
+            name,
+            name === 'fechaIngreso' && fechaIngresoCompleta
+              ? {
+                  onChange: fechaIngresoCompleta.onChange,
+                  onBlur: fechaIngresoCompleta.onBlur,
+                }
+              : undefined,
+          );
+          const inputRef =
+            name === 'fechaIngreso' && fechaIngresoCompleta
+              ? (node: HTMLInputElement | null) => {
+                  registration.ref(node);
+                  fechaIngresoCompleta.setRef(node);
+                }
+              : registration.ref;
 
           return (
             <Field key={name} data-invalid={Boolean(error)}>
               <FieldLabel htmlFor={id}>{label}</FieldLabel>
-              <Input
-                id={id}
-                type={type}
-                inputMode={inputMode}
-                {...register(name)}
-                disabled={disabled}
-                required={!optional}
-                aria-invalid={Boolean(error)}
-                aria-describedby={describedBy || undefined}
-              />
+              {type === 'calendar' ? (
+                <FechaInput
+                  id={id}
+                  getValue={() => getValues(name) ?? ''}
+                  onPick={(fecha) =>
+                    setValue(name, fecha, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  max={max}
+                  {...registration}
+                  disabled={disabled}
+                  required={!optional}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={describedBy || undefined}
+                />
+              ) : (
+                <Input
+                  id={id}
+                  type={type}
+                  inputMode={inputMode}
+                  max={max}
+                  {...registration}
+                  ref={inputRef}
+                  disabled={disabled}
+                  required={!optional}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={describedBy || undefined}
+                />
+              )}
               {ayuda && (
                 <FieldDescription id={id + '-ayuda'}>{ayuda}</FieldDescription>
               )}

@@ -19,6 +19,7 @@ interface CopiaOrigenFieldProps {
   copiaPlanId?: number;
   copia?: { numeroPlan: number; objetivo: string };
   onChange: (id?: number) => void;
+  portalContainer?: HTMLElement | null;
 }
 
 export function CopiaOrigenField({
@@ -26,6 +27,7 @@ export function CopiaOrigenField({
   copiaPlanId,
   copia,
   onChange,
+  portalContainer,
 }: CopiaOrigenFieldProps) {
   const seleccionadoEnLista = planes.some((plan) => plan.id === copiaPlanId);
 
@@ -41,7 +43,7 @@ export function CopiaOrigenField({
         <SelectTrigger id="plan-copiar" aria-describedby="plan-copiar-ayuda">
           <SelectValue placeholder="— desde cero —" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent container={portalContainer}>
           <SelectItem value={SIN_ORIGEN}>— desde cero —</SelectItem>
           {!seleccionadoEnLista && copia && copiaPlanId !== undefined && (
             <SelectItem value={String(copiaPlanId)}>

@@ -1,7 +1,7 @@
 import { formatFechaArgentina } from '../../lib/formatFechaArgentina';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { api } from '../../lib/api';
 import App from '../../App';
 import { AuthContext } from '../auth/context/AuthContext';
@@ -54,6 +54,9 @@ export function renderSeguimiento(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  const router = createMemoryRouter([{ path: '*', element: <App /> }], {
+    initialEntries: [rol === 'Profesor' ? '/mis-alumnos' : '/seguimiento'],
+  });
   render(
     <QueryClientProvider client={client}>
       <AuthContext
@@ -65,13 +68,7 @@ export function renderSeguimiento(
           updateSession: vi.fn<() => void>(),
         }}
       >
-        <MemoryRouter
-          initialEntries={[
-            rol === 'Profesor' ? '/mis-alumnos' : '/seguimiento',
-          ]}
-        >
-          <App />
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </AuthContext>
     </QueryClientProvider>,
   );
@@ -271,7 +268,29 @@ it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', as
     },
   });
   await selectEjercicio('Evolución');
-  await userEvent.selectOptions(screen.getByLabelText('Agrupar por'), 'mes');
+  const tabla = () =>
+    screen.getByRole('table', { name: 'Mejores series del período' });
+  const fecha = formatFechaArgentina(mejorSerie.fecha);
+  await screen.findByRole('cell', { name: fecha });
+
+  get.mockResolvedValueOnce({
+    series: [
+      {
+        ...mejorSerie,
+        intervalo: { desde: '2026-11-30', hasta: '2026-12-01' },
+      },
+    ],
+    primera: mejorSerie,
+    ultima: mejorSerie,
+  });
+  const agrupar = screen.getByLabelText('Agrupar por');
+  await userEvent.selectOptions(agrupar, 'semana');
+  await screen.findByText('Semana · 30/11/2026 al 01/12/2026');
+  expect(within(tabla()).getByText(fecha)).toBeVisible();
+
+  await userEvent.selectOptions(agrupar, 'mes');
+  await screen.findByText('Mes · 10/11/2026 al 30/11/2026');
+  expect(within(tabla()).getByText(fecha)).toBeVisible();
   expect(
     (await screen.findByText('Mejor serie del primer entrenamiento'))
       .nextElementSibling,
@@ -281,7 +300,7 @@ it('HU 13 · muestra los extremos reales aunque haya un solo punto agrupado', as
   ).toHaveTextContent('9 repeticiones · 65 kg');
   await userEvent.click(screen.getByRole('button', { name: 'Gráfico' }));
   const grafico = await screen.findByRole('application');
-  const intervalo = `${formatFechaArgentina(mejorSerie.fecha)} · Del 10/11/2026 al 30/11/2026`;
+  const intervalo = `${fecha} · Del 10/11/2026 al 30/11/2026`;
   expect(screen.queryByText(intervalo)).not.toBeInTheDocument();
   const contenedor = grafico.parentElement!;
   vi.spyOn(contenedor, 'getBoundingClientRect').mockReturnValue(

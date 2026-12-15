@@ -134,8 +134,12 @@ describe('HU 8 · Entrenamiento en curso', () => {
     await user.type(editor('Rotación').getByLabelText('Cantidad'), '6');
 
     const rotacion = editor('Rotación');
-    const ultimaCarga = rotacion.getByRole('button', { name: 'Última carga' });
+    const ultimaCarga = rotacion.getByRole('button', {
+      name: 'Ver última carga',
+    });
     const sinCarga = /Todavía no realizaste este ejercicio/;
+    expect(ultimaCarga).toHaveAttribute('aria-expanded', 'false');
+    await user.click(ultimaCarga);
     expect(await rotacion.findByText(sinCarga)).toBeVisible();
     await user.click(ultimaCarga);
     expect(ultimaCarga).toHaveAttribute('aria-expanded', 'false');
@@ -144,11 +148,14 @@ describe('HU 8 · Entrenamiento en curso', () => {
     await user.click(ultimaCarga);
     expect(rotacion.getByText(sinCarga)).toBeVisible();
 
-    await user.click(
-      editor('Rotación').getByRole('button', { name: 'Contraer Rotación' }),
-    );
+    await user.click(rotacion.getByRole('button', { name: 'Completado' }));
+    expect(
+      rotacion.getByRole('button', { name: 'Expandir Rotación' }),
+    ).toHaveFocus();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(editor('Rotación').queryByRole('spinbutton')).toBeNull();
     expect(editor('Sentadilla').getByLabelText('Cantidad')).toBeVisible();
+    expect(editor('Sentadilla').queryByRole('alert')).toBeNull();
     await user.click(
       editor('Rotación').getByRole('button', { name: 'Expandir Rotación' }),
     );

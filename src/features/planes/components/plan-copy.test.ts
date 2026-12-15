@@ -48,7 +48,9 @@ describe('valoresDesdePlan', () => {
       ],
     });
 
-    expect(valoresDesdePlan(plan).prescripcionesSemanales[0]).toEqual({
+    expect(
+      valoresDesdePlan(plan, { alumnoId: 20 }).prescripcionesSemanales[0],
+    ).toEqual({
       series: 5,
       cantidadObjetivo: 6,
       rir: 2,
@@ -57,6 +59,13 @@ describe('valoresDesdePlan', () => {
   });
 
   it('deja el comentario vacío cuando el origen no tiene comentario', () => {
-    expect(valoresDesdePlan(detalle({ comentario: null })).comentario).toBe('');
+    expect(
+      valoresDesdePlan(detalle({ comentario: null }), { alumnoId: 20 })
+        .comentario,
+    ).toBe('');
+  });
+
+  it('usa el alumno indicado y no el del plan de origen', () => {
+    expect(valoresDesdePlan(detalle(), { alumnoId: 35 }).alumnoId).toBe(35);
   });
 });

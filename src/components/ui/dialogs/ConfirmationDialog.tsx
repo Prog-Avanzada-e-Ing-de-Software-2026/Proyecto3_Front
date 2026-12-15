@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactElement } from 'react';
+import { cn } from '../../../lib/cn';
 import { Alert, AlertDescription } from '../Alert';
 import { Button } from '../Button';
 import {
@@ -23,6 +24,8 @@ interface ConfirmationDialogProps {
   errorMessage?: string;
   /** Deriva el mensaje mostrado a partir del error de `onConfirm`. */
   getErrorMessage?: (error: unknown) => string;
+  /** Pinta la acción de confirmación como destructiva (roja). */
+  destructive?: boolean;
 }
 
 /**
@@ -52,6 +55,7 @@ export function ConfirmationDialog({
   pendingLabel = 'Procesando…',
   errorMessage = 'No se pudo completar la acción.',
   getErrorMessage,
+  destructive = false,
 }: ConfirmationDialogProps) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -106,7 +110,11 @@ export function ConfirmationDialog({
           {/* AlertDialogAction cerraría antes de conocer el resultado. */}
           <Button
             aria-disabled={isPending}
-            className="aria-disabled:cursor-wait aria-disabled:opacity-60"
+            className={cn(
+              'aria-disabled:cursor-wait aria-disabled:opacity-60',
+              destructive &&
+                'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-400',
+            )}
             onClick={() => void handleConfirm()}
           >
             {isPending ? pendingLabel : confirmLabel}

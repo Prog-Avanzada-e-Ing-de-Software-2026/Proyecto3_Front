@@ -53,8 +53,8 @@ describe('HU 10 y HU 26 · Consulta de ejercicios y última carga', () => {
       screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
     );
     expect(
-      dialog.getByText('Filtro por categoría no disponible.'),
-    ).toBeVisible();
+      dialog.queryByText('Filtro por categoría no disponible.'),
+    ).not.toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
     const input = dialog.getByRole('searchbox', { name: 'Nombre' });
     await user.type(input, '   {Enter}');

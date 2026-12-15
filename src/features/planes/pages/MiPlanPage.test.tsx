@@ -165,6 +165,17 @@ describe('MiPlanPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('no ofrece acciones de edición ni eliminación en el plan vigente del alumno', () => {
+    renderPage();
+
+    expect(
+      screen.queryByRole('button', { name: 'Modificar' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Eliminar' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('informa cuando no hay un plan vigente', () => {
     vi.mocked(usePlanVigente).mockReturnValue({
       data: undefined,

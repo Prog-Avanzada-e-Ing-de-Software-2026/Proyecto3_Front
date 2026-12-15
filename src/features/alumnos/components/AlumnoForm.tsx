@@ -2,10 +2,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Save } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import {
+  FECHA_INGRESO_INCOMPLETA,
+  useFechaIngresoCompleta,
+} from '../../../components/forms/useFechaIngresoCompleta';
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
 import { ProfesorSelector, type ProfesorSeleccionado } from '../../profesores';
+import { formatDateDisplay } from '../../../lib/fechas-locales';
 import { useCreateAlumno } from '../hooks/useCreateAlumno';
 import { useUpdateAlumno } from '../hooks/useUpdateAlumno';
 import {
@@ -57,6 +62,8 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
   const {
     control,
     register,
+    getValues,
+    setValue,
     handleSubmit,
     setError,
     clearErrors,
@@ -67,12 +74,20 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
       nombre: alumno?.nombre ?? '',
       numeroDocumento: alumno?.numeroDocumento ?? '',
       numeroTelefono: alumno?.numeroTelefono ?? '',
-      fechaNacimiento: alumno?.fechaNacimiento ?? '',
+      fechaNacimiento: alumno ? formatDateDisplay(alumno.fechaNacimiento) : '',
       email: alumno?.email ?? '',
       fechaIngreso: fechaIngresoInicial,
       observaciones: alumno?.observaciones ?? '',
       profesorId: undefined,
     },
+  });
+  const fechaIngresoCompleta = useFechaIngresoCompleta({
+    onIncompleta: () =>
+      setError('fechaIngreso', {
+        type: 'manual',
+        message: FECHA_INGRESO_INCOMPLETA,
+      }),
+    onValida: () => clearErrors('fechaIngreso'),
   });
 
   function handleClose() {
@@ -99,6 +114,7 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
   async function submit(values: AlumnoFormValues) {
     if (submitting.current) return;
     clearErrors('root');
+    if (!fechaIngresoCompleta.validate()) return;
     submitting.current = true;
     try {
       const datos = construirDatos(values);
@@ -142,9 +158,12 @@ export function AlumnoForm({ alumno, onClose, onSaved }: AlumnoFormProps) {
       >
         <AlumnoDatosFields
           register={register}
+          getValues={getValues}
+          setValue={setValue}
           errors={errors}
           disabled={isPending}
           alumno={alumno}
+          fechaIngresoCompleta={fechaIngresoCompleta}
         >
           {!alumno && (
             <Controller
