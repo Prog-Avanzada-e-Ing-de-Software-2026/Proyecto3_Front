@@ -142,9 +142,6 @@ export function EjercicioSelector({
             Buscar
           </Button>
         </div>
-        <p className="text-xs text-muted">
-          Filtro por categoría no disponible.
-        </p>
         {renderResults()}
       </div>
     </Dialog>

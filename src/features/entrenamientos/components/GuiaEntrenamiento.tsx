@@ -2,6 +2,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -65,11 +66,16 @@ export function GuiaEntrenamiento({
           !isExpanded && 'xl:flex-col xl:gap-1',
         )}
       >
-        <h2 id={id} className="text-lg font-semibold">
-          Guía
+        <h2
+          id={id}
+          className="flex min-w-0 items-center gap-2 text-lg font-semibold"
+        >
+          <ClipboardList
+            aria-hidden="true"
+            className="size-5 shrink-0 text-lime-accent"
+          />
           <span className={cn(!isExpanded && 'xl:sr-only')}>
-            {' '}
-            del plan {plan.numeroPlan}
+            Guía del plan {plan.numeroPlan}
           </span>
         </h2>
         <Button
@@ -86,7 +92,11 @@ export function GuiaEntrenamiento({
           <MobileIcon aria-hidden="true" className="xl:hidden" />
         </Button>
       </div>
-      <div id={`${id}-contenido`} hidden={!isExpanded} className="grid gap-4">
+      <div
+        id={`${id}-contenido`}
+        hidden={!isExpanded}
+        className={cn(isExpanded && 'grid gap-4')}
+      >
         <div className="grid gap-3 sm:grid-cols-2">
           <label htmlFor={`${id}-dia`} className="grid min-w-0 gap-1 text-sm">
             Día de guía
