@@ -44,8 +44,8 @@ export function ProfesorSelector({
   const errorId = baseId + '-error';
 
   const [nombre, setNombre] = useState('');
+  const [nombreAplicado, setNombreAplicado] = useState('');
   const { page, limit, goToPage, resetPagination } = usePagination(10);
-  const nombreBusqueda = nombre.trim() || undefined;
   const {
     data,
     isPending,
@@ -56,7 +56,7 @@ export function ProfesorSelector({
     estado: 'activo',
     page,
     limit,
-    ...(nombreBusqueda ? { nombre: nombreBusqueda } : {}),
+    ...(nombreAplicado ? { nombre: nombreAplicado } : {}),
   });
 
   const lastPage = Math.max(1, data?.totalPages ?? 1);
@@ -68,7 +68,7 @@ export function ProfesorSelector({
     queryError instanceof ApiError &&
     (queryError.status === 401 || queryError.status === 403)
   );
-  const hayBusqueda = Boolean(nombreBusqueda);
+  const hayBusqueda = Boolean(nombreAplicado);
   const sinResultados = !queryError && data?.items.length === 0;
 
   return (
@@ -105,6 +105,7 @@ export function ProfesorSelector({
         <Input
           id={busquedaId}
           type="search"
+          enterKeyHint="search"
           value={nombre}
           placeholder="Escribí un nombre"
           disabled={disabled}
@@ -112,8 +113,11 @@ export function ProfesorSelector({
           aria-describedby={[ayudaId, error ? errorId : '']
             .filter(Boolean)
             .join(' ')}
-          onChange={(event) => {
-            setNombre(event.currentTarget.value);
+          onChange={(event) => setNombre(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            setNombreAplicado(event.currentTarget.value.trim());
             resetPagination();
           }}
         />

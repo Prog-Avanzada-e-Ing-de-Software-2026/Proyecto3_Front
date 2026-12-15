@@ -20,6 +20,7 @@ const pageSizes = [10, 25, 50, 100];
 
 export function ProfesoresPage() {
   const [nombre, setNombre] = useState('');
+  const [nombreAplicado, setNombreAplicado] = useState('');
   const [estado, setEstado] = useState<EstadoProfesor | ''>('');
   const [form, setForm] = useState<{ profesor?: Profesor } | null>(null);
   const [notice, setNotice] = useState<{
@@ -32,7 +33,7 @@ export function ProfesoresPage() {
   const { data, isPending, error, refetch } = useProfesores({
     page,
     limit,
-    ...(nombre.trim() ? { nombre: nombre.trim() } : {}),
+    ...(nombreAplicado ? { nombre: nombreAplicado } : {}),
     ...(estado ? { estado } : {}),
   });
   const lastPage = Math.max(1, data?.totalPages ?? page);
@@ -57,9 +58,14 @@ export function ProfesoresPage() {
           <Input
             id="profesores-nombre"
             type="search"
+            enterKeyHint="search"
             value={nombre}
-            onChange={(event) => {
-              setNombre(event.currentTarget.value);
+            onChange={(event) => setNombre(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing)
+                return;
+              event.preventDefault();
+              setNombreAplicado(event.currentTarget.value.trim());
               resetPagination();
             }}
           />

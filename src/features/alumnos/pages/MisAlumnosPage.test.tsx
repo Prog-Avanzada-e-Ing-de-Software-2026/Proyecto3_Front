@@ -161,15 +161,18 @@ describe('MisAlumnosPage', () => {
 
     renderizar();
 
+    await user.click(screen.getByLabelText('Mostrar inactivos'));
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await user.type(screen.getByLabelText('Buscar por nombre'), ' so ');
     expect(vi.mocked(useAlumnosAsignados).mock.lastCall?.[0]).toMatchObject({
+      nombre: '',
       page: 2,
     });
-
-    await user.type(screen.getByLabelText('Buscar por nombre'), 'so');
+    await user.keyboard('{Enter}');
     expect(vi.mocked(useAlumnosAsignados).mock.lastCall?.[0]).toMatchObject({
       nombre: 'so',
       page: 1,
+      incluirInactivos: true,
     });
   });
 
