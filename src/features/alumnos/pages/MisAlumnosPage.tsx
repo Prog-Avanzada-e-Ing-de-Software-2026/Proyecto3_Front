@@ -19,20 +19,21 @@ import type { AlumnoAsignado } from '../types';
 
 export function MisAlumnosPage() {
   const [nombre, setNombre] = useState('');
+  const [nombreAplicado, setNombreAplicado] = useState('');
   const [incluirInactivos, setIncluirInactivos] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] =
     useState<AlumnoAsignado | null>(null);
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const { page, limit, goToPage, changeLimit } = usePagination(10);
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
-    nombre,
+    nombre: nombreAplicado,
     incluirInactivos,
     page,
     limit,
   });
 
   function buscar(valor: string) {
-    setNombre(valor);
+    setNombreAplicado(valor.trim());
     goToPage(1);
   }
 
@@ -79,8 +80,15 @@ export function MisAlumnosPage() {
           <Input
             id="alumnos-busqueda"
             type="search"
+            enterKeyHint="search"
             value={nombre}
-            onChange={(event) => buscar(event.target.value)}
+            onChange={(event) => setNombre(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing)
+                return;
+              event.preventDefault();
+              buscar(event.currentTarget.value);
+            }}
             placeholder="Escribí un nombre"
           />
         </Field>
@@ -120,16 +128,22 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length === 0 && (
         <EmptyState
-          icon={nombre.trim() ? SearchX : Users}
+          icon={nombreAplicado ? SearchX : Users}
           title="Sin alumnos"
           description={
-            nombre.trim()
+            nombreAplicado
               ? 'No encontramos alumnos con ese nombre.'
               : 'Todavía no tenés alumnos asignados.'
           }
           action={
-            nombre.trim() ? (
-              <Button variant="outline" onClick={() => buscar('')}>
+            nombreAplicado ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setNombre('');
+                  buscar('');
+                }}
+              >
                 <SearchX aria-hidden="true" />
                 Limpiar búsqueda
               </Button>

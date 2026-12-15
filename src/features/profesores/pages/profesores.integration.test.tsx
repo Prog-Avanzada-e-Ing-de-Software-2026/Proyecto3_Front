@@ -99,7 +99,7 @@ describe('Gestión de profesores', () => {
     expect(screen.getByRole('button', { name: /Dar de baja a/ })).toBeEnabled();
     await user.type(
       screen.getByRole('searchbox', { name: 'Buscar por nombre' }),
-      'perez',
+      'perez{Enter}',
     );
     await user.selectOptions(screen.getByLabelText('Estado'), 'baja');
     await user.selectOptions(
