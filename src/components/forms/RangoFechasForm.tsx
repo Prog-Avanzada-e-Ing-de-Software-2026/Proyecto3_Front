@@ -70,7 +70,6 @@ export function RangoFechasForm({
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <FechaInput
               id={id}
-              calendarLabel={`Abrir calendario para ${label}`}
               getValue={() => getValues(name)}
               onPick={(fecha) =>
                 setValue(name, fecha, {

@@ -1,6 +1,12 @@
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { FechaInput } from '../../../components/forms/FechaInput';
 import { Card } from '../../../components/ui/Card';
 import { Input } from '../../../components/ui/Input';
+import {
+  formatDateDisplay,
+  getLocalDateValue,
+  parseDateDisplay,
+} from '../../../lib/fechas-locales';
 import {
   Field,
   FieldDescription,
@@ -15,6 +21,7 @@ import {
   SelectValue,
 } from '../../../components/ui/forms/Select';
 import { useObjetivosPlan } from '../../objetivos-plan';
+import { calcularFechaHasta } from './plan-format';
 import type { PlanFormValues } from '../schemas/plan.schema';
 import type { AlumnoSeleccionable } from '../types';
 
@@ -38,15 +45,23 @@ export function PlanBaseFields({
   const {
     register,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useFormContext<PlanFormValues>();
   const objetivos = useObjetivosPlan({ page: 1, limit: 100 });
+  const fechaDesde = useWatch({ control, name: 'fechaDesde' });
+  const cantidadSemanas = useWatch({ control, name: 'cantidadSemanas' });
+  const fechaHasta =
+    calcularFechaHasta(parseDateDisplay(fechaDesde ?? ''), cantidadSemanas) ??
+    '';
+  const fechaHastaDisplay = fechaHasta ? formatDateDisplay(fechaHasta) : '';
   const opciones = [alumno, ...alumnos.filter((item) => item.id !== alumno.id)];
 
   return (
     <Card className="px-4 py-3">
       <h2 className="sr-only">Configuración</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Field className="gap-1.5" data-invalid={Boolean(errors.alumnoId)}>
           <FieldLabel htmlFor="plan-alumno">Alumno</FieldLabel>
           <Controller
@@ -138,9 +153,16 @@ export function PlanBaseFields({
 
         <Field className="gap-1.5" data-invalid={Boolean(errors.fechaDesde)}>
           <FieldLabel htmlFor="plan-fecha-desde">Fecha desde</FieldLabel>
-          <Input
+          <FechaInput
             id="plan-fecha-desde"
-            type="date"
+            getValue={() => getValues('fechaDesde') ?? ''}
+            onPick={(fecha) =>
+              setValue('fechaDesde', fecha, {
+                shouldDirty: true,
+                shouldValidate: true,
+              })
+            }
+            min={getLocalDateValue()}
             className={triggerClassName}
             aria-invalid={Boolean(errors.fechaDesde)}
             aria-describedby={
@@ -191,6 +213,17 @@ export function PlanBaseFields({
           <FieldError id="plan-semanas-error">
             {errors.cantidadSemanas?.message}
           </FieldError>
+        </Field>
+
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="plan-fecha-hasta">Fecha hasta</FieldLabel>
+          <Input
+            id="plan-fecha-hasta"
+            type="text"
+            className={triggerClassName}
+            value={fechaHastaDisplay}
+            readOnly
+          />
         </Field>
 
         <Field className="gap-1.5">

@@ -1,4 +1,4 @@
-import { SearchX, Users } from 'lucide-react';
+import { CircleCheck, SearchX, Users } from 'lucide-react';
 import { useState } from 'react';
 import {
   Alert,
@@ -11,6 +11,7 @@ import { Input } from '../../../components/ui/Input';
 import { Field, FieldLabel } from '../../../components/ui/forms/Field';
 import { Pagination } from '../../../components/pagination/Pagination';
 import { usePagination } from '../../../components/pagination/usePagination';
+import type { PlanDetalle } from '../../planes';
 import { AlumnoFicha } from '../components/AlumnoFicha';
 import { AlumnoRows } from '../components/AlumnoRows';
 import { useAlumnosAsignados } from '../hooks/useAlumnosAsignados';
@@ -21,6 +22,7 @@ export function MisAlumnosPage() {
   const [incluirInactivos, setIncluirInactivos] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] =
     useState<AlumnoAsignado | null>(null);
+  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const { page, limit, goToPage, changeLimit } = usePagination(10);
   const { data, isLoading, isError, error, refetch } = useAlumnosAsignados({
     nombre,
@@ -39,11 +41,24 @@ export function MisAlumnosPage() {
     goToPage(1);
   }
 
+  function abrirAlumno(alumno: AlumnoAsignado) {
+    setMensajeExito(null);
+    setAlumnoSeleccionado(alumno);
+  }
+
+  function registrarPlan(plan: PlanDetalle) {
+    setAlumnoSeleccionado(null);
+    setMensajeExito(
+      `Se registró el plan N.º ${plan.numeroPlan} para ${plan.alumno.nombre}.`,
+    );
+  }
+
   if (alumnoSeleccionado) {
     return (
       <AlumnoFicha
         alumno={alumnoSeleccionado}
         onVolver={() => setAlumnoSeleccionado(null)}
+        onPlanRegistrado={registrarPlan}
       />
     );
   }
@@ -51,6 +66,13 @@ export function MisAlumnosPage() {
   return (
     <>
       <h1 className="mb-5 text-2xl font-bold">Mis alumnos</h1>
+      {mensajeExito && (
+        <Alert className="mb-5">
+          <CircleCheck aria-hidden="true" className="text-lime-accent" />
+          <AlertTitle>Plan registrado</AlertTitle>
+          <AlertDescription>{mensajeExito}</AlertDescription>
+        </Alert>
+      )}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <Field className="w-full max-w-md flex-1">
           <FieldLabel htmlFor="alumnos-busqueda">Buscar por nombre</FieldLabel>
@@ -118,7 +140,7 @@ export function MisAlumnosPage() {
 
       {!isLoading && !isError && data && data.items.length > 0 && (
         <>
-          <AlumnoRows alumnos={data.items} onAbrir={setAlumnoSeleccionado} />
+          <AlumnoRows alumnos={data.items} onAbrir={abrirAlumno} />
           <div className="mt-5">
             <Pagination
               page={data.page}

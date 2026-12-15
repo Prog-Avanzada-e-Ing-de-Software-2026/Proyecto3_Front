@@ -9,6 +9,7 @@ import {
 import { Alert } from '../../../components/ui/Alert';
 import { Button } from '../../../components/ui/Button';
 import { Dialog } from '../../../components/ui/dialogs/Dialog';
+import { formatDateDisplay } from '../../../lib/fechas-locales';
 import { useCreateProfesor } from '../hooks/useCreateProfesor';
 import { useUpdateProfesor } from '../hooks/useUpdateProfesor';
 import { setProfesorFormErrors } from './profesor-errors';
@@ -37,6 +38,8 @@ export function ProfesorForm({
   const isPending = create.isPending || update.isPending;
   const {
     register,
+    getValues,
+    setValue,
     handleSubmit,
     setError,
     clearErrors,
@@ -47,7 +50,9 @@ export function ProfesorForm({
       nombre: profesor?.nombre ?? '',
       numeroDocumento: profesor?.numeroDocumento ?? '',
       numeroTelefono: profesor?.numeroTelefono ?? '',
-      fechaNacimiento: profesor?.fechaNacimiento ?? '',
+      fechaNacimiento: profesor
+        ? formatDateDisplay(profesor.fechaNacimiento)
+        : '',
       email: profesor?.email ?? '',
       fechaIngreso: '',
     },
@@ -94,6 +99,8 @@ export function ProfesorForm({
       >
         <ProfesorDatosFields
           register={register}
+          getValues={getValues}
+          setValue={setValue}
           errors={errors}
           disabled={isPending}
           profesor={profesor}

@@ -9,7 +9,7 @@ const datosValidos = {
   nombre: 'Sofía Pérez',
   numeroDocumento: '12345678',
   numeroTelefono: '+54 9 11 1234 5678',
-  fechaNacimiento: '2000-01-15',
+  fechaNacimiento: '15/01/2000',
   email: 'sofia@example.test',
   fechaIngreso: '',
   observaciones: 'Sin lesiones',
@@ -30,11 +30,14 @@ describe('alumno-form.schema', () => {
 
     const resultado = alumnoDatosSchema.safeParse({
       ...datosValidos,
-      fechaNacimiento: '2026-12-14',
+      fechaNacimiento: '14/12/2026',
       fechaIngreso: '2026-12-14T12:30',
     });
 
     expect(resultado.success).toBe(true);
+    expect(resultado.success ? resultado.data.fechaNacimiento : null).toBe(
+      '2026-12-14',
+    );
   });
 
   it('rechaza nacimiento posterior a hoy y conserva el error de formato', () => {
@@ -42,7 +45,7 @@ describe('alumno-form.schema', () => {
 
     const futura = alumnoEditSchema.safeParse({
       ...datosValidos,
-      fechaNacimiento: '2026-12-15',
+      fechaNacimiento: '15/12/2026',
     });
     expect(futura.success).toBe(false);
     expect(futura.success ? [] : futura.error.issues).toEqual([
@@ -54,7 +57,7 @@ describe('alumno-form.schema', () => {
 
     const invalida = alumnoDatosSchema.safeParse({
       ...datosValidos,
-      fechaNacimiento: '15/12/2026',
+      fechaNacimiento: '2026-12-15',
     });
     expect(invalida.success).toBe(false);
     expect(invalida.success ? [] : invalida.error.issues).toEqual([

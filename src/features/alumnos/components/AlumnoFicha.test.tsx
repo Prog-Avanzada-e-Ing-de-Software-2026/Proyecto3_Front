@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../../lib/apiError';
+import { mockNativeDialog } from '../../../test/mockNativeDialog';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { useCreatePlan } from '../../planes/hooks/useCreatePlan';
@@ -52,6 +53,8 @@ vi.mock('../../ejercicios/hooks/useEjercicios', () => ({
   useEjercicios: vi.fn<typeof useEjercicios>(),
 }));
 
+mockNativeDialog();
+
 const alumno: AlumnoAsignado = {
   id: 2,
   nombre: 'Sofía Pérez',
@@ -92,6 +95,36 @@ const planVigente = {
   situacion: 'vigente',
 };
 
+const planCreado = { ...planVigente, id: 20, numeroPlan: 7 };
+
+const sentadilla = {
+  id: 1,
+  nombre: 'Sentadilla',
+  categoria: 'Fuerza',
+  material: null,
+  unidad: 'Repeticiones',
+  descripcion: null,
+  foto: null,
+};
+const plancha = { ...sentadilla, id: 2, nombre: 'Plancha' };
+const pesoMuerto = { ...sentadilla, id: 3, nombre: 'Peso muerto' };
+
+function consultaEjercicios(nombre: string | undefined) {
+  const texto = (nombre ?? '').toLowerCase();
+  const items = texto
+    ? [sentadilla, plancha, pesoMuerto].filter((ejercicio) =>
+        ejercicio.nombre.toLowerCase().includes(texto),
+      )
+    : [];
+  return {
+    data: { items, page: 1, limit: 8, totalPages: items.length ? 1 : 0 },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn<() => void>(),
+  } as unknown as ReturnType<typeof useEjercicios>;
+}
+
+let createAsync: ReturnType<typeof vi.fn<(input: unknown) => Promise<unknown>>>;
 let updateAsync: ReturnType<typeof vi.fn<(input: unknown) => Promise<unknown>>>;
 let deleteAsync: ReturnType<typeof vi.fn<(planId: number) => Promise<void>>>;
 
@@ -123,8 +156,11 @@ beforeEach(() => {
     isError: false,
     refetch: vi.fn<() => void>(),
   } as unknown as ReturnType<typeof usePlanById>);
+  createAsync = vi
+    .fn<(input: unknown) => Promise<unknown>>()
+    .mockResolvedValue(planCreado);
   vi.mocked(useCreatePlan).mockReturnValue({
-    mutateAsync: vi.fn<() => Promise<unknown>>(),
+    mutateAsync: createAsync,
     isPending: false,
     reset: vi.fn<() => void>(),
   } as unknown as ReturnType<typeof useCreatePlan>);
@@ -152,34 +188,55 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
   } as unknown as ReturnType<typeof useObjetivosPlan>);
-  vi.mocked(useEjercicios).mockReturnValue({
-    data: { items: [], page: 1, limit: 8, totalPages: 0 },
-    isLoading: false,
-    isError: false,
-    refetch: vi.fn<() => void>(),
-  } as unknown as ReturnType<typeof useEjercicios>);
+  vi.mocked(useEjercicios).mockImplementation((params) =>
+    consultaEjercicios(params.nombre),
+  );
 });
 
 function renderizar() {
   const onVolver = vi.fn<() => void>();
+  const onPlanRegistrado = vi.fn<(plan: unknown) => void>();
   const router = createMemoryRouter(
     [
       {
         path: '/mis-alumnos',
-        element: <AlumnoFicha alumno={alumno} onVolver={onVolver} />,
+        element: (
+          <AlumnoFicha
+            alumno={alumno}
+            onVolver={onVolver}
+            onPlanRegistrado={onPlanRegistrado}
+          />
+        ),
       },
       { path: '/', element: <h1>Inicio</h1> },
     ],
     { initialEntries: ['/', '/mis-alumnos'] },
   );
   render(<RouterProvider router={router} />);
-  return { router, onVolver };
+  return { router, onVolver, onPlanRegistrado };
+}
+
+async function agregarEjercicio(
+  user: ReturnType<typeof userEvent.setup>,
+  grupo: HTMLElement,
+  busqueda: string,
+  nombre: string,
+) {
+  await user.click(within(grupo).getByRole('button', { name: 'Ejercicio' }));
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Elegir ejercicio' }),
+  );
+  await user.type(dialog.getByRole('searchbox', { name: 'Nombre' }), busqueda);
+  await user.click(dialog.getByRole('button', { name: 'Buscar' }));
+  await user.click(
+    await dialog.findByRole('button', { name: `Seleccionar ${nombre}` }),
+  );
 }
 
 async function abrirPlanConCambios(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
   fireEvent.change(screen.getByLabelText('Fecha desde'), {
-    target: { value: '2026-01-05' },
+    target: { value: '05/01/2099' },
   });
 }
 
@@ -196,7 +253,7 @@ describe('AlumnoFicha · salida del constructor de plan', () => {
       /se perderá/i,
     );
     await user.click(screen.getByRole('button', { name: 'Seguir editando' }));
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('05/01/2099');
     expect(onVolver).not.toHaveBeenCalled();
 
     await user.click(
@@ -218,7 +275,7 @@ describe('AlumnoFicha · salida del constructor de plan', () => {
       /se perderá/i,
     );
     await user.click(screen.getByRole('button', { name: 'Seguir editando' }));
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('05/01/2099');
 
     await user.click(screen.getByRole('tab', { name: 'Entrenamientos' }));
     await user.click(
@@ -238,7 +295,7 @@ describe('AlumnoFicha · salida del constructor de plan', () => {
       /se perderá/i,
     );
     await user.click(screen.getByRole('button', { name: 'Seguir editando' }));
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('05/01/2099');
 
     await act(() => router.navigate(-1));
     await user.click(
@@ -264,7 +321,7 @@ describe('AlumnoFicha · salida del constructor de plan', () => {
     expect(
       screen.getByRole('heading', { name: 'Modificar plan' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-10-15');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('15/10/2026');
 
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -360,6 +417,82 @@ describe('AlumnoFicha · salida del constructor de plan', () => {
     expect(
       screen.queryByText('El plan fue eliminado correctamente'),
     ).not.toBeInTheDocument();
+  });
+
+  it('actualiza el nombre del alumno al cambiarlo en el constructor', async () => {
+    vi.mocked(useAlumnosAsignados).mockReturnValue({
+      data: {
+        items: [
+          alumno,
+          {
+            id: 3,
+            nombre: 'Martín Gómez',
+            observaciones: null,
+            activo: true,
+          },
+        ],
+        page: 1,
+        limit: 100,
+        totalPages: 1,
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn<() => void>(),
+    } as unknown as ReturnType<typeof useAlumnosAsignados>);
+    renderizar();
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
+    expect(
+      screen.getByRole('heading', { name: 'Sofía Pérez' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Alumno' }));
+    await user.click(
+      await screen.findByRole('option', { name: 'Martín Gómez' }),
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Martín Gómez' }),
+    ).toBeInTheDocument();
+  });
+
+  it('entrega el plan registrado al callback de alta', async () => {
+    const { onPlanRegistrado } = renderizar();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Registrar plan' }));
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '05/01/2099' },
+    });
+    await user.click(screen.getByRole('combobox', { name: 'Objetivo' }));
+    await user.click(await screen.findByRole('option', { name: 'Fuerza' }));
+    await agregarEjercicio(
+      user,
+      screen.getByRole('group', { name: /Movilidad/ }),
+      'sent',
+      'Sentadilla',
+    );
+    await agregarEjercicio(
+      user,
+      screen.getByRole('group', { name: /Core/ }),
+      'plan',
+      'Plancha',
+    );
+    await agregarEjercicio(
+      user,
+      screen.getByRole('group', { name: /Fuerza · Día 1/ }),
+      'peso',
+      'Peso muerto',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(createAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ alumnoId: 2 }),
+    );
+    expect(onPlanRegistrado).toHaveBeenCalledWith(
+      expect.objectContaining({ numeroPlan: 7 }),
+    );
   });
 
   it('deja salir sin confirmación cuando el constructor está limpio o guardado', async () => {

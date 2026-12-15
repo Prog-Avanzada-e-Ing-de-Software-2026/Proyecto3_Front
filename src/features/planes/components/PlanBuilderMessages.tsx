@@ -1,5 +1,4 @@
 import { CircleAlert, CircleCheck } from 'lucide-react';
-import { Link } from 'react-router';
 import {
   Alert,
   AlertDescription,
@@ -83,9 +82,6 @@ export function PlanBuilderMessages({
                 </>
               )}
             </span>
-            <Link className="text-lime-accent underline" to="/mis-alumnos">
-              Volver a mis alumnos
-            </Link>
           </AlertDescription>
         </Alert>
       )}

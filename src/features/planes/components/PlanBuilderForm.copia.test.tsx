@@ -182,7 +182,7 @@ describe('PlanBuilderForm con copia', () => {
     expect(screen.getByText('S1')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2027-01-01' },
+      target: { value: '01/01/2027' },
     });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -237,7 +237,7 @@ describe('PlanBuilderForm con copia', () => {
       'Alumno Dos',
     );
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2027-01-01' },
+      target: { value: '01/01/2027' },
     });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -264,7 +264,7 @@ describe('PlanBuilderForm con copia', () => {
     expect(screen.getByLabelText('RIR de la semana 5')).toHaveValue(1);
 
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2027-01-01' },
+      target: { value: '01/01/2027' },
     });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
@@ -306,7 +306,7 @@ describe('PlanBuilderForm con copia', () => {
     fireEvent.dragOver(filas[1], { dataTransfer });
     fireEvent.drop(filas[1], { dataTransfer });
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2027-01-01' },
+      target: { value: '01/01/2027' },
     });
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
 

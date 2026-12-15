@@ -2,6 +2,18 @@ function pad(value: number) {
   return String(value).padStart(2, '0');
 }
 
+/** Convierte un día ISO (YYYY-MM-DD) al formato visible dd/mm/yyyy. */
+export function formatDateDisplay(iso: string) {
+  const [year, month, day] = iso.split('-');
+  return year && month && day ? `${day}/${month}/${year}` : '';
+}
+
+/** Convierte un día visible dd/mm/yyyy a ISO (YYYY-MM-DD); vacío si no coincide. */
+export function parseDateDisplay(display: string) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+}
+
 /** Devuelve el día local actual con el formato YYYY-MM-DD de un input date. */
 export function getLocalDateValue(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;

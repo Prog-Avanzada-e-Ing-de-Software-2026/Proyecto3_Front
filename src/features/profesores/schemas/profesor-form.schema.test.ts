@@ -5,7 +5,7 @@ const datosValidos = {
   nombre: 'Ana Pérez',
   numeroDocumento: '12345678',
   numeroTelefono: '+54 9 11 1234 5678',
-  fechaNacimiento: '1994-03-01',
+  fechaNacimiento: '01/03/1994',
   email: 'ana@example.test',
   fechaIngreso: '',
 };
@@ -25,11 +25,14 @@ describe('profesor-form.schema', () => {
 
     const resultado = profesorFormSchema.safeParse({
       ...datosValidos,
-      fechaNacimiento: '2026-12-14',
+      fechaNacimiento: '14/12/2026',
       fechaIngreso: '2026-12-14T12:30',
     });
 
     expect(resultado.success).toBe(true);
+    expect(resultado.success ? resultado.data.fechaNacimiento : null).toBe(
+      '2026-12-14',
+    );
     expect(resultado.success ? resultado.data.fechaIngreso : null).toBe(
       new Date('2026-12-14T12:30').toISOString(),
     );
@@ -72,7 +75,7 @@ describe('profesor-form.schema', () => {
 
     const nacimiento = profesorFormSchema.safeParse({
       ...datosValidos,
-      fechaNacimiento: '2026-12-15',
+      fechaNacimiento: '15/12/2026',
     });
     expect(nacimiento.success).toBe(false);
     expect(nacimiento.success ? [] : nacimiento.error.issues).toEqual([

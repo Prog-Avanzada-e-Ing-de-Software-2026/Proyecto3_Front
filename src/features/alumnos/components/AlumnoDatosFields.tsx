@@ -1,6 +1,12 @@
 import { useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
-import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import type {
+  FieldErrors,
+  UseFormGetValues,
+  UseFormRegister,
+  UseFormSetValue,
+} from 'react-hook-form';
+import { FechaInput } from '../../../components/forms/FechaInput';
 import type { FechaIngresoCompleta } from '../../../components/forms/useFechaIngresoCompleta';
 import { Input } from '../../../components/ui/Input';
 import { Textarea } from '../../../components/ui/forms/Textarea';
@@ -25,7 +31,7 @@ type CampoDatos = Exclude<
 const fields: ReadonlyArray<{
   name: CampoDatos;
   label: string;
-  type: ComponentProps<typeof Input>['type'];
+  type: ComponentProps<typeof Input>['type'] | 'calendar';
   inputMode?: ComponentProps<typeof Input>['inputMode'];
   optional?: boolean;
 }> = [
@@ -37,7 +43,7 @@ const fields: ReadonlyArray<{
     inputMode: 'numeric',
   },
   { name: 'numeroTelefono', label: 'Número de teléfono', type: 'tel' },
-  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'date' },
+  { name: 'fechaNacimiento', label: 'Fecha de nacimiento', type: 'calendar' },
   { name: 'email', label: 'Email', type: 'email' },
   {
     name: 'fechaIngreso',
@@ -49,6 +55,8 @@ const fields: ReadonlyArray<{
 
 interface AlumnoDatosFieldsProps {
   register: UseFormRegister<AlumnoFormFields>;
+  getValues: UseFormGetValues<AlumnoFormFields>;
+  setValue: UseFormSetValue<AlumnoFormFields>;
   errors: FieldErrors<AlumnoFormFields>;
   disabled: boolean;
   alumno?: AlumnoNomina;
@@ -58,6 +66,8 @@ interface AlumnoDatosFieldsProps {
 
 export function AlumnoDatosFields({
   register,
+  getValues,
+  setValue,
   errors,
   disabled,
   alumno,
@@ -113,18 +123,37 @@ export function AlumnoDatosFields({
           return (
             <Field key={name} data-invalid={Boolean(error)}>
               <FieldLabel htmlFor={id}>{label}</FieldLabel>
-              <Input
-                id={id}
-                type={type}
-                inputMode={inputMode}
-                max={max}
-                {...registration}
-                ref={inputRef}
-                disabled={disabled}
-                required={!optional}
-                aria-invalid={Boolean(error)}
-                aria-describedby={describedBy || undefined}
-              />
+              {type === 'calendar' ? (
+                <FechaInput
+                  id={id}
+                  getValue={() => getValues(name) ?? ''}
+                  onPick={(fecha) =>
+                    setValue(name, fecha, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  max={max}
+                  {...registration}
+                  disabled={disabled}
+                  required={!optional}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={describedBy || undefined}
+                />
+              ) : (
+                <Input
+                  id={id}
+                  type={type}
+                  inputMode={inputMode}
+                  max={max}
+                  {...registration}
+                  ref={inputRef}
+                  disabled={disabled}
+                  required={!optional}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={describedBy || undefined}
+                />
+              )}
               {ayuda && (
                 <FieldDescription id={id + '-ayuda'}>{ayuda}</FieldDescription>
               )}

@@ -11,6 +11,7 @@ import { usePlanBlocks } from '../hooks/usePlanBlocks';
 import { usePlanCopia } from '../hooks/usePlanCopia';
 import { usePlanSubmit } from '../hooks/usePlanSubmit';
 import {
+  crearPlanFormSchemaParaEdicion,
   planFormSchema,
   prescripcionPorDefecto,
   type PlanFormValues,
@@ -31,9 +32,10 @@ interface PlanBuilderFormProps {
   copiaPlanId?: number;
   onCancel?: () => void;
   initialPlan?: PlanDetalle;
-  onGuardado?: () => void;
+  onGuardado?: (plan: PlanDetalle) => void;
   onSavingChange?: (saving: boolean) => void;
   onUnsavedChange?: (unsaved: boolean) => void;
+  onAlumnoSeleccionadoChange?: (alumnoId: number) => void;
 }
 
 export function PlanBuilderForm({
@@ -46,6 +48,7 @@ export function PlanBuilderForm({
   onGuardado,
   onSavingChange,
   onUnsavedChange,
+  onAlumnoSeleccionadoChange,
 }: PlanBuilderFormProps) {
   const modoEdicion = initialPlan !== undefined;
   const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
@@ -61,8 +64,15 @@ export function PlanBuilderForm({
     JSON.stringify(valoresInicialesForm),
   );
   const [salidaPendiente, setSalidaPendiente] = useState(false);
+  const [resolver] = useState(() =>
+    zodResolver(
+      initialPlan !== undefined
+        ? crearPlanFormSchemaParaEdicion(initialPlan.fechaDesde)
+        : planFormSchema,
+    ),
+  );
   const form = useForm<PlanFormValues>({
-    resolver: zodResolver(planFormSchema),
+    resolver,
     defaultValues: valoresInicialesForm,
   });
   const {
@@ -164,11 +174,11 @@ export function PlanBuilderForm({
   });
   const { submit, isPending, registrado } = usePlanSubmit(setError, {
     planId: initialPlan?.id,
-    onSuccess: () => {
+    onSuccess: (plan) => {
       // Después de guardar, lo que quedó en el formulario pasa a ser la nueva
       // referencia: salir ya no pierde cambios sin guardar.
       setLineaBase(JSON.stringify(getValues()));
-      onGuardado?.();
+      onGuardado?.(plan);
     },
   });
   const alumnoSeleccionado =
@@ -182,6 +192,10 @@ export function PlanBuilderForm({
   useEffect(() => {
     onUnsavedChange?.(hayCambios);
   }, [hayCambios, onUnsavedChange]);
+
+  useEffect(() => {
+    onAlumnoSeleccionadoChange?.(alumnoSeleccionado.id);
+  }, [alumnoSeleccionado.id, onAlumnoSeleccionadoChange]);
 
   useEffect(
     () => () => {

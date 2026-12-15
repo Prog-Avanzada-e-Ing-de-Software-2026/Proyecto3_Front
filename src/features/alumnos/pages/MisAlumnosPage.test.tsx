@@ -11,6 +11,33 @@ beforeAll(mockNativeDialog);
 vi.mock('../hooks/useAlumnosAsignados', () => ({
   useAlumnosAsignados: vi.fn<typeof useAlumnosAsignados>(),
 }));
+vi.mock('../components/AlumnoFicha', () => ({
+  AlumnoFicha: ({
+    alumno,
+    onPlanRegistrado,
+  }: {
+    alumno: { nombre: string };
+    onPlanRegistrado?: (plan: {
+      numeroPlan: number;
+      alumno: { id: number; nombre: string };
+    }) => void;
+  }) => (
+    <div>
+      <h1>Ficha de {alumno.nombre}</h1>
+      <button
+        type="button"
+        onClick={() =>
+          onPlanRegistrado?.({
+            numeroPlan: 7,
+            alumno: { id: 2, nombre: alumno.nombre },
+          })
+        }
+      >
+        Simular alta
+      </button>
+    </div>
+  ),
+}));
 
 function consulta(overrides: Record<string, unknown> = {}) {
   return {
@@ -32,6 +59,41 @@ function renderizar() {
 }
 
 describe('MisAlumnosPage', () => {
+  it('al registrar un plan vuelve al listado y muestra el mensaje de éxito', async () => {
+    vi.mocked(useAlumnosAsignados).mockReturnValue(
+      consulta({
+        data: {
+          items: [
+            { id: 2, nombre: 'Sofía Pérez', observaciones: null, activo: true },
+          ],
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderizar();
+
+    await user.click(screen.getByRole('button', { name: 'Ver ficha' }));
+    expect(
+      screen.getByRole('heading', { name: 'Ficha de Sofía Pérez' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Simular alta' }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Mis alumnos' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText('Se registró el plan N.º 7 para Sofía Pérez.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Ver ficha' }));
+    expect(
+      screen.queryByText('Se registró el plan N.º 7 para Sofía Pérez.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('muestra el estado de carga', () => {
     vi.mocked(useAlumnosAsignados).mockReturnValue(
       consulta({ isLoading: true }),

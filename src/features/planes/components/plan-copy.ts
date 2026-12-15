@@ -2,6 +2,7 @@ import {
   prescripcionPorDefecto,
   type PlanFormValues,
 } from '../schemas/plan.schema';
+import { formatDateDisplay } from '../../../lib/fechas-locales';
 import type { Ejercicio, EjercicioDelPlanDetalle, PlanDetalle } from '../types';
 
 export function valoresIniciales(alumnoId: number): PlanFormValues {
@@ -46,7 +47,7 @@ export function valoresDesdePlan(
   }));
 
   return {
-    fechaDesde: opciones.modoEdicion ? plan.fechaDesde : '',
+    fechaDesde: opciones.modoEdicion ? formatDateDisplay(plan.fechaDesde) : '',
     cantidadSemanas: prescripciones.length || 4,
     alumnoId: opciones.alumnoId,
     objetivoId: plan.objetivo.id,
