@@ -3,6 +3,7 @@ import {
   isDateTimeNotAfterNow,
   isLocalDateNotAfterToday,
 } from '../../../lib/fechas-locales';
+import { telefonoSchema } from '../../../lib/telefono.schema';
 
 export const profesorFormSchema = z.object({
   nombre: z.string().trim().min(1, 'Ingresá el nombre.'),
@@ -10,7 +11,7 @@ export const profesorFormSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{7,8}$/, 'Ingresá un DNI de 7 u 8 dígitos sin separadores.'),
-  numeroTelefono: z.string().trim().min(1, 'Ingresá el número de teléfono.'),
+  numeroTelefono: telefonoSchema,
   fechaNacimiento: z.iso
     .date('Ingresá una fecha de nacimiento válida.')
     .pipe(

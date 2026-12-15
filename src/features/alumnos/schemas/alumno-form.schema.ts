@@ -3,9 +3,7 @@ import {
   isDateTimeNotAfterNow,
   isLocalDateNotAfterToday,
 } from '../../../lib/fechas-locales';
-
-const TELEFONO_REGEX =
-  /^\+?(?=(?:[ ()-]*[0-9]){7,15}[ ()-]*$)(?:[0-9]|\([0-9]+\))(?:[ -]*(?:[0-9]|\([0-9]+\)))*$/;
+import { telefonoSchema } from '../../../lib/telefono.schema';
 
 const datosSchema = z.object({
   nombre: z.string().trim().min(1, 'Ingresá el nombre.'),
@@ -13,13 +11,7 @@ const datosSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{7,8}$/, 'Ingresá un DNI de 7 u 8 dígitos sin separadores.'),
-  numeroTelefono: z
-    .string()
-    .trim()
-    .regex(
-      TELEFONO_REGEX,
-      'Ingresá un teléfono de 7 a 15 dígitos con un formato válido.',
-    ),
+  numeroTelefono: telefonoSchema,
   fechaNacimiento: z.iso
     .date('Ingresá una fecha de nacimiento válida.')
     .pipe(

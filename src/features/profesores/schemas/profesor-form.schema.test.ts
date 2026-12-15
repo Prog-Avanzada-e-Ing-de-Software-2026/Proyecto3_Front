@@ -46,6 +46,27 @@ describe('profesor-form.schema', () => {
     ).toBeUndefined();
   });
 
+  it('rechaza un teléfono con formato inválido y acepta el formato admitido', () => {
+    const invalido = profesorFormSchema.safeParse({
+      ...datosValidos,
+      numeroTelefono: '1234',
+    });
+    expect(invalido.success).toBe(false);
+    expect(invalido.success ? [] : invalido.error.issues).toEqual([
+      expect.objectContaining({
+        path: ['numeroTelefono'],
+        message: 'Ingresá un teléfono de 7 a 15 dígitos con un formato válido.',
+      }),
+    ]);
+
+    expect(
+      profesorFormSchema.safeParse({
+        ...datosValidos,
+        numeroTelefono: '+54 9 11 1234 5678',
+      }).success,
+    ).toBe(true);
+  });
+
   it('rechaza nacimiento posterior a hoy e ingreso futuro sin transformarlos', () => {
     conFechaActual();
 
