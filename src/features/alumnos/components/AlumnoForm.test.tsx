@@ -56,6 +56,9 @@ describe('AlumnoForm', () => {
       mensaje: 'El alumno se modificó correctamente.',
     });
     const user = renderForm();
+    expect(screen.getByLabelText('Fecha de nacimiento')).toHaveValue(
+      '15/01/2000',
+    );
     const fechaIngreso = screen.getByLabelText('Fecha de ingreso');
     marcarFechaIngresoIncompleta(fechaIngreso, true);
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));

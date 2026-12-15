@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseDateDisplay } from '../../../lib/fechas-locales';
 
 // El formulario conserva el ejercicio elegido con nombre y foto para mostrarlo
 // sin volver al catálogo; el alta lo reduce a su identificador.
@@ -38,63 +39,93 @@ export const prescripcionPorDefecto = {
   segundosDeDescanso: 90,
 } satisfies z.infer<typeof prescripcionFormSchema>;
 
-export const planFormSchema = z
-  .object({
-    fechaDesde: z
-      .string()
-      .min(1, 'Elegí la fecha de inicio.')
-      .regex(
-        /^\d{4}-\d{2}-\d{2}$/,
-        'La fecha de inicio debe tener el formato AAAA-MM-DD.',
-      ),
-    cantidadSemanas: z
-      .number('Ingresá la cantidad de semanas.')
-      .int('La cantidad de semanas debe ser un número entero.')
-      .min(4, 'La cantidad de semanas debe ser mayor o igual a 4.')
-      .max(12, 'La cantidad de semanas debe ser menor o igual a 12.'),
-    alumnoId: z
-      .number('Elegí un alumno.')
-      .int('El alumno debe ser un identificador entero.')
-      .min(1, 'Elegí un alumno.'),
-    objetivoId: z
-      .number('Elegí un objetivo.')
-      .int('El objetivo debe ser un identificador entero.')
-      .min(1, 'Elegí un objetivo.'),
-    comentario: z
-      .string()
-      .max(1000, 'El comentario debe tener 1000 caracteres como máximo.')
-      .optional(),
-    movilidad: z
-      .array(ejerciciosSeleccionadosSchema)
-      .min(1, 'Agregá al menos un ejercicio de movilidad.'),
-    core: z
-      .array(ejerciciosSeleccionadosSchema)
-      .min(1, 'Agregá al menos un ejercicio de core.'),
-    dias: z
-      .array(
-        z.object({
-          diaId: z.number().int().positive().optional(),
-          fuerza: z
-            .array(ejerciciosSeleccionadosSchema)
-            .min(1, 'Cada día necesita al menos un ejercicio de fuerza.'),
-        }),
-      )
-      .min(1, 'Agregá al menos un día de fuerza.')
-      .max(5, 'El plan admite hasta 5 días de fuerza.'),
-    prescripcionesSemanales: z
-      .array(prescripcionFormSchema)
-      .min(4, 'El plan necesita al menos 4 prescripciones semanales.')
-      .max(12, 'El plan admite hasta 12 prescripciones semanales.'),
-  })
-  .superRefine((datos, contexto) => {
-    if (datos.prescripcionesSemanales.length !== datos.cantidadSemanas) {
-      contexto.addIssue({
-        code: 'custom',
-        path: ['prescripcionesSemanales'],
-        message: 'Debe haber exactamente una prescripción por semana.',
-      });
-    }
-  });
+const DISPLAY_DATE = /^\d{2}\/\d{2}\/\d{4}$/;
+
+function crearFechaDesdeSchema() {
+  return z
+    .string()
+    .trim()
+    .superRefine((value, ctx) => {
+      if (!value) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Elegí la fecha de inicio.',
+        });
+        return;
+      }
+      if (!DISPLAY_DATE.test(value)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Usá el formato dd/mm/aaaa.',
+        });
+        return;
+      }
+      const iso = parseDateDisplay(value);
+      if (!z.iso.date().safeParse(iso).success) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Ingresá una fecha válida.',
+        });
+      }
+    })
+    .transform((value) => parseDateDisplay(value));
+}
+
+function crearPlanSchema() {
+  return z
+    .object({
+      fechaDesde: crearFechaDesdeSchema(),
+      cantidadSemanas: z
+        .number('Ingresá la cantidad de semanas.')
+        .int('La cantidad de semanas debe ser un número entero.')
+        .min(4, 'La cantidad de semanas debe ser mayor o igual a 4.')
+        .max(12, 'La cantidad de semanas debe ser menor o igual a 12.'),
+      alumnoId: z
+        .number('Elegí un alumno.')
+        .int('El alumno debe ser un identificador entero.')
+        .min(1, 'Elegí un alumno.'),
+      objetivoId: z
+        .number('Elegí un objetivo.')
+        .int('El objetivo debe ser un identificador entero.')
+        .min(1, 'Elegí un objetivo.'),
+      comentario: z
+        .string()
+        .max(1000, 'El comentario debe tener 1000 caracteres como máximo.')
+        .optional(),
+      movilidad: z
+        .array(ejerciciosSeleccionadosSchema)
+        .min(1, 'Agregá al menos un ejercicio de movilidad.'),
+      core: z
+        .array(ejerciciosSeleccionadosSchema)
+        .min(1, 'Agregá al menos un ejercicio de core.'),
+      dias: z
+        .array(
+          z.object({
+            diaId: z.number().int().positive().optional(),
+            fuerza: z
+              .array(ejerciciosSeleccionadosSchema)
+              .min(1, 'Cada día necesita al menos un ejercicio de fuerza.'),
+          }),
+        )
+        .min(1, 'Agregá al menos un día de fuerza.')
+        .max(5, 'El plan admite hasta 5 días de fuerza.'),
+      prescripcionesSemanales: z
+        .array(prescripcionFormSchema)
+        .min(4, 'El plan necesita al menos 4 prescripciones semanales.')
+        .max(12, 'El plan admite hasta 12 prescripciones semanales.'),
+    })
+    .superRefine((datos, contexto) => {
+      if (datos.prescripcionesSemanales.length !== datos.cantidadSemanas) {
+        contexto.addIssue({
+          code: 'custom',
+          path: ['prescripcionesSemanales'],
+          message: 'Debe haber exactamente una prescripción por semana.',
+        });
+      }
+    });
+}
+
+export const planFormSchema = crearPlanSchema();
 
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type PrescripcionFormValue = z.infer<typeof prescripcionFormSchema>;

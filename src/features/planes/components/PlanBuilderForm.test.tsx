@@ -9,7 +9,7 @@ import { useUpdatePlan } from '../hooks/useUpdatePlan';
 import { useEjercicios } from '../../ejercicios/hooks/useEjercicios';
 import { useObjetivosPlan } from '../../objetivos-plan/hooks/useObjetivosPlan';
 import { usePlanById } from '../hooks/usePlanById';
-import type { CrearPlanRequest, Ejercicio } from '../types';
+import type { CrearPlanRequest, Ejercicio, PlanDetalle } from '../types';
 import { PlanBuilderForm } from './PlanBuilderForm';
 
 vi.mock('../../objetivos-plan/hooks/useObjetivosPlan', () => ({
@@ -124,9 +124,12 @@ async function agregarEjercicio(
   );
 }
 
-async function completarFormulario(user: ReturnType<typeof userEvent.setup>) {
+async function completarFormulario(
+  user: ReturnType<typeof userEvent.setup>,
+  fechaDesde = '05/01/2099',
+) {
   fireEvent.change(screen.getByLabelText('Fecha desde'), {
-    target: { value: '2026-01-05' },
+    target: { value: fechaDesde },
   });
   await user.click(screen.getByRole('combobox', { name: 'Objetivo' }));
   await user.click(await screen.findByRole('option', { name: 'Fuerza' }));
@@ -176,7 +179,7 @@ describe('PlanBuilderForm', () => {
       expect.objectContaining({
         alumnoId: 20,
         objetivoId: 3,
-        fechaDesde: '2026-01-05',
+        fechaDesde: '2099-01-05',
         cantidadSemanas: 4,
         movilidad: [1],
         core: [2],
@@ -304,7 +307,7 @@ describe('PlanBuilderForm', () => {
         'El período del plan se solapa con otro plan vigente del alumno.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('05/01/2099');
   });
 
   it('distingue un alumno dado de baja de un período solapado', async () => {
@@ -344,7 +347,7 @@ describe('PlanBuilderForm', () => {
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2026-01-05' },
+      target: { value: '05/01/2099' },
     });
 
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -355,7 +358,7 @@ describe('PlanBuilderForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Seguir editando' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Fecha desde')).toHaveValue('2026-01-05');
+    expect(screen.getByLabelText('Fecha desde')).toHaveValue('05/01/2099');
     expect(onCancel).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -377,7 +380,7 @@ describe('PlanBuilderForm', () => {
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByLabelText('Fecha desde'), {
-      target: { value: '2026-01-05' },
+      target: { value: '05/01/2099' },
     });
 
     await user.click(
@@ -427,6 +430,64 @@ describe('PlanBuilderForm', () => {
 
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('muestra la fecha de fin calculada a partir de la fecha de inicio y la duración', async () => {
+    const user = userEvent.setup();
+    renderizar();
+
+    const fechaHasta = screen.getByLabelText('Fecha hasta');
+    expect(fechaHasta).toHaveValue('');
+    expect(
+      screen.queryByText('Calculada según la duración.'),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Fecha desde'), {
+      target: { value: '05/01/2099' },
+    });
+    expect(fechaHasta).toHaveValue('01/02/2099');
+
+    await user.click(screen.getByRole('combobox', { name: 'Duración' }));
+    await user.click(await screen.findByRole('option', { name: '6 semanas' }));
+
+    expect(fechaHasta).toHaveValue('15/02/2099');
+    expect(
+      screen.queryByText('Calculada según la duración.'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('permite guardar un plan con fecha de inicio anterior a hoy', async () => {
+    const user = userEvent.setup();
+    renderizar();
+    expect(screen.getByLabelText('Fecha desde')).not.toHaveAttribute('min');
+    await completarFormulario(user, '01/01/2020');
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(/N.º 7/)).toBeInTheDocument();
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ fechaDesde: '2020-01-01' }),
+    );
+  });
+
+  it('entrega el plan guardado al callback de éxito', async () => {
+    const onGuardado = vi.fn<(plan: PlanDetalle) => void>();
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <PlanBuilderForm
+          alumno={{ id: 20, nombre: 'Alumno Uno' }}
+          onGuardado={onGuardado}
+        />
+      </MemoryRouter>,
+    );
+    await completarFormulario(user);
+
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText(/N.º 7/)).toBeInTheDocument();
+    expect(onGuardado).toHaveBeenCalledWith(
+      expect.objectContaining({ numeroPlan: 7 }),
+    );
   });
 
   it('permite editar el descanso semanal y lo envía', async () => {

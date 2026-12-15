@@ -13,7 +13,7 @@ const ejercicio = {
 
 function valores(overrides: Record<string, unknown> = {}) {
   return {
-    fechaDesde: '2026-01-05',
+    fechaDesde: '05/01/2099',
     cantidadSemanas: 4,
     alumnoId: 20,
     objetivoId: 3,
@@ -37,19 +37,33 @@ function mensajes(
 
 describe('planFormSchema', () => {
   it('acepta un plan completo dentro de los límites', () => {
-    expect(planFormSchema.safeParse(valores()).success).toBe(true);
+    const resultado = planFormSchema.safeParse(valores());
+    expect(resultado.success).toBe(true);
+    expect(resultado.success ? resultado.data.fechaDesde : null).toBe(
+      '2099-01-05',
+    );
   });
 
   it('exige formato de fecha y entre 4 y 12 semanas', () => {
     expect(
-      mensajes(planFormSchema.safeParse(valores({ fechaDesde: '05/01/2026' }))),
-    ).toContain('La fecha de inicio debe tener el formato AAAA-MM-DD.');
+      mensajes(planFormSchema.safeParse(valores({ fechaDesde: '2099-01-05' }))),
+    ).toContain('Usá el formato dd/mm/aaaa.');
     expect(
       mensajes(planFormSchema.safeParse(valores({ cantidadSemanas: 3 }))),
     ).toContain('La cantidad de semanas debe ser mayor o igual a 4.');
     expect(
       mensajes(planFormSchema.safeParse(valores({ cantidadSemanas: 13 }))),
     ).toContain('La cantidad de semanas debe ser menor o igual a 12.');
+  });
+
+  it('acepta una fecha de inicio anterior a hoy', () => {
+    const resultado = planFormSchema.safeParse(
+      valores({ fechaDesde: '01/01/2020' }),
+    );
+    expect(resultado.success).toBe(true);
+    expect(resultado.success ? resultado.data.fechaDesde : null).toBe(
+      '2020-01-01',
+    );
   });
 
   it('exige movilidad, core y al menos un día con fuerza', () => {

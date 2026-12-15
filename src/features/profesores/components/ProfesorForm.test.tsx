@@ -35,7 +35,7 @@ describe('ProfesorForm', () => {
     await user.type(screen.getByLabelText('Número de documento'), '00123456');
     await user.type(screen.getByLabelText('Número de teléfono'), '1234');
     fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), {
-      target: { value: '1994-03-01' },
+      target: { value: '01/03/1994' },
     });
     await user.type(screen.getByLabelText('Email'), 'ana@example.test');
     await user.click(screen.getByRole('button', { name: 'Dar de alta' }));
@@ -62,7 +62,7 @@ describe('ProfesorForm', () => {
     await user.type(screen.getByLabelText('Número de documento'), '00123456');
     await user.type(screen.getByLabelText('Número de teléfono'), '12345678');
     fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), {
-      target: { value: '1994-03-01' },
+      target: { value: '01/03/1994' },
     });
     await user.type(screen.getByLabelText('Email'), 'ana@example.test');
 

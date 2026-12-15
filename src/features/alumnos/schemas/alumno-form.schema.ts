@@ -1,8 +1,6 @@
 import { z } from 'zod';
-import {
-  isDateTimeNotAfterNow,
-  isLocalDateNotAfterToday,
-} from '../../../lib/fechas-locales';
+import { isDateTimeNotAfterNow } from '../../../lib/fechas-locales';
+import { fechaNacimientoSchema } from '../../../lib/fecha-nacimiento.schema';
 import { telefonoSchema } from '../../../lib/telefono.schema';
 
 const datosSchema = z.object({
@@ -12,16 +10,7 @@ const datosSchema = z.object({
     .trim()
     .regex(/^\d{7,8}$/, 'Ingresá un DNI de 7 u 8 dígitos sin separadores.'),
   numeroTelefono: telefonoSchema,
-  fechaNacimiento: z.iso
-    .date('Ingresá una fecha de nacimiento válida.')
-    .pipe(
-      z
-        .string()
-        .refine(
-          isLocalDateNotAfterToday,
-          'La fecha de nacimiento no puede ser posterior a hoy.',
-        ),
-    ),
+  fechaNacimiento: fechaNacimientoSchema,
   email: z.string().trim().pipe(z.email('Ingresá un email válido.')),
   fechaIngreso: z
     .union([

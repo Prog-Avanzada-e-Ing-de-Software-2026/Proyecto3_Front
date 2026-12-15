@@ -184,7 +184,7 @@ describe('Gestión de profesores', () => {
     await user.type(dialog.getByLabelText('Número de documento'), '00123456');
     await user.type(dialog.getByLabelText('Número de teléfono'), '12345678');
     fireEvent.change(dialog.getByLabelText('Fecha de nacimiento'), {
-      target: { value: '1994-03-01' },
+      target: { value: '01/03/1994' },
     });
     fireEvent.change(dialog.getByLabelText('Fecha de ingreso'), {
       target: { value: '2026-12-07T10:00' },

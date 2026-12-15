@@ -7,11 +7,19 @@ import { AlumnoDatosFields } from './AlumnoDatosFields';
 function Formulario() {
   const {
     register,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<AlumnoFormFields>();
   return (
     <form>
-      <AlumnoDatosFields register={register} errors={errors} disabled={false} />
+      <AlumnoDatosFields
+        register={register}
+        getValues={getValues}
+        setValue={setValue}
+        errors={errors}
+        disabled={false}
+      />
     </form>
   );
 }

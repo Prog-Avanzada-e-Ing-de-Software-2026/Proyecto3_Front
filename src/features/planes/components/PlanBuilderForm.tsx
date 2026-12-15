@@ -31,9 +31,10 @@ interface PlanBuilderFormProps {
   copiaPlanId?: number;
   onCancel?: () => void;
   initialPlan?: PlanDetalle;
-  onGuardado?: () => void;
+  onGuardado?: (plan: PlanDetalle) => void;
   onSavingChange?: (saving: boolean) => void;
   onUnsavedChange?: (unsaved: boolean) => void;
+  onAlumnoSeleccionadoChange?: (alumnoId: number) => void;
 }
 
 export function PlanBuilderForm({
@@ -46,6 +47,7 @@ export function PlanBuilderForm({
   onGuardado,
   onSavingChange,
   onUnsavedChange,
+  onAlumnoSeleccionadoChange,
 }: PlanBuilderFormProps) {
   const modoEdicion = initialPlan !== undefined;
   const [copiaPlanId, setCopiaPlanId] = useState<number | undefined>(
@@ -164,11 +166,11 @@ export function PlanBuilderForm({
   });
   const { submit, isPending, registrado } = usePlanSubmit(setError, {
     planId: initialPlan?.id,
-    onSuccess: () => {
+    onSuccess: (plan) => {
       // Después de guardar, lo que quedó en el formulario pasa a ser la nueva
       // referencia: salir ya no pierde cambios sin guardar.
       setLineaBase(JSON.stringify(getValues()));
-      onGuardado?.();
+      onGuardado?.(plan);
     },
   });
   const alumnoSeleccionado =
@@ -182,6 +184,10 @@ export function PlanBuilderForm({
   useEffect(() => {
     onUnsavedChange?.(hayCambios);
   }, [hayCambios, onUnsavedChange]);
+
+  useEffect(() => {
+    onAlumnoSeleccionadoChange?.(alumnoSeleccionado.id);
+  }, [alumnoSeleccionado.id, onAlumnoSeleccionadoChange]);
 
   useEffect(
     () => () => {

@@ -32,9 +32,14 @@ const TABS: { id: Tab; label: string }[] = [
 interface AlumnoFichaProps {
   alumno: AlumnoAsignado;
   onVolver: () => void;
+  onPlanRegistrado?: (plan: PlanDetalle) => void;
 }
 
-export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
+export function AlumnoFicha({
+  alumno,
+  onVolver,
+  onPlanRegistrado,
+}: AlumnoFichaProps) {
   const [tab, setTab] = useState<Tab>('plan');
   const [vista, setVista] = useState<VistaPlan>('historial');
   const [planId, setPlanId] = useState<number | undefined>();
@@ -44,6 +49,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [hayCambiosPlan, setHayCambiosPlan] = useState(false);
+  const [alumnoDestinoId, setAlumnoDestinoId] = useState<number | undefined>();
   const [salidaPendiente, setSalidaPendiente] = useState<(() => void) | null>(
     null,
   );
@@ -55,6 +61,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   const planesQuery = usePlanes({ page: 1, limit: 100 });
   const alumnos = alumnosQuery.data?.items ?? [alumno];
   const planes = planesQuery.data?.items ?? [];
+  const alumnoMostrado =
+    tab === 'plan' && vista === 'crear' && alumnoDestinoId !== undefined
+      ? (alumnos.find((item) => item.id === alumnoDestinoId) ?? alumno)
+      : alumno;
   // El contenedor decide si ofrece la edición: el detalle compartido sólo
   // reacciona a que se le pase el handler. La acción requiere el permiso
   // plan:editar.
@@ -121,6 +131,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   function crearPlan() {
     setMensaje(null);
     setMensajeExito(undefined);
+    setAlumnoDestinoId(undefined);
     setVista('crear');
   }
 
@@ -130,7 +141,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
   }
 
   return (
-    <section className="grid gap-5" aria-label={`Ficha de ${alumno.nombre}`}>
+    <section
+      className="grid gap-5"
+      aria-label={`Ficha de ${alumnoMostrado.nombre}`}
+    >
       {blocker.state === 'blocked' ? (
         <AvisoSalidaPlan
           onSeguirEditando={() => blocker.reset()}
@@ -158,27 +172,27 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             <ArrowLeft aria-hidden="true" />
             Volver a mis alumnos
           </Button>
-          <h1 className="text-2xl font-bold">{alumno.nombre}</h1>
+          <h1 className="text-2xl font-bold">{alumnoMostrado.nombre}</h1>
         </div>
       </div>
 
-      {alumno.observaciones?.trim() && (
+      {alumnoMostrado.observaciones?.trim() && (
         <div className="grid min-w-0 gap-1">
           <h2 className="text-xs font-semibold tracking-wide text-muted uppercase">
             Observaciones
           </h2>
           <AlumnoObservaciones
-            key={alumno.id}
-            observaciones={alumno.observaciones}
+            key={alumnoMostrado.id}
+            observaciones={alumnoMostrado.observaciones}
             variant="inline"
             lines={3}
-            nombreAlumno={alumno.nombre}
+            nombreAlumno={alumnoMostrado.nombre}
             className="text-sm text-muted"
           />
         </div>
       )}
 
-      {!alumno.activo && (
+      {!alumnoMostrado.activo && (
         <p className="flex items-center gap-2 text-sm text-amber-300">
           <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
           Alumno inactivo: no se puede crear un plan nuevo.
@@ -200,6 +214,7 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             aria-selected={tab === id}
             onClick={() => {
               if (id === tab) return;
+              if (id !== 'plan') setAlumnoDestinoId(undefined);
               solicitarSalida(() => setTab(id));
             }}
             disabled={guardando}
@@ -216,8 +231,10 @@ export function AlumnoFicha({ alumno, onVolver }: AlumnoFichaProps) {
             alumnos={alumnos}
             planes={planes}
             onCancel={volverAlHistorial}
+            onGuardado={onPlanRegistrado}
             onSavingChange={setGuardando}
             onUnsavedChange={setHayCambiosPlan}
+            onAlumnoSeleccionadoChange={setAlumnoDestinoId}
           />
         ) : vista === 'editar' && planAEditar !== undefined ? (
           <PlanBuilderForm

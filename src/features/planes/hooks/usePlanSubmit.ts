@@ -32,7 +32,7 @@ const CAMPOS_CONOCIDOS = new Set([
 
 export interface UsePlanSubmitOptions {
   planId?: number;
-  onSuccess?: () => void;
+  onSuccess?: (plan: PlanDetalle) => void;
 }
 
 export function usePlanSubmit(
@@ -95,7 +95,7 @@ export function usePlanSubmit(
             prescripcionesSemanales,
           });
       setRegistrado(plan);
-      options.onSuccess?.();
+      options.onSuccess?.(plan);
     } catch (error) {
       if (!(error instanceof ApiError)) {
         setError('root', {
